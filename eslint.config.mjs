@@ -4,10 +4,9 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 // import { importX } from 'eslint-plugin-import-x';
 
 export default [
+  { ignores: ['tmp/'] },
   eslintConfigPrettier, // Disable Prettier-handled style rules - prettier owns styling
   {
-    ignores: ['tmp/**', 'tmp'],
-
     plugins: {
       'chai-friendly': chaiFriendly,
       // import: importX,
