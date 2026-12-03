@@ -638,7 +638,6 @@ Required to run the project before your modifications
 | @popperjs/core                          | Frontend js library for poppers and tooltips.                         |
 | @simplewebauthn/browser                 | WebAuthn frontend library (passkey / biometrics authentication)       |
 | @simplewebauthn/server                  | WebAuthn backend library (passkey / biometrics authentication)        |
-| @zapier/secret-scrubber                 | For redacting sensitive/secret values in objects                      |
 | bootstrap                               | CSS Framework.                                                        |
 | bootstrap-social                        | Social buttons library.                                               |
 | bowser                                  | User agent parser                                                     |
@@ -692,6 +691,7 @@ Required during code development for testing, Hygiene, code styling, etc.
 | @eslint/js                  | ESLint JavaScript language implementation.                                  |
 | @playwright/test            | Automated end-to-end web testing framework (supports headless web browsers) |
 | @prettier/plugin-pug        | Prettier plugin for formatting pug templates                                |
+| @zapier/secret-scrubber     | Redacts secret values from recorded API fixtures used in E2E tests.         |
 | c8                          | Coverage test.                                                              |
 | chai                        | BDD/TDD assertion library.                                                  |
 | eslint-config-prettier      | Make ESLint and Prettier play nice with each other.                         |
