@@ -44,8 +44,9 @@ test/
 │   ├── nyt.e2e.test.js
 │   ├── rag.e2e.test.js
 │   └── twilio.e2e.test.js
-├── e2e-nokey/                   # Same as e2e/, but matched only by the
-│                                 # chromium-nokey-* Playwright projects
+├── e2e-nokey/                   # Tests that need no API keys. Run by all
+│                                 # projects, and the only tests run by the
+│                                 # chromium-nokey-* projects
 │   ├── github-api.e2e.test.js
 │   ├── lastfm.e2e.test.js
 │   ├── pubchem.e2e.test.js
@@ -67,6 +68,7 @@ test/
 ├── token-revocation.test.js     # Token revocation tests
 ├── user.test.js                 # User controller tests
 ├── webauthn.test.js             # WebAuthn controller tests
+├── .env.test                    # Env values loaded by playwright.config.js
 └── playwright.config.js         # Playwright configuration
 ```
 
@@ -128,6 +130,7 @@ npm run test:e2e:live                                   # All E2E tests with liv
 npm run test:e2e:replay                                 # All E2E tests using recorded fixtures
 npm run test:e2e:custom -- --project=chromium-record        # All E2E tests with recording (writes fixtures)
 npm run test:e2e:custom -- --project=chromium-nokey-live    # Only the no-key tests (live)
+npm run test:e2e:custom -- --project=chromium-nokey-record  # Only the no-key tests (recording)
 npm run test:e2e:custom -- --project=chromium-nokey-replay  # Only the no-key tests (replay)
 ```
 
@@ -181,7 +184,7 @@ case-sensitive.
 
 ### Notes
 
-- `workers: 1` is forced whenever `API_MODE` is set so the shared webserver's nock state is not contended across parallel test files.
+- `workers` is 1 in record mode and in CI, so only one test file at a time writes fixtures through the shared webserver. Local live and replay runs use 2 workers.
 - A test file that makes no outbound HTTP (e.g. `theme.e2e.test.js`, `upload.e2e.test.js`) works in all three modes; no fixture is needed.
 
 ## Troubleshooting

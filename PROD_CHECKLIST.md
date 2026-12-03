@@ -11,21 +11,20 @@ If you are done with your hackathon and thinking about launching your project in
 - Add Winston Logging, and replace console.log statements with Winston; have a process for monitoring errors to identify bugs or other issues after launch.
 - SEO and Social Media Improvements
 - Create a deployment pipeline with a pre-prod/integration test stage.
-- (optional) Add email verification _Some experimental data has shown that bogus email addresses are not a significant problem in many cases_
-- (optional) Add a filter with [disposable-email-domains](https://www.npmjs.com/package/disposable-email-domains). _Some experimental data has shown that use of disposable emails is typically rare, and in many cases it might not be worth adding the filter._
+- (optional) Require email verification before users can use the app. Verification is built in but not required.
+- (optional) Review the disposable email filter (`mailchecker`, used at signup).
 
 ### Remove unused code and configs
 
 The following is a list of various code that you may not potentially be using and you could remove depending on your application:
 
-- Unused keys from .env file
+- Unused keys from .env.example file
 - /controllers/api.js entirely
 - /views/api entirely
 - app.js:
-  - multer
   - apiController
   - Openshift env references
-  - csrf check exception for /api/upload
+  - csrf check exceptions for /api/upload and /ai/llm-camera
   - All API example routes
   - OAuth routes for authentications that you are not using (i.e. GitHub, LinkedIn, etc. based on your app)
   - All OAuth authorization routes
@@ -37,6 +36,7 @@ The following is a list of various code that you may not potentially be using an
   - the provider key field(s) for each removed provider
 - package.json
   - the npm package(s) tied to each removed OAuth provider or API/AI example (remove with `npm uninstall`, don't hand-edit) — some packages (e.g. `passport-steam-openid`, `twitch-passport`) serve both an OAuth strategy and an API example, so confirm nothing else still needs it first
+  - `multer`, if you remove both the file upload and LLM camera examples
 - views/account/login.pug
   - the sign-in button block for each removed OAuth provider
 - views/account/profile.pug
@@ -50,7 +50,7 @@ The following is a list of various code that you may not potentially be using an
 
 ### Search Engine Optimization (SEO)
 
-Note that SEO only applies to the pages that will be publicly visible with no authentication. Note that some of the following fields need to be added to the HTML header section similar to the page [title](https://github.com/sahat/hackathon-starter/blob/master/views/layout.pug#L9)
+Note that SEO only applies to the pages that will be publicly visible with no authentication. Note that some of the following fields need to be added to the HTML header section similar to the page [title](https://github.com/sahat/hackathon-starter/blob/master/views/layout.pug#L11)
 
 - Add Open Graph fields for SEO
   Open Graph data:

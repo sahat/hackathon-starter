@@ -65,6 +65,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
   - [Mongoose Cheatsheet](#mongoose-cheatsheet)
 - [Deployment](#deployment)
 - [Production](#production)
+- [Testing](#testing)
 - [Changelog](#changelog)
 - [Contributing](#contributing)
 - [License](#license)
@@ -93,7 +94,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
   - Support for a range of foundational and embedding models (Qwen, DeepSeek, Kimi, MiniMax, OpenAI OSS, Mistral, Sentence Transformers, etc.) via LangChain, Groq, and Hugging Face
 - **API Examples**
   - **Backoffice:** Lob (USPS Mail), Paypal, Quickbooks, Stripe, Twilio (text messaging)
-  - **Data, Media & Entertainment:** Alpha Vantage (stocks and finance info) with ChartJS, Github, Foursquare, Last.fm, New York Times, PubChem (chemical information), Twitch, Tumblr (OAuth 1.0a example), Steam (OpenID), Web Scraping, GIPHY
+  - **Data, Media & Entertainment:** Alpha Vantage (stocks and finance info) with ChartJS, Github, Foursquare, Last.fm, New York Times, PubChem (chemical information), Twitch, Tumblr (OAuth 1.0a example), Steam (OpenID), Web Scraping, GIPHY, Wikipedia
   - **Maps and Location:** Google Maps, HERE Maps
   - **Productivity:** Google Drive, Google Sheets
 
@@ -102,7 +103,6 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
 - reCAPTCHA and rate limit protection
 - CSRF protection
 - MVC Project Structure
-- Node.js clusters support
 - HTTPS Proxy support (via ngrok, Cloudflare, etc.)
 - Sass stylesheets
 - Bootstrap 5.3
@@ -569,42 +569,41 @@ The metadata for Open Graph is only set up for the home page (`home.pug`). Updat
 
 ## Project Structure
 
-| Name                             | Description                                                          |
-| -------------------------------- | -------------------------------------------------------------------- |
-| **config**/cacheBust.js          | Cache-busting helper for static routed files (css and front-end js)  |
-| **config**/flash.js              | Flash middleware (replacement for express-flash)                     |
-| **config**/morgan.js             | Configuration for request logging with morgan.                       |
-| **config**/nodemailer.js         | Configuration and helper function for sending email with nodemailer. |
-| **config**/passport.js           | Passport Local and OAuth strategies, plus login middleware.          |
-| **config**/token-revocation.js   | Helper for revoking OAuth tokens.                                    |
-| **controllers**/ai.js            | Controller for /ai route and all ai examples and boilerplates.       |
-| **controllers**/ai-agent.js      | Controller for /ai/ai-agent route (ReAct AI Agent boilerplate).      |
-| **controllers**/api.js           | Controller for /api route and all api examples.                      |
-| **controllers**/contact.js       | Controller for contact form.                                         |
-| **controllers**/home.js          | Controller for home page (index).                                    |
-| **controllers**/user.js          | Controller for user account management.                              |
-| **controllers**/webauthn.js      | Controller for webauthn management (passkey / biometrics login)      |
-| **models**/User.js               | Mongoose schema and model for User.                                  |
-| **public**/                      | Static assets (fonts, css, js, img).                                 |
-| **public**/**js**/application.js | Specify client-side JavaScript dependencies.                         |
-| **public**/**js**/app.js         | Place your client-side JavaScript here.                              |
-| **public**/**js**/theme.js       | Client-side dark mode toggle (localStorage persistence)              |
-| **public**/**css**/main.scss     | Main stylesheet for your app.                                        |
-| **test**/\*.js                   | Tests, related configs and helpers.                                  |
-| **views/account**/               | Templates for _login, password reset, signup, profile, webauthn_     |
-| **views/ai**/                    | Templates for AI examples and boilerplates.                          |
-| **views/api**/                   | Templates for API examples.                                          |
-| **views/partials**/flash.pug     | Error, info and success flash notifications.                         |
-| **views/partials**/header.pug    | Navbar partial template.                                             |
-| **views/partials**/footer.pug    | Footer partial template.                                             |
-| **views**/layout.pug             | Base template.                                                       |
-| **views**/home.pug               | Home page template.                                                  |
-| .env.example                     | Your API keys, tokens, passwords and database URI.                   |
-| .gitignore                       | Folder and files ignored by git.                                     |
-| app.js                           | The main application file.                                           |
-| eslint.config.mjs                | Rules for eslint linter.                                             |
-| package.json                     | NPM dependencies.                                                    |
-| package-lock.json                | Contains exact versions of NPM dependencies in package.json.         |
+| Name                           | Description                                                          |
+| ------------------------------ | -------------------------------------------------------------------- |
+| **config**/cacheBust.js        | Cache-busting helper for static routed files (css and front-end js)  |
+| **config**/flash.js            | Flash middleware (replacement for express-flash)                     |
+| **config**/morgan.js           | Configuration for request logging with morgan.                       |
+| **config**/nodemailer.js       | Configuration and helper function for sending email with nodemailer. |
+| **config**/passport.js         | Passport Local and OAuth strategies, plus login middleware.          |
+| **config**/token-revocation.js | Helper for revoking OAuth tokens.                                    |
+| **controllers**/ai.js          | Controller for /ai route and all ai examples and boilerplates.       |
+| **controllers**/ai-agent.js    | Controller for /ai/ai-agent route (ReAct AI Agent boilerplate).      |
+| **controllers**/api.js         | Controller for /api route and all api examples.                      |
+| **controllers**/contact.js     | Controller for contact form.                                         |
+| **controllers**/home.js        | Controller for home page (index).                                    |
+| **controllers**/user.js        | Controller for user account management.                              |
+| **controllers**/webauthn.js    | Controller for webauthn management (passkey / biometrics login)      |
+| **models**/User.js             | Mongoose schema and model for User.                                  |
+| **public**/                    | Static assets (fonts, css, js, img).                                 |
+| **public**/**js**/main.js      | Place your client-side JavaScript here.                              |
+| **public**/**js**/theme.js     | Client-side dark mode toggle (localStorage persistence)              |
+| **public**/**css**/main.scss   | Main stylesheet for your app.                                        |
+| **test**/\*.js                 | Tests, related configs and helpers.                                  |
+| **views/account**/             | Templates for _login, password reset, signup, profile, webauthn_     |
+| **views/ai**/                  | Templates for AI examples and boilerplates.                          |
+| **views/api**/                 | Templates for API examples.                                          |
+| **views/partials**/flash.pug   | Error, info and success flash notifications.                         |
+| **views/partials**/header.pug  | Navbar partial template.                                             |
+| **views/partials**/footer.pug  | Footer partial template.                                             |
+| **views**/layout.pug           | Base template.                                                       |
+| **views**/home.pug             | Home page template.                                                  |
+| .env.example                   | Your API keys, tokens, passwords and database URI.                   |
+| .gitignore                     | Folder and files ignored by git.                                     |
+| app.js                         | The main application file.                                           |
+| eslint.config.mjs              | Rules for eslint linter.                                             |
+| package.json                   | NPM dependencies.                                                    |
+| package-lock.json              | Contains exact versions of NPM dependencies in package.json.         |
 
 **Note:** There is no preference for how you name or structure your views.
 You could place all your templates in a top-level `views` directory without
@@ -807,7 +806,7 @@ That's a custom error message defined in `app.js` to indicate that there was a p
 ```js
 mongoose.connection.on('error', (err) => {
   console.error(err);
-  console.log('%s MongoDB connection error. Please make sure MongoDB is running.');
+  console.log('MongoDB connection error. Please make sure MongoDB is running.');
   process.exit(1);
 });
 ```
@@ -821,7 +820,7 @@ Windows users, read [Install MongoDB on Windows](https://www.mongodb.com/docs/ma
 
 ### I get an error when I deploy my app, why?
 
-Chances are you haven't changed the _Database URI_ in `.env`. If `MONGODB` is set to `localhost`, it will only work on your machine as long as MongoDB is running. When you deploy to Render, OpenShift, or some other provider, you will not have MongoDB running on `localhost`. You need to create an account with [MongoDB Atlas](https://www.mongodb.com), then create a free tier database.
+Chances are you haven't changed the _Database URI_ in `.env`. If `MONGODB_URI` is set to `localhost`, it will only work on your machine as long as MongoDB is running. When you deploy to Render, OpenShift, or some other provider, you will not have MongoDB running on `localhost`. You need to create an account with [MongoDB Atlas](https://www.mongodb.com), then create a free tier database.
 See [Deployment](#deployment) for more information on how to set up an account and a new database step-by-step with MongoDB Atlas.
 
 ### Why do you have all routes defined in app.js?
@@ -895,20 +894,32 @@ to create a flash message in your controllers, and then display them in your vie
 
 ```pug
 if messages.errors
-  .alert.alert-danger.fade.in
+  .alert.alert-danger.alert-dismissible(role='alert')
     each error in messages.errors
       div= error.msg
+    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
 ```
 
 In the first step, `'errors'` is the name of a flash message, which should match the name of the property on `messages` object in your views. You place alert messages inside `if message.errors` because you don't want to show them flash messages are present.
 The reason why you pass an error like `{ msg: 'Error message goes here' }` instead of just a string - `'Error message goes here'`, is for the sake of consistency.
-To clarify that, _express-validator_ module which is used for validating and sanitizing user's input, returns all errors as an array of objects, where each object has a `msg` property with a message why an error has occurred. Here is a more general example of what express-validator returns when there are errors present:
+The controllers check user input with the [validator](https://github.com/validatorjs/validator.js) library. Each failed check adds an object with a `msg` property to an array, and the whole array is flashed at once. Here is a shortened version of the check in `postSignup` in `controllers/user.js`:
 
 ```js
-[
-  { param: 'name', msg: 'Name is required', value: '<received input>' },
-  { param: 'email', msg: 'A valid email is required', value: '<received input>' },
-];
+const validator = require('validator');
+
+exports.postSignup = async (req, res, next) => {
+  const validationErrors = [];
+  if (!validator.isEmail(req.body.email)) validationErrors.push({ msg: 'Please enter a valid email address.' });
+  if (!validator.isLength(req.body.password, { min: 8 })) validationErrors.push({ msg: 'Password must be at least 8 characters long' });
+  if (req.body.password !== req.body.confirmPassword) validationErrors.push({ msg: 'Passwords do not match' });
+
+  if (validationErrors.length) {
+    req.flash('errors', validationErrors);
+    return res.redirect('/signup');
+  }
+  req.body.email = validator.normalizeEmail(req.body.email, { gmail_remove_dots: false });
+  // ... create the user
+};
 ```
 
 To keep consistent with that style, you should pass all flash messages as `{ msg: 'My flash message' }` instead of a string. Otherwise, you will see an alert box without an error message. That is because in **partials/flash.pug** template it will try to output `error.msg` (i.e. `"My flash message".msg`), in other words, it will try to call a `msg` method on a _String_ object, which will return _undefined_. Everything I just mentioned about errors, also applies to "info" and "success" flash messages, and you could even create a new one yourself, such as:
@@ -923,9 +934,10 @@ req.flash('warning', { msg: 'You have exceeded 90% of your data usage' });
 
 ```pug
 if messages.warning
-  .alert.alert-warning.fade.in
+  .alert.alert-warning.alert-dismissible(role='alert')
     each warning in messages.warning
       div= warning.msg
+    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
 ```
 
 `partials/flash.pug` is a partial template that contains how flash messages are formatted. Previously, flash messages were scattered throughout each view that used flash messages (contact, login, signup, profile), but now, thankfully it uses a _DRY_ approach.
@@ -933,12 +945,13 @@ if messages.warning
 The flash messages partial template is _included_ in the `layout.pug`, along with footer and navigation.
 
 ```pug
-body
+body.d-flex.flex-column.h-100
   include partials/header
 
-  .container
-    include partials/flash
-    block content
+  .flex-shrink-0
+    .container.mt-3
+      include partials/flash
+      block content
 
   include partials/footer
 ```
@@ -963,6 +976,7 @@ exports.isAuthenticated = (req, res, next) => {
   if (req.isAuthenticated()) {
     return next();
   }
+  req.flash('errors', { msg: 'You need to be logged in to access that page.' });
   res.redirect('/login');
 };
 ```
@@ -1027,10 +1041,9 @@ module.exports = Book;
  */
 const Book = require('../models/Book.js');
 
-exports.getBooks = (req, res) => {
-  Book.find((err, docs) => {
-    res.render('books', { books: docs });
-  });
+exports.getBooks = async (req, res) => {
+  const books = await Book.find();
+  res.render('books', { books });
 };
 ```
 
@@ -1057,10 +1070,9 @@ block content
 That's it! I will say that you could have combined Step 1, 2, 3 as following:
 
 ```js
-app.get('/books', (req, res) => {
-  Book.find((err, docs) => {
-    res.render('books', { books: docs });
-  });
+app.get('/books', async (req, res) => {
+  const books = await Book.find();
+  res.render('books', { books });
 });
 ```
 
@@ -1216,7 +1228,7 @@ server.listen(app.get('port'), () => {
 
 At this point, we are done with the back-end.
 
-You now have a choice - to include your JavaScript code in Pug templates or have all your client-side JavaScript in a separate file - in `app.js`. I admit, when I first started with Node.js and JavaScript in general, I placed all JavaScript code inside templates because I have access to template variables passed in from Express right then and there. It's the easiest thing you can do, but also the least efficient and harder to maintain. Since then I almost never include inline JavaScript inside templates anymore.
+You now have a choice - to include your JavaScript code in Pug templates or have all your client-side JavaScript in a separate file - in `public/js/main.js`. I admit, when I first started with Node.js and JavaScript in general, I placed all JavaScript code inside templates because I have access to template variables passed in from Express right then and there. It's the easiest thing you can do, but also the least efficient and harder to maintain. Since then I almost never include inline JavaScript inside templates anymore.
 
 But it's also understandable if you want to take the easier road. Most of the time you don't even care about performance during hackathons, you just want to _"get shit done"_ before the time runs out. Well, either way, use whichever approach makes more sense to you. At the end of the day, it's **what** you build that matters, not **how** you build it.
 
@@ -1234,10 +1246,10 @@ script.
 
 **Note:** Notice the path of the `socket.io.js`, you don't actually have to have `socket.io.js` file anywhere in your project; it will be generated automatically at runtime.
 
-If you want to have JavaScript code separate from templates, move that inline script code into `app.js`, inside the `$(document).ready()` function:
+If you want to have JavaScript code separate from templates, move that inline script code into `public/js/main.js`, inside the `$(() => { ... })` function:
 
 ```js
-$(document).ready(function () {
+$(() => {
   // Place JavaScript code here...
   let socket = io.connect(window.location.href);
   socket.on('greet', function (data) {
@@ -1471,29 +1483,23 @@ var yesterday = date.setDate(date.getDate() - 1);
 #### Find all users:
 
 ```js
-User.find((err, users) => {
-  console.log(users);
-});
+const users = await User.find();
+console.log(users);
 ```
 
 #### Find a user by email:
 
 ```js
-let userEmail = 'example@gmail.com';
-User.findOne({ email: { $eq: email.toLowerCase() } }).then((user) => {
-  console.log(user);
-});
+const userEmail = 'example@gmail.com';
+const user = await User.findOne({ email: { $eq: userEmail.toLowerCase() } });
+console.log(user);
 ```
 
 #### Find 5 most recent user accounts:
 
 ```js
-User.find()
-  .sort({ _id: -1 })
-  .limit(5)
-  .exec((err, users) => {
-    console.log(users);
-  });
+const users = await User.find().sort({ _id: -1 }).limit(5);
+console.log(users);
 ```
 
 #### Get the total count of a field from all documents:
@@ -1501,9 +1507,8 @@ User.find()
 Let's suppose that each user has a `votes` field and you would like to count the total number of votes in your database across all users. One very inefficient way would be to loop through each document and manually accumulate the count. Or you could use [MongoDB Aggregation Framework](https://docs.mongodb.org/manual/core/aggregation-introduction/) instead:
 
 ```js
-User.aggregate({ $group: { _id: null, total: { $sum: '$votes' } } }, (err, votesCount) => {
-  console.log(votesCount.total);
-});
+const [votesCount] = await User.aggregate([{ $group: { _id: null, total: { $sum: '$votes' } } }]);
+console.log(votesCount.total);
 ```
 
 :top: <sub>[**back to top**](#table-of-contents)</sub>
@@ -1555,7 +1560,7 @@ You can run the tests using:
 
 ```bash
 npm test                  # unit tests (core functions)
-npm run test:e2e:live     # All E2E tests with previously recorded API responses
+npm run test:e2e:live     # E2E (live API calls)
 npm run test:e2e:replay   # E2E (replay fixtures - recorded API responses)
 ```
 
@@ -1581,7 +1586,7 @@ You can find the changelog for the project in: [CHANGELOG.md](https://github.com
 ## Contributing
 
 If something is unclear, confusing, or needs to be refactored, please let me know.
-Pull requests are always welcome, but due to the opinionated nature of this project, I cannot accept every pull request. Please open an issue before submitting a pull request. This project uses [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript) with a few minor exceptions. If you are submitting a pull request that involves Pug templates, please make sure you are using _spaces_, not tabs.
+Pull requests are always welcome, but due to the opinionated nature of this project, I cannot accept every pull request. Please open an issue before submitting a pull request. This project uses ESLint and Prettier; run `npm run lint` before submitting. If you are submitting a pull request that involves Pug templates, please make sure you are using _spaces_, not tabs.
 
 ## License
 
