@@ -82,7 +82,7 @@ const IGNORE_ENV_EXAMPLE_VALUES = [
   'hackathon-starter-xxxxxx',
   '828110519058.apps.googleusercontent.com',
   'openai/gpt-oss-120b',
-  'qwen/qwen3.6-27b',
+  'qwen/qwen3.8-27b',
   'openai/gpt-oss-safeguard-20b',
   'BAAI/bge-small-en-v1.5',
   'hf-inference',

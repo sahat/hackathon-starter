@@ -90,7 +90,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
 - **AI Examples and Boilerplates**
   - AI Agent ReAct (Reasoning + Acting) with tool calling, MongoDB session persistence, and input guardrails
   - RAG with semantic and embedding caching
-  - Text and Image LLMs - GPT-OSS, Qwen3.6
+  - Text and Image LLMs - GPT-OSS, Qwen3.8
   - Support for a range of foundational and embedding models (Qwen, DeepSeek, Kimi, MiniMax, OpenAI OSS, Mistral, Sentence Transformers, etc.) via LangChain, Groq, and Hugging Face
 - **API Examples**
   - **Backoffice:** Lob (USPS Mail), Paypal, Quickbooks, Stripe, Twilio (text messaging)
@@ -1166,7 +1166,7 @@ These functions handle streaming, parsing, and session management and typically 
 The AI Agent requires these environment variables:
 
 - `GROQ_API_KEY` : Your Groq API key
-- `GROQ_MODEL` : The main LLM model (e.g., `openai/gpt-oss-120b`, `qwen/qwen3.6-27b`, etc.)
+- `GROQ_MODEL` : The main LLM model (e.g., `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, etc.)
 - `GROQ_MODEL_PROMPT_GUARD` : The policy-following guard model for input safety (e.g., `openai/gpt-oss-safeguard-20b`)
 
 ### How do I use Socket.io with Hackathon Starter?
