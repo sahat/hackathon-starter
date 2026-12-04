@@ -41,7 +41,6 @@ test/
 │   ├── here-maps.e2e.test.js
 │   ├── llm-classifier.e2e.test.js
 │   ├── lob.e2e.test.js
-│   ├── nyt.e2e.test.js
 │   ├── rag.e2e.test.js
 │   └── twilio.e2e.test.js
 ├── e2e-nokey/                   # Tests that need no API keys. Run by all
@@ -49,6 +48,7 @@ test/
 │                                 # chromium-nokey-* projects
 │   ├── github-api.e2e.test.js
 │   ├── lastfm.e2e.test.js
+│   ├── openlibrary.e2e.test.js
 │   ├── pubchem.e2e.test.js
 │   ├── scraping.e2e.test.js
 │   ├── theme.e2e.test.js

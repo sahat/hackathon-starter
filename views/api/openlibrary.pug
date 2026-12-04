@@ -1,0 +1,38 @@
+extends ../layout
+
+block content
+  .pb-2.mt-2.mb-4.border-bottom
+    h2
+      i.fas.fa-book.fa-sm.me-2
+      | Open Library API
+
+  .btn-group.d-flex(role='group')
+    a.btn.btn-primary.w-100(href='https://openlibrary.org/developers/api', target='_blank')
+      i.far.fa-check-square.fa-sm.me-2
+      | Open Library Developer Center
+    a.btn.btn-primary.w-100(href='https://openlibrary.org/dev/docs/api/subjects', target='_blank')
+      i.fas.fa-code-branch.fa-sm.me-2
+      | Subjects API Docs
+
+  h4.mt-4 Popular Young Adult Fiction
+  table.table.table-striped.table-bordered
+    thead
+      tr
+        th #
+        th Cover
+        th Title
+        th Author
+        th.hidden-xs First Published
+        th.hidden-xs Editions
+    tbody
+      each book, index in books
+        tr
+          td= index + 1
+          td
+            if book.coverUrl
+              img(src=book.coverUrl, alt=`Cover of ${book.title}`, height=60)
+          td
+            a(href=book.url, target='_blank')= book.title
+          td= book.authors
+          td.hidden-xs= book.firstPublishYear
+          td.hidden-xs= book.editionCount

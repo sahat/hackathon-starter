@@ -261,36 +261,38 @@ exports.getQuickbooks = async (req, res) => {
 };
 
 /**
- * GET /api/nyt
- * New York Times API example.
+ * GET /api/openlibrary
+ * Open Library API example.
  */
-exports.getNewYorkTimes = async (req, res, next) => {
-  const apiKey = process.env.NYT_KEY;
-  const url = `https://api.nytimes.com/svc/books/v3/lists/current/young-adult-hardcover.json?api-key=${apiKey}`;
+exports.getOpenLibrary = async (req, res, next) => {
+  const url = 'https://openlibrary.org/subjects/young_adult_fiction.json?limit=10';
   try {
+    // For frequent calls, Open Library asks for a User-Agent with your app name and contact email.
+    // const response = await fetch(url, { headers: { 'User-Agent': 'YourAppName (you@example.com)' } });
     const response = await fetch(url);
-    const contentType = response.headers.get('content-type') || '';
     if (!response.ok) {
       const bodyText = await response.text();
-      console.error(`[NYT API] Error response:\nStatus: ${response.status} ${response.statusText}\nHeaders: ${JSON.stringify([...response.headers])}\nBody (first 500 chars):\n${bodyText.slice(0, 500)}`);
-      throw new Error(`New York Times API - ${response.status} ${response.statusText}`);
-    }
-    if (!contentType.includes('application/json')) {
-      const bodyText = await response.text();
-      console.error(`[NYT API] Unexpected content-type: ${contentType}\nBody (first 500 chars):\n${bodyText.slice(0, 500)}`);
-      throw new Error('NYT API did not return JSON. Check your API key and endpoint.');
+      console.error(`[Open Library API] Error response: ${response.status} ${response.statusText}\n${bodyText.slice(0, 500)}`);
+      throw new Error(`Open Library API - ${response.status} ${response.statusText}`);
     }
     const data = await response.json();
-    if (!data.results || !data.results.books) {
-      console.error('[NYT API] No "results.books" field in response:', data);
-      throw new Error('NYT API response missing "results.books".');
+    if (!Array.isArray(data.works)) {
+      throw new Error('Open Library API response missing "works".');
     }
-    res.render('api/nyt', {
-      title: 'New York Times API',
-      books: data.results.books,
+    const books = data.works.map((work) => ({
+      title: work.title,
+      url: `https://openlibrary.org${work.key}`,
+      authors: (work.authors || []).map((author) => author.name).join(', '),
+      firstPublishYear: work.first_publish_year,
+      editionCount: work.edition_count,
+      coverUrl: work.cover_id ? `https://covers.openlibrary.org/b/id/${work.cover_id}-S.jpg` : null,
+    }));
+    res.render('api/openlibrary', {
+      title: 'Open Library API',
+      books,
     });
   } catch (error) {
-    console.error('[NYT API] Exception:', error);
+    console.error('[Open Library API] Exception:', error);
     next(error);
   }
 };

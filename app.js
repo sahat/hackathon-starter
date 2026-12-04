@@ -292,7 +292,7 @@ app.post('/account/webauthn/remove', passportConfig.isAuthenticated, webauthnCon
  */
 app.get('/api', apiController.getApi);
 app.get('/api/lastfm', apiController.getLastfm);
-app.get('/api/nyt', apiController.getNewYorkTimes);
+app.get('/api/openlibrary', apiController.getOpenLibrary);
 app.get('/api/steam', passportConfig.isAuthenticated, passportConfig.isAuthorized, apiController.getSteam);
 app.get('/api/stripe', apiController.getStripe);
 app.post('/api/stripe', apiController.postStripe);
