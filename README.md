@@ -114,7 +114,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
   - Local Install: [MongoDB](https://www.mongodb.com/download-center/community)
   - Hosted: No need to install, see the MongoDB Atlas section
 
-- [Node.js LTS 24](http://nodejs.org)
+- [Node.js LTS 26](http://nodejs.org)
   - Highly recommended: Use/Upgrade your Node.js to the latest Node.js LTS version.
 - Command Line Tools
 - <img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Apple_logo_grey.svg" height="17">&nbsp;**Mac OS X:** [Xcode](https://itunes.apple.com/us/app/xcode/id497799835?mt=12) (or **OS X 10.9+**: `xcode-select --install`)
@@ -690,7 +690,6 @@ Required during code development for testing, Hygiene, code styling, etc.
 | @playwright/test            | Automated end-to-end web testing framework (supports headless web browsers) |
 | @prettier/plugin-pug        | Prettier plugin for formatting pug templates                                |
 | @zapier/secret-scrubber     | Redacts secret values from recorded API fixtures used in E2E tests.         |
-| c8                          | Coverage test.                                                              |
 | chai                        | BDD/TDD assertion library.                                                  |
 | eslint-config-prettier      | Make ESLint and Prettier play nice with each other.                         |
 | eslint                      | Linter JavaScript.                                                          |
