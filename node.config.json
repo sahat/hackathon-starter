@@ -1,0 +1,10 @@
+{
+  "test": {
+    "experimental-test-coverage": true,
+    "test-reporter": ["spec", "lcov"],
+    "test-reporter-destination": ["stdout", "tmp/coverage/lcov.info"],
+    "test-isolation": "none",
+    "test-timeout": 60000,
+    "test-force-exit": true
+  }
+}
