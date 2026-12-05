@@ -1,0 +1,54 @@
+extends ../layout
+
+block content
+  .pb-2.mt-2.mb-4.border-bottom
+    h2
+      i.fab.fa-itunes-note.fa-sm.me-2(style='color: #fa233b')
+      | iTunes Search API
+
+  .btn-group.d-flex(role='group')
+    a.btn.btn-primary.w-100(href='https://performance-partners.apple.com/search-api', target='_blank')
+      i.far.fa-check-square.fa-sm.me-2
+      | iTunes Search API Docs
+
+  h3.mt-4
+    a(href=artist.url, target='_blank')= artist.name
+  p Genre: #{ artist.genre }
+  //- Apple asks that previews be shown near an Apple Music badge.
+  a(href=artist.url, target='_blank')
+    img(src='https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us', alt='Listen on Apple Music', height=40)
+
+  h4.mt-4 Albums
+  .row.row-cols-2.row-cols-md-3.row-cols-lg-6.g-3.mb-4
+    each album in albums
+      .col
+        a.text-decoration-none(href=album.url, target='_blank')
+          if album.artworkUrl
+            img.img-fluid.rounded(src=album.artworkUrl, alt=`Cover of ${album.name}`, width=300, height=300)
+          .small.mt-1= album.name
+        .small.text-muted #{ album.releaseYear } · #{ album.trackCount } tracks · #{ album.genre }
+
+  h4 Songs
+  .list-group.mb-4
+    each song, index in songs
+      .list-group-item
+        .row.g-2.align-items-center
+          .col-auto= index + 1
+          .col-auto
+            if song.artworkUrl
+              img.rounded(src=song.artworkUrl, alt='', width=40, height=40)
+          .col
+            a(href=song.url, target='_blank')= song.name
+            .small.text-muted= [song.album, song.releaseYear, song.duration].filter(Boolean).join(' · ')
+          .col-12.col-md-auto
+            if song.previewUrl
+              audio.mw-100(controls, preload='none', src=song.previewUrl)
+
+  h4 Music Videos
+  .row.row-cols-1.row-cols-md-2.g-3.mb-4
+    each video in videos
+      .col
+        .ratio.ratio-16x9
+          video.rounded(controls, preload='none', poster=video.posterUrl, src=video.previewUrl)
+        a(href=video.url, target='_blank')= video.name
+        .small.text-muted= video.releaseYear

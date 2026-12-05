@@ -61,7 +61,6 @@
     "jquery": "^4.1.0",
     "keyv": "^6.1.0",
     "langchain": "^1.6.9",
-    "lastfm": "^0.9.4",
     "lusca": "^1.7.0",
     "mailchecker": "^6.0.21",
     "mongodb": "^7.9.1",

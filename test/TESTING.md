@@ -47,7 +47,7 @@ test/
 │                                 # projects, and the only tests run by the
 │                                 # chromium-nokey-* projects
 │   ├── github-api.e2e.test.js
-│   ├── lastfm.e2e.test.js
+│   ├── itunes.e2e.test.js
 │   ├── openlibrary.e2e.test.js
 │   ├── pubchem.e2e.test.js
 │   ├── scraping.e2e.test.js

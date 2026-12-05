@@ -94,7 +94,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
   - Support for a range of foundational and embedding models (Qwen, DeepSeek, Kimi, MiniMax, OpenAI OSS, Mistral, Sentence Transformers, etc.) via LangChain, Groq, and Hugging Face
 - **API Examples**
   - **Backoffice:** Lob (USPS Mail), Paypal, Quickbooks, Stripe, Twilio (text messaging)
-  - **Data, Media & Entertainment:** Alpha Vantage (stocks and finance info) with ChartJS, Github, Foursquare, Last.fm, Open Library (books), PubChem (chemical information), Twitch, Tumblr (OAuth 1.0a example), Steam (OpenID), Web Scraping, GIPHY, Wikipedia
+  - **Data, Media & Entertainment:** Alpha Vantage (stocks and finance info) with ChartJS, Github, Foursquare, iTunes Search (music), Open Library (books), PubChem (chemical information), Twitch, Tumblr (OAuth 1.0a example), Steam (OpenID), Web Scraping, GIPHY, Wikipedia
   - **Maps and Location:** Google Maps, HERE Maps
   - **Productivity:** Google Drive, Google Sheets
 
@@ -651,7 +651,6 @@ Required to run the project before your modifications
 | jquery                                  | Front-end JS library to interact with HTML elements.                  |
 | keyv                                    | key-value storage with support for multiple backends                  |
 | langchain                               | Framework for developing LLM applications                             |
-| lastfm                                  | Last.fm API library.                                                  |
 | lusca                                   | CSRF middleware.                                                      |
 | mailchecker                             | Verifies that an email address is valid and not a disposable address. |
 | mongodb                                 | MongoDB driver                                                        |

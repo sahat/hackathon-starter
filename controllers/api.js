@@ -1,7 +1,6 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 const cheerio = require('cheerio');
-const { LastFmNode } = require('lastfm');
 const multer = require('multer');
 const { OAuth } = require('oauth');
 const { Octokit } = require('@octokit/rest');
@@ -298,69 +297,97 @@ exports.getOpenLibrary = async (req, res, next) => {
 };
 
 /**
- * GET /api/lastfm
- * Last.fm API example.
+ * GET /api/itunes
+ * iTunes Search API example.
  */
-exports.getLastfm = async (req, res, next) => {
-  const lastfm = new LastFmNode({
-    api_key: process.env.LASTFM_KEY,
-    secret: process.env.LASTFM_SECRET,
-  });
-  const getArtistInfo = () =>
-    new Promise((resolve, reject) => {
-      lastfm.request('artist.getInfo', {
-        artist: 'Roniit',
-        handlers: {
-          success: resolve,
-          error: reject,
-        },
-      });
+exports.getItunes = async (req, res, next) => {
+  const getResults = async (url) => {
+    const response = await fetch(url);
+    if (!response.ok) {
+      const bodyText = await response.text();
+      throw new Error(`iTunes Search API - ${response.status} ${response.statusText} from ${url}\n${bodyText.slice(0, 500)}`);
+    }
+    const data = await response.json();
+    if (!Array.isArray(data.results)) {
+      throw new Error(`iTunes Search API - no results list in the response from ${url}\n${JSON.stringify(data).slice(0, 500)}`);
+    }
+    return data.results;
+  };
+  // If one section fails, log the error and show that section empty.
+  const getSectionResults = (url) =>
+    getResults(url).catch((error) => {
+      console.error('[iTunes Search API] Section failed:', error.message);
+      return [];
     });
-  const getArtistTopTracks = () =>
-    new Promise((resolve, reject) => {
-      lastfm.request('artist.getTopTracks', {
-        artist: 'Roniit',
-        handlers: {
-          success: ({ toptracks }) => {
-            resolve(toptracks.track.slice(0, 10));
-          },
-          error: reject,
-        },
-      });
-    });
-  const getArtistTopAlbums = () =>
-    new Promise((resolve, reject) => {
-      lastfm.request('artist.getTopAlbums', {
-        artist: 'Roniit',
-        handlers: {
-          success: ({ topalbums }) => {
-            resolve(topalbums.album.slice(0, 3));
-          },
-          error: reject,
-        },
-      });
-    });
+  // Artwork URLs end in a size such as 100x100bb.jpg. Changing it returns a larger image.
+  const resizeArtwork = (url, size) => (url ? url.replace('100x100bb', size) : '');
+  const getYear = (date) => (date ? date.slice(0, 4) : '');
+  const formatDuration = (ms) => {
+    if (!ms) return '';
+    const totalSeconds = Math.round(ms / 1000);
+    return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
+  };
   try {
-    const { artist: artistInfo } = await getArtistInfo();
-    const topTracks = await getArtistTopTracks();
-    const topAlbums = await getArtistTopAlbums();
-    const artist = {
-      name: artistInfo.name,
-      tags: artistInfo.tags ? artistInfo.tags.tag : [],
-      bio: artistInfo.bio ? artistInfo.bio.summary : '',
-      stats: artistInfo.stats,
-      similar: artistInfo.similar ? artistInfo.similar.artist : [],
-      topTracks,
-      topAlbums,
-    };
-    res.render('api/lastfm', {
-      title: 'Last.fm API',
-      artist,
+    const artistParams = new URLSearchParams({ term: 'Taylor Swift', entity: 'musicArtist', limit: '1' });
+    const artistResults = await getResults(`https://itunes.apple.com/search?${artistParams}`);
+    const artist = artistResults[0];
+    if (!artist) {
+      throw new Error('iTunes Search API - artist not found.');
+    }
+    // Lookup results for music videos have no previews, so videos come from a search.
+    const videoParams = new URLSearchParams({ term: artist.artistName, entity: 'musicVideo', attribute: 'artistTerm', limit: '25' });
+    const [albumResults, songResults, videoResults] = await Promise.all([
+      getSectionResults(`https://itunes.apple.com/lookup?id=${artist.artistId}&entity=album&limit=6`),
+      getSectionResults(`https://itunes.apple.com/lookup?id=${artist.artistId}&entity=song&limit=25`),
+      getSectionResults(`https://itunes.apple.com/search?${videoParams}`),
+    ]);
+    const albums = albumResults
+      .filter((item) => item.wrapperType === 'collection')
+      .map((album) => ({
+        name: album.collectionName,
+        url: album.collectionViewUrl,
+        artworkUrl: resizeArtwork(album.artworkUrl100, '300x300bb'),
+        releaseYear: getYear(album.releaseDate),
+        trackCount: album.trackCount,
+        genre: album.primaryGenreName,
+      }));
+    // Song and video results also include items by other artists that feature this artist.
+    const songs = songResults
+      .filter((item) => item.wrapperType === 'track' && item.artistId === artist.artistId)
+      .slice(0, 10)
+      .map((song) => ({
+        name: song.trackName,
+        url: song.trackViewUrl,
+        album: song.collectionName,
+        artworkUrl: song.artworkUrl60,
+        releaseYear: getYear(song.releaseDate),
+        duration: formatDuration(song.trackTimeMillis),
+        previewUrl: song.previewUrl,
+      }));
+    const videos = videoResults
+      .filter((item) => item.kind === 'music-video' && item.artistId === artist.artistId && item.previewUrl)
+      .slice(0, 4)
+      .map((video) => ({
+        name: video.trackName,
+        url: video.trackViewUrl,
+        posterUrl: resizeArtwork(video.artworkUrl100, '640x360bb'),
+        releaseYear: getYear(video.releaseDate),
+        previewUrl: video.previewUrl,
+      }));
+    res.render('api/itunes', {
+      title: 'iTunes Search API',
+      artist: {
+        name: artist.artistName,
+        url: artist.artistLinkUrl,
+        genre: artist.primaryGenreName,
+      },
+      albums,
+      songs,
+      videos,
     });
-  } catch (err) {
-    console.log('See error codes at: https://www.last.fm/api/errorcodes');
-    console.log(err);
-    next(err);
+  } catch (error) {
+    console.error('[iTunes Search API] Exception:', error);
+    next(error);
   }
 };
 
