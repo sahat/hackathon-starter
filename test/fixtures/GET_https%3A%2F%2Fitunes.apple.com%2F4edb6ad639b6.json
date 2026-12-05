@@ -1,0 +1,47 @@
+[
+  {
+    "scope": "https://itunes.apple.com:443",
+    "method": "GET",
+    "path": "/4edb6ad639b6",
+    "body": "",
+    "status": 200,
+    "response": [
+      "1f8b08000000000000ff5d8ecb0ac2301000effb15256735d647d58248f1208288603d898750a3069b266c12a494febb6dad0fbc2d33cbec0240011e416e5c6a97ca6596847ee7430c09bd2314e4814c6b8e71ae390909432b8c251daf9d5a1cfde12d93358e599e2af4f60f71f9911b91dd0f9856fe66ad3621a5d21991f4aa3b29ef254a5267e86b95daa6d0357581fae3d920e80fc7fec2a9f9e81b5c9fabcfdfaea6f21a7dc4d40f66934945350ac9305ff10c79fbdf4e69f2679ad6a83c4109004fba32de7423010000"
+    ],
+    "rawHeaders": {
+      "access-control-allow-origin": "*",
+      "apple-originating-system": "MZStoreServices",
+      "apple-seq": "0.0",
+      "apple-timing-app": "64 ms",
+      "apple-tk": "false",
+      "b3": "1c4003efbafc1405511479df2842f0c9-5e97c238424e005d",
+      "cache-control": "max-age=83978",
+      "connection": "keep-alive",
+      "content-disposition": "attachment; filename=1.txt",
+      "content-encoding": "gzip",
+      "content-length": "204",
+      "content-type": "text/javascript; charset=utf-8",
+      "date": "Sat, 05 Dec 2026 01:24:34 GMT",
+      "server": "daiquiri/5",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "vary": "Accept-Encoding",
+      "x-apple-application-instance": "6501784",
+      "x-apple-application-site": "MR22",
+      "x-apple-jingle-correlation-key": "DRAAH3527QKAKUIUPHPSQQXQZE",
+      "x-apple-orig-url": "https://mzstoreservices-mr.itunes.apple.com/search?term=Taylor+Swift&entity=musicArtist&limit=1",
+      "x-apple-partner": "origin.0",
+      "x-apple-request-uuid": "1c4003ef-bafc-1405-5114-79df2842f0c9",
+      "x-apple-translated-wo-url": "/WebObjects/MZStoreServices.woa/ws/wsSearch?term=Taylor+Swift&entity=musicArtist&limit=1&urlDesc=",
+      "x-b3-spanid": "5e97c238424e005d",
+      "x-b3-traceid": "1c4003efbafc1405511479df2842f0c9",
+      "x-cache": "TCP_HIT from a23-53-223-205.deploy.akamaitechnologies.com (AkamaiGHost/22.7.1-a99db5fb656d033f98675045e2711319) (-)",
+      "x-content-type-options": "nosniff",
+      "x-daiquiri-debug-worker-pid": "44587, 20008",
+      "x-daiquiri-instance": "daiquiri:17317007:mr36p00it-hyhk06054701:7987:26HOTFIX52:daiquiri-amp-store-shared-int-001-mr, daiquiri:12282002:mr47p00it-qujn07081302:7987:26HOTFIX52:daiquiri-amp-store-l7shared-ext-001-mr",
+      "x-responding-instance": "MZStoreServices:6501784:::",
+      "x-true-cache-key": "/L/itunes.apple.com/search vcd=2897 ci2=entity=musicArtist&limit=1&term=Taylor+Swift///",
+      "x-webobjects-loadaverage": "0"
+    },
+    "responseIsBinary": false
+  }
+]

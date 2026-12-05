@@ -1,0 +1,47 @@
+[
+  {
+    "scope": "https://itunes.apple.com:443",
+    "method": "GET",
+    "path": "/1f90f12ad6b5",
+    "body": "",
+    "status": 200,
+    "response": [
+      "1f8b08000000000000ffdd98dd6ae33814c7eff31426373b0b55f46d4b816509d3d0294cdad2a603bbcb5ed8b29c7aeb8f202b6d33c3dced3becfbed93ac94b475dae9d780c3840507e4738e8efe3ed24f12e9f57a5f7a41dfe86651d8f7f5a2b2fd61b4776f69fac3e08fde97feb589e7736da6cbb9ee0ffbb1b17963fb7bc16debd63c7a643e8a4b6f9ec6cba236c1d9759e6d383fe6d5e5b9299cffc2da793384b05c34b91ab8710a3d507509170d5c8742bbca001a9f01622e498828c7bf2eea5f589bf030ed0fef7dde5ace46f70e81431945ce3a3779199be581ae8cbed57752cffb8f3cab5ceceb5ef0cda7abba28b4b2795df93eeddb5d098a64513eafa98d5f8f100ac49d34feacdc170bd966bb0df8585f69f3d0f35e574d6d74fa38629df853aeaf3b9a8476c8b725f58582859703db3a6c4ee9756dfc0209d146a2bcc1a0698a41f9b9b1b175397d36376d330dedc5a24ce0c48f840987570c3209690ae3c435681a279c814c1204246214845860209094341118874a422ccf270787134e259203334b067fcd67304437214a56ed87aa30fa91b2dce837eed70a6b8b7f6272e5261ae381940f1ce39b7991abdc56ba7150f7abdade597c026b6275798b3f16ab8ef3a5c96717eebdffefdfff040461197cbb005d07b37421e767a39561618caed4dab2ef2d46173a6ef47e6cfdf2f359001280d0298a8608b9e7f7c7ec6d50b975002346108fa2887504e0f4c338981e9f4ecf4fc7fbc1c9f1787a16ec8f4f46a7d3c9f8683a0cbc7b7434fd70fcf1f8e0b71739fdde44bb81b3bdd0c0d6c62edc878079ad6d03523d770396bab2c07be3ca5ed4453d5bc2b6f6dd404f08f674c50c8a1072e91a22e492c68053250156c4b53021406484532ab388ba20c25674311645623bd07727eb0dd0b357a0d71bc4abbab26e5646e955ee16def2d47d42357331cfed0a143fb92b10d6c5ae4018400c60b91bbb02274c20ecbc1ded0a595d5cba08fd22f19b41bb41f39d22d816a4d3f359c530a3308c5c23a36114734054168230216e9f10120319a58a470996191290a01513212338dceaf9dc81ac37a04ab6882a0e9f461575822a02280284bd8aeaa8b0da544eeb95de3eb221478261b7937684ec244f2b5fbc267847e33218a7b977fefc22c12ff4d90da0cb3b81c0e9037aad0fb6b5eb8a6ee23172c718a6902bd7c0942ba58060840337900251262410b18ed3384448080d09399fe0c309218ca16dd1dd95ac37d04db7483779e620269dd04d004680e01d3988dd764b25175d5dcf4f751abc5b47fdd4049fb4695e85faf92ebbc1b4bf69aff336e06aad0eb675ebf4bcd618261822df4830626ea964542a7726aac85ddd78027492264221ce845490e0353a1cb1ed9ed71dc8fad1576bf434d1b813a231c0ee215324768168c648288878fe0fbaef235abb355fbe76b5de0cda0d6aef14c1b6205da1ca3c13490ad31472df4853ce680298461940284a80db1904e099ce244a6448155ddd611d139809166d0bd5ae64fdcfafd6d89dbff855541f5cadffec7dedf57aff01af93e2e0c8170000"
+    ],
+    "rawHeaders": {
+      "access-control-allow-origin": "*",
+      "apple-originating-system": "MZStoreServices",
+      "apple-seq": "0.0",
+      "apple-timing-app": "118 ms",
+      "apple-tk": "false",
+      "b3": "6e871fc124ea20702c95648b3591b671-b3b1e9a9b565807d",
+      "cache-control": "max-age=84149",
+      "connection": "keep-alive",
+      "content-disposition": "attachment; filename=1.txt",
+      "content-encoding": "gzip",
+      "content-length": "1120",
+      "content-type": "text/javascript; charset=utf-8",
+      "date": "Sat, 05 Dec 2026 01:24:34 GMT",
+      "server": "daiquiri/5",
+      "strict-transport-security": "max-age=31536000; includeSubDomains",
+      "vary": "Accept-Encoding",
+      "x-apple-application-instance": "6501484",
+      "x-apple-application-site": "MR22",
+      "x-apple-jingle-correlation-key": "N2DR7QJE5IQHALEVMSFTLENWOE",
+      "x-apple-orig-url": "https://itunes.apple.com/lookup?id=159260351&entity=album&limit=6",
+      "x-apple-partner": "origin.0",
+      "x-apple-request-uuid": "6e871fc1-24ea-2070-2c95-648b3591b671",
+      "x-apple-translated-wo-url": "/WebObjects/MZStoreServices.woa/ws/wsLookup?id=159260351&entity=album&limit=6&urlDesc=",
+      "x-b3-spanid": "b3b1e9a9b565807d",
+      "x-b3-traceid": "6e871fc124ea20702c95648b3591b671",
+      "x-cache": "TCP_HIT from a23-53-223-205.deploy.akamaitechnologies.com (AkamaiGHost/22.7.1-a99db5fb656d033f98675045e2711319) (-)",
+      "x-content-type-options": "nosniff",
+      "x-daiquiri-debug-worker-pid": "108129",
+      "x-daiquiri-instance": "daiquiri:12282007:mr47p00it-qujn07093001:7987:26HOTFIX52:daiquiri-amp-store-l7shared-ext-001-mr",
+      "x-responding-instance": "MZStoreServices:6501484:::",
+      "x-true-cache-key": "/L/itunes.apple.com/lookup vcd=2897 ci2=entity=album&id=159260351&limit=6///",
+      "x-webobjects-loadaverage": "0"
+    },
+    "responseIsBinary": false
+  }
+]

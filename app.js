@@ -291,7 +291,7 @@ app.post('/account/webauthn/remove', passportConfig.isAuthenticated, webauthnCon
  * API examples routes.
  */
 app.get('/api', apiController.getApi);
-app.get('/api/lastfm', apiController.getLastfm);
+app.get('/api/itunes', apiController.getItunes);
 app.get('/api/openlibrary', apiController.getOpenLibrary);
 app.get('/api/steam', passportConfig.isAuthenticated, passportConfig.isAuthorized, apiController.getSteam);
 app.get('/api/stripe', apiController.getStripe);
