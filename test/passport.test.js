@@ -1,6 +1,6 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const path = require('node:path');
-const { expect } = require('chai');
 const sinon = require('sinon');
 const refresh = require('passport-oauth2-refresh');
 const mongoose = require('mongoose');
@@ -37,16 +37,16 @@ describe('Passport Config', () => {
     it('should call next() when authenticated', () => {
       req.isAuthenticated.returns(true);
       isAuthenticated(req, res, next);
-      expect(next.calledOnce).to.be.true;
-      expect(res.redirect.called).to.be.false;
+      assert.equal(next.calledOnce, true);
+      assert.equal(res.redirect.called, false);
     });
 
     it('should set an error flash and redirect /login when not authenticated', () => {
       req.isAuthenticated.returns(false);
       isAuthenticated(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
-      expect(next.called).to.be.false;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
+      assert.equal(next.called, false);
     });
   });
 
@@ -67,8 +67,8 @@ describe('Passport Config', () => {
     it('serializeUser stores user.id', (t, done) => {
       const fakeUser = new User({ _id: new mongoose.Types.ObjectId(), email: 'a@b.com' });
       passport.serializeUser(fakeUser, (err, id) => {
-        expect(err).to.be.null;
-        expect(id).to.equal(fakeUser.id);
+        assert.equal(err, null);
+        assert.equal(id, fakeUser.id);
         done();
       });
     });
@@ -77,9 +77,9 @@ describe('Passport Config', () => {
       const fakeUser = new User({ _id: new mongoose.Types.ObjectId(), email: 'a@b.com' });
       findByIdStub.resolves(fakeUser);
       passport.deserializeUser(fakeUser.id, (err, user) => {
-        expect(err).to.be.null;
-        expect(user).to.equal(fakeUser);
-        expect(findByIdStub.calledWith(fakeUser.id)).to.be.true;
+        assert.equal(err, null);
+        assert.equal(user, fakeUser);
+        assert.equal(findByIdStub.calledWith(fakeUser.id), true);
         done();
       });
     });
@@ -88,8 +88,8 @@ describe('Passport Config', () => {
       const dbError = new Error('db failure');
       findByIdStub.rejects(dbError);
       passport.deserializeUser('some-id', (err, user) => {
-        expect(err).to.equal(dbError);
-        expect(user).to.be.undefined;
+        assert.equal(err, dbError);
+        assert.equal(user, undefined);
         done();
       });
     });
@@ -121,9 +121,9 @@ describe('Passport Config', () => {
     it('should return false with message when user not found', (t, done) => {
       findOneStub.resolves(null);
       invokeLocal('missing@example.com', 'pass', (err, user, info) => {
-        expect(err).to.be.null;
-        expect(user).to.be.false;
-        expect(info.msg).to.include('missing@example.com');
+        assert.equal(err, null);
+        assert.equal(user, false);
+        assert.match(info.msg, /missing@example\.com/);
         done();
       });
     });
@@ -132,9 +132,9 @@ describe('Passport Config', () => {
       const fakeUser = new User({ email: 'oauth@example.com', password: undefined });
       findOneStub.resolves(fakeUser);
       invokeLocal('oauth@example.com', 'whatever', (err, user, info) => {
-        expect(err).to.be.null;
-        expect(user).to.be.false;
-        expect(info.msg).to.include('sign-in provider');
+        assert.equal(err, null);
+        assert.equal(user, false);
+        assert.match(info.msg, /sign-in provider/);
         done();
       });
     });
@@ -144,9 +144,9 @@ describe('Passport Config', () => {
       sinon.stub(fakeUser, 'comparePassword').callsFake((_pw, cb) => cb(null, false));
       findOneStub.resolves(fakeUser);
       invokeLocal('user@example.com', 'wrongpass', (err, user, info) => {
-        expect(err).to.be.null;
-        expect(user).to.be.false;
-        expect(info.msg).to.include('Invalid');
+        assert.equal(err, null);
+        assert.equal(user, false);
+        assert.match(info.msg, /Invalid/);
         done();
       });
     });
@@ -156,8 +156,8 @@ describe('Passport Config', () => {
       sinon.stub(fakeUser, 'comparePassword').callsFake((_pw, cb) => cb(null, true));
       findOneStub.resolves(fakeUser);
       invokeLocal('user@example.com', 'correctpass', (err, user) => {
-        expect(err).to.be.null;
-        expect(user).to.equal(fakeUser);
+        assert.equal(err, null);
+        assert.equal(user, fakeUser);
         done();
       });
     });
@@ -165,7 +165,7 @@ describe('Passport Config', () => {
     it('should normalize the email to lower-case when looking up user', (t, done) => {
       findOneStub.resolves(null);
       invokeLocal('UPPER@EXAMPLE.COM', 'pass', () => {
-        expect(findOneStub.firstCall.args[0]).to.deep.equal({ email: { $eq: 'upper@example.com' } });
+        assert.deepEqual(findOneStub.firstCall.args[0], { email: { $eq: 'upper@example.com' } });
         done();
       });
     });
@@ -176,7 +176,7 @@ describe('Passport Config', () => {
       sinon.stub(fakeUser, 'comparePassword').callsFake((_pw, cb) => cb(compareError));
       findOneStub.resolves(fakeUser);
       invokeLocal('user@example.com', 'pass', (err) => {
-        expect(err).to.equal(compareError);
+        assert.equal(err, compareError);
         done();
       });
     });
@@ -213,9 +213,9 @@ describe('Passport Config', () => {
     it('Scenario 1: should redirect to auth provider to get new tokens when user has never authenticated with the provider', (t, done) => {
       isAuthorized(req, res, next)
         .then(() => {
-          expect(res.redirect.calledOnce).to.be.true;
-          expect(res.redirect.calledWith('/auth/test_provider')).to.be.true;
-          expect(next.called).to.be.false;
+          assert.equal(res.redirect.calledOnce, true);
+          assert.equal(res.redirect.calledWith('/auth/test_provider'), true);
+          assert.equal(next.called, false);
           done();
         })
         .catch(done);
@@ -230,9 +230,9 @@ describe('Passport Config', () => {
 
       isAuthorized(req, res, next)
         .then(() => {
-          expect(next.calledOnce).to.be.true;
-          expect(res.redirect.called).to.be.false;
-          expect(refreshStub.called).to.be.false;
+          assert.equal(next.calledOnce, true);
+          assert.equal(res.redirect.called, false);
+          assert.equal(refreshStub.called, false);
           done();
         })
         .catch(done);
@@ -247,10 +247,10 @@ describe('Passport Config', () => {
 
       isAuthorized(req, res, next)
         .then(() => {
-          expect(res.redirect.calledOnce).to.be.true;
-          expect(res.redirect.calledWith('/auth/test_provider')).to.be.true;
-          expect(next.called).to.be.false;
-          expect(refreshStub.called).to.be.false;
+          assert.equal(res.redirect.calledOnce, true);
+          assert.equal(res.redirect.calledWith('/auth/test_provider'), true);
+          assert.equal(next.called, false);
+          assert.equal(refreshStub.called, false);
           done();
         })
         .catch(done);
@@ -271,10 +271,10 @@ describe('Passport Config', () => {
 
       isAuthorized(req, res, next)
         .then(() => {
-          expect(refreshStub.calledOnce).to.be.true;
-          expect(refreshStub.calledWith('test_provider', 'valid-refresh-token')).to.be.true;
-          expect(next.calledOnce).to.be.true;
-          expect(res.redirect.called).to.be.false;
+          assert.equal(refreshStub.calledOnce, true);
+          assert.equal(refreshStub.calledWith('test_provider', 'valid-refresh-token'), true);
+          assert.equal(next.calledOnce, true);
+          assert.equal(res.redirect.called, false);
           done();
         })
         .catch(done);
@@ -296,9 +296,9 @@ describe('Passport Config', () => {
 
       isAuthorized(req, res, next)
         .then(() => {
-          expect(refreshStub.calledOnce).to.be.true;
-          expect(next.calledOnce).to.be.true;
-          expect(res.redirect.called).to.be.false;
+          assert.equal(refreshStub.calledOnce, true);
+          assert.equal(next.calledOnce, true);
+          assert.equal(res.redirect.called, false);
           done();
         })
         .catch(done);
@@ -315,10 +315,10 @@ describe('Passport Config', () => {
 
       isAuthorized(req, res, next)
         .then(() => {
-          expect(res.redirect.calledOnce).to.be.true;
-          expect(res.redirect.calledWith('/auth/test_provider')).to.be.true;
-          expect(next.called).to.be.false;
-          expect(refreshStub.called).to.be.false;
+          assert.equal(res.redirect.calledOnce, true);
+          assert.equal(res.redirect.calledWith('/auth/test_provider'), true);
+          assert.equal(next.called, false);
+          assert.equal(refreshStub.called, false);
           done();
         })
         .catch(done);
@@ -338,10 +338,10 @@ describe('Passport Config', () => {
 
       isAuthorized(req, res, next)
         .then(() => {
-          expect(refreshStub.calledOnce).to.be.true;
-          expect(res.redirect.calledOnce).to.be.true;
-          expect(res.redirect.calledWith('/auth/test_provider')).to.be.true;
-          expect(next.called).to.be.false;
+          assert.equal(refreshStub.calledOnce, true);
+          assert.equal(res.redirect.calledOnce, true);
+          assert.equal(res.redirect.calledWith('/auth/test_provider'), true);
+          assert.equal(next.called, false);
           done();
         })
         .catch(done);
@@ -385,15 +385,15 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
-          expect(req.user.tokens).to.have.lengthOf(1);
-          expect(req.user.tokens[0]).to.include({
+          assert.equal(req.user.tokens.length, 1);
+          assert.partialDeepStrictEqual(req.user.tokens[0], {
             kind: 'quickbooks',
             accessToken: 'new-access-token',
             refreshToken: 'refresh-token',
           });
-          expect(req.user.quickbooks).to.equal('some-realm-id');
-          expect(req.user.markModified.calledWith('tokens')).to.be.true;
-          expect(req.user.save.calledOnce).to.be.true;
+          assert.equal(req.user.quickbooks, 'some-realm-id');
+          assert.equal(req.user.markModified.calledWith('tokens'), true);
+          assert.equal(req.user.save.calledOnce, true);
           done();
         })
         .catch(done);
@@ -414,9 +414,9 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens).to.have.lengthOf(1);
-          expect(req.user.tokens[0].accessToken).to.equal('new-access-token');
-          expect(req.user.tokens[0].refreshToken).to.be.undefined;
+          assert.equal(req.user.tokens.length, 1);
+          assert.equal(req.user.tokens[0].accessToken, 'new-access-token');
+          assert.equal(req.user.tokens[0].refreshToken, undefined);
           done();
         })
         .catch(done);
@@ -431,11 +431,11 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens[0].refreshToken).to.equal('refresh-token');
+          assert.equal(req.user.tokens[0].refreshToken, 'refresh-token');
           {
             const expectedRefresh = new Date(Date.now() + refreshTokenExpiration * 1000).toISOString();
             const diffMinutes = Math.abs(new Date(req.user.tokens[0].refreshTokenExpires).getTime() - new Date(expectedRefresh).getTime()) / 60000;
-            expect(diffMinutes).to.be.lessThan(1);
+            assert.ok(diffMinutes < 1, `off by ${diffMinutes} minutes`);
           }
           done();
         })
@@ -457,7 +457,7 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens[0].refreshToken).to.equal('existing-refresh-token');
+          assert.equal(req.user.tokens[0].refreshToken, 'existing-refresh-token');
           done();
         })
         .catch(done);
@@ -477,8 +477,8 @@ describe('Passport Config', () => {
           {
             const diffMinutesA = Math.abs(new Date(req.user.tokens[0].accessTokenExpires).getTime() - new Date(expectedAccessExpiration).getTime()) / 60000;
             const diffMinutesR = Math.abs(new Date(req.user.tokens[0].refreshTokenExpires).getTime() - new Date(expectedRefreshExpiration).getTime()) / 60000;
-            expect(diffMinutesA).to.be.lessThan(1);
-            expect(diffMinutesR).to.be.lessThan(1);
+            assert.ok(diffMinutesA < 1, `off by ${diffMinutesA} minutes`);
+            assert.ok(diffMinutesR < 1, `off by ${diffMinutesR} minutes`);
           }
           done();
         })
@@ -494,8 +494,8 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens[0].accessToken).to.equal('access-token');
-          expect(req.user.tokens[0].accessTokenExpires).to.be.undefined;
+          assert.equal(req.user.tokens[0].accessToken, 'access-token');
+          assert.equal(req.user.tokens[0].accessTokenExpires, undefined);
           done();
         })
         .catch(done);
@@ -510,9 +510,9 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens[0].refreshToken).to.equal('refresh-token');
-          expect(req.user.tokens[0].refreshTokenExpires).to.be.undefined;
-          expect(req.user.tokens[0].accessTokenExpires).to.not.be.undefined;
+          assert.equal(req.user.tokens[0].refreshToken, 'refresh-token');
+          assert.equal(req.user.tokens[0].refreshTokenExpires, undefined);
+          assert.notEqual(req.user.tokens[0].accessTokenExpires, undefined);
           done();
         })
         .catch(done);
@@ -533,7 +533,7 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens[0].accessTokenExpires).to.be.undefined;
+          assert.equal(req.user.tokens[0].accessTokenExpires, undefined);
           done();
         })
         .catch(done);
@@ -556,8 +556,8 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
-          expect(req.user.tokens[0].refreshTokenExpires).to.be.undefined;
-          expect(req.user.tokens[0].accessTokenExpires).to.not.be.undefined;
+          assert.equal(req.user.tokens[0].refreshTokenExpires, undefined);
+          assert.notEqual(req.user.tokens[0].accessTokenExpires, undefined);
           done();
         })
         .catch(done);
@@ -573,9 +573,9 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
-          expect(req.user.tokens[0].kind).to.equal('quickbooks');
-          expect(req.user.quickbooks).to.equal('some-realm-id');
-          expect(req.user.markModified.calledWith('tokens')).to.be.true;
+          assert.equal(req.user.tokens[0].kind, 'quickbooks');
+          assert.equal(req.user.quickbooks, 'some-realm-id');
+          assert.equal(req.user.markModified.calledWith('tokens'), true);
           done();
         })
         .catch(done);
@@ -592,18 +592,18 @@ describe('Passport Config', () => {
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
           // Verify that findById was called with the correct user ID
-          expect(userStub.calledWith(req.user._id)).to.be.true;
+          assert.equal(userStub.calledWith(req.user._id), true);
 
           // Verify that the token was saved to the correct user
-          expect(req.user.tokens[0]).to.include({
+          assert.partialDeepStrictEqual(req.user.tokens[0], {
             kind: 'quickbooks',
             accessToken: 'access-token',
             refreshToken: 'refresh-token',
           });
 
           // Verify that the user document was properly marked as modified and saved
-          expect(req.user.markModified.calledWith('tokens')).to.be.true;
-          expect(req.user.save.calledOnce).to.be.true;
+          assert.equal(req.user.markModified.calledWith('tokens'), true);
+          assert.equal(req.user.save.calledOnce, true);
 
           done();
         })
@@ -634,10 +634,10 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
-          expect(req.user.tokens).to.have.lengthOf(3);
-          expect(req.user.tokens.find((t) => t.kind === 'facebook').accessToken).to.equal('facebook-token');
-          expect(req.user.tokens.find((t) => t.kind === 'github').accessToken).to.equal('github-token');
-          expect(req.user.tokens.find((t) => t.kind === 'google').accessToken).to.equal('new-google-token');
+          assert.equal(req.user.tokens.length, 3);
+          assert.equal(req.user.tokens.find((t) => t.kind === 'facebook').accessToken, 'facebook-token');
+          assert.equal(req.user.tokens.find((t) => t.kind === 'github').accessToken, 'github-token');
+          assert.equal(req.user.tokens.find((t) => t.kind === 'google').accessToken, 'new-google-token');
           done();
         })
         .catch(done);
@@ -656,22 +656,22 @@ describe('Passport Config', () => {
           const token = req.user.tokens[0];
 
           // Check for expected properties
-          expect(token).to.have.property('kind');
-          expect(token).to.have.property('accessToken');
-          expect(token).to.have.property('accessTokenExpires');
-          expect(token).to.have.property('refreshToken');
-          expect(token).to.have.property('refreshTokenExpires');
+          assert.ok('kind' in token);
+          assert.ok('accessToken' in token);
+          assert.ok('accessTokenExpires' in token);
+          assert.ok('refreshToken' in token);
+          assert.ok('refreshTokenExpires' in token);
 
           // Verify no unexpected properties
           const expectedKeys = ['kind', 'accessToken', 'accessTokenExpires', 'refreshToken', 'refreshTokenExpires'];
-          expect(Object.keys(token).sort()).to.deep.equal(expectedKeys.sort());
+          assert.deepEqual(Object.keys(token).sort(), expectedKeys.sort());
 
           // Verify correct types
-          expect(token.kind).to.be.a('string');
-          expect(token.accessToken).to.be.a('string');
-          expect(token.refreshToken).to.be.a('string');
-          expect(!isNaN(Date.parse(token.accessTokenExpires))).to.be.true;
-          expect(!isNaN(Date.parse(token.refreshTokenExpires))).to.be.true;
+          assert.equal(typeof token.kind, 'string');
+          assert.equal(typeof token.accessToken, 'string');
+          assert.equal(typeof token.refreshToken, 'string');
+          assert.equal(!isNaN(Date.parse(token.accessTokenExpires)), true);
+          assert.equal(!isNaN(Date.parse(token.refreshTokenExpires)), true);
 
           done();
         })
@@ -704,16 +704,16 @@ describe('Passport Config', () => {
 
       _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then((savedUser) => {
-          expect(savedUser.tokens).to.be.an('array');
-          expect(savedUser.tokens).to.have.lengthOf(1);
-          expect(savedUser.tokens[0]).to.include({
+          assert.ok(Array.isArray(savedUser.tokens));
+          assert.equal(savedUser.tokens.length, 1);
+          assert.partialDeepStrictEqual(savedUser.tokens[0], {
             kind: 'google',
             accessToken: 'new-google-token',
             refreshToken: 'refresh-token',
           });
-          expect(!isNaN(Date.parse(savedUser.tokens[0].accessTokenExpires))).to.be.true;
-          expect(savedUser.markModified.calledWith('tokens')).to.be.true;
-          expect(savedUser.save.calledOnce).to.be.true;
+          assert.equal(!isNaN(Date.parse(savedUser.tokens[0].accessTokenExpires)), true);
+          assert.equal(savedUser.markModified.calledWith('tokens'), true);
+          assert.equal(savedUser.save.calledOnce, true);
           done();
         })
         .catch(done);
@@ -791,17 +791,17 @@ describe('Passport Config', () => {
 
       _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, true, null, true)
         .then((result) => {
-          expect(userFindOneStub.calledOnce).to.be.true;
-          expect(userFindOneStub.firstCall.args[0]).to.deep.equal({
+          assert.equal(userFindOneStub.calledOnce, true);
+          assert.deepEqual(userFindOneStub.firstCall.args[0], {
             google: { $eq: 'google-provider-id-123' },
           });
-          expect(userFindByIdStub.calledOnce).to.be.true;
-          expect(result.google).to.equal('google-provider-id-123');
-          expect(result.profile.name).to.equal('Old Name'); // Fallback keeps existing
-          expect(result.profile.gender).to.equal('male'); // Fallback assigns new
-          expect(result.profile.picture).to.equal('https://example.com/photo.jpg'); // Fallback assigns new
-          expect(existingUser.save.calledTwice).to.be.true; // Called by saveOAuth2UserTokens and handleAuthLogin
-          expect(result).to.equal(existingUser);
+          assert.equal(userFindByIdStub.calledOnce, true);
+          assert.equal(result.google, 'google-provider-id-123');
+          assert.equal(result.profile.name, 'Old Name'); // Fallback keeps existing
+          assert.equal(result.profile.gender, 'male'); // Fallback assigns new
+          assert.equal(result.profile.picture, 'https://example.com/photo.jpg'); // Fallback assigns new
+          assert.equal(existingUser.save.calledTwice, true); // Called by saveOAuth2UserTokens and handleAuthLogin
+          assert.equal(result, existingUser);
           done();
         })
         .catch(done);
@@ -844,10 +844,10 @@ describe('Passport Config', () => {
           done(new Error('Expected function to throw PROVIDER_COLLISION error'));
         })
         .catch((err) => {
-          expect(err.message).to.equal('PROVIDER_COLLISION');
-          expect(userFindOneStub.calledOnce).to.be.true;
-          expect(userFindByIdStub.called).to.be.false;
-          expect(currentUser.save.called).to.be.false;
+          assert.equal(err.message, 'PROVIDER_COLLISION');
+          assert.equal(userFindOneStub.calledOnce, true);
+          assert.equal(userFindByIdStub.called, false);
+          assert.equal(currentUser.save.called, false);
           done();
         })
         .catch(done);
@@ -887,14 +887,14 @@ describe('Passport Config', () => {
 
       _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, false, null, true)
         .then((result) => {
-          expect(userFindOneStub.calledOnce).to.be.true;
-          expect(userFindOneStub.firstCall.args[0]).to.deep.equal({
+          assert.equal(userFindOneStub.calledOnce, true);
+          assert.deepEqual(userFindOneStub.firstCall.args[0], {
             google: { $eq: 'google-provider-id-123' },
           });
-          expect(result).to.equal(existingUser);
-          expect(userFindByIdStub.called).to.be.false;
-          expect(existingUser.save.called).to.be.false;
-          expect(existingUser.markModified.called).to.be.false;
+          assert.equal(result, existingUser);
+          assert.equal(userFindByIdStub.called, false);
+          assert.equal(existingUser.save.called, false);
+          assert.equal(existingUser.markModified.called, false);
           done();
         })
         .catch(done);
@@ -934,18 +934,18 @@ describe('Passport Config', () => {
           done(new Error('Expected function to throw EMAIL_COLLISION error'));
         })
         .catch((err) => {
-          expect(err.message).to.equal('EMAIL_COLLISION');
-          expect(userFindOneStub.calledTwice).to.be.true;
-          expect(userFindOneStub.firstCall.args[0]).to.deep.equal({
+          assert.equal(err.message, 'EMAIL_COLLISION');
+          assert.equal(userFindOneStub.calledTwice, true);
+          assert.deepEqual(userFindOneStub.firstCall.args[0], {
             google: { $eq: 'google-provider-id-123' },
           });
-          expect(userFindOneStub.secondCall.args[0]).to.deep.equal({
+          assert.deepEqual(userFindOneStub.secondCall.args[0], {
             email: { $eq: 'john@example.com' },
           });
-          expect(validatorStub.calledOnce).to.be.true;
-          expect(validatorStub.firstCall.args[0]).to.equal('john@example.com');
-          expect(validatorStub.firstCall.args[1]).to.deep.equal({ gmail_remove_dots: false });
-          expect(userFindByIdStub.called).to.be.false;
+          assert.equal(validatorStub.calledOnce, true);
+          assert.equal(validatorStub.firstCall.args[0], 'john@example.com');
+          assert.deepEqual(validatorStub.firstCall.args[1], { gmail_remove_dots: false });
+          assert.equal(userFindByIdStub.called, false);
           done();
         })
         .catch(done);
@@ -979,23 +979,23 @@ describe('Passport Config', () => {
 
       _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, false, null, true)
         .then((result) => {
-          expect(userFindOneStub.calledTwice).to.be.true;
-          expect(userFindOneStub.firstCall.args[0]).to.deep.equal({
+          assert.equal(userFindOneStub.calledTwice, true);
+          assert.deepEqual(userFindOneStub.firstCall.args[0], {
             google: { $eq: 'google-provider-id-456' },
           });
-          expect(userFindOneStub.secondCall.args[0]).to.deep.equal({
+          assert.deepEqual(userFindOneStub.secondCall.args[0], {
             email: { $eq: 'jane@example.com' },
           });
-          expect(validatorStub.calledOnce).to.be.true;
-          expect(userFindByIdStub.calledOnce).to.be.true;
-          expect(req.user).to.be.an.instanceof(User);
-          expect(req.user.email).to.equal('jane@example.com');
-          expect(req.user.google).to.equal('google-provider-id-456');
-          expect(req.user.profile.name).to.equal('Jane Smith');
-          expect(req.user.profile.gender).to.equal('female');
-          expect(req.user.profile.picture).to.equal('https://example.com/jane.jpg');
-          expect(UserSaveStub.calledTwice).to.be.true; // Called by saveOAuth2UserTokens and handleAuthLogin
-          expect(result).to.equal(req.user);
+          assert.equal(validatorStub.calledOnce, true);
+          assert.equal(userFindByIdStub.calledOnce, true);
+          assert.ok(req.user instanceof User);
+          assert.equal(req.user.email, 'jane@example.com');
+          assert.equal(req.user.google, 'google-provider-id-456');
+          assert.equal(req.user.profile.name, 'Jane Smith');
+          assert.equal(req.user.profile.gender, 'female');
+          assert.equal(req.user.profile.picture, 'https://example.com/jane.jpg');
+          assert.equal(UserSaveStub.calledTwice, true); // Called by saveOAuth2UserTokens and handleAuthLogin
+          assert.equal(result, req.user);
           done();
         })
         .catch(done);
@@ -1026,16 +1026,16 @@ describe('Passport Config', () => {
 
       _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, false, null, true)
         .then((result) => {
-          expect(validatorStub.calledOnce).to.be.true;
-          expect(validatorStub.firstCall.args[0]).to.equal('Bob.Johnson+test@Gmail.com');
-          expect(validatorStub.firstCall.args[1]).to.deep.equal({ gmail_remove_dots: false });
-          expect(userFindOneStub.calledTwice).to.be.true;
-          expect(userFindOneStub.secondCall.args[0]).to.deep.equal({
+          assert.equal(validatorStub.calledOnce, true);
+          assert.equal(validatorStub.firstCall.args[0], 'Bob.Johnson+test@Gmail.com');
+          assert.deepEqual(validatorStub.firstCall.args[1], { gmail_remove_dots: false });
+          assert.equal(userFindOneStub.calledTwice, true);
+          assert.deepEqual(userFindOneStub.secondCall.args[0], {
             email: { $eq: 'bob.johnson+test@gmail.com' },
           });
-          expect(userFindByIdStub.calledOnce).to.be.true;
-          expect(req.user.email).to.equal('bob.johnson+test@gmail.com');
-          expect(result).to.equal(req.user);
+          assert.equal(userFindByIdStub.calledOnce, true);
+          assert.equal(req.user.email, 'bob.johnson+test@gmail.com');
+          assert.equal(result, req.user);
           done();
         })
         .catch(done);
@@ -1065,8 +1065,8 @@ describe('Passport Config', () => {
           done(new Error('Expected EMAIL_REQUIRED error to be thrown'));
         })
         .catch((err) => {
-          expect(err.message).to.equal('EMAIL_REQUIRED');
-          expect(userFindOneStub.calledOnce).to.be.true;
+          assert.equal(err.message, 'EMAIL_REQUIRED');
+          assert.equal(userFindOneStub.calledOnce, true);
           done();
         });
     });
@@ -1107,13 +1107,13 @@ describe('Passport Config', () => {
 
       _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, true, null, true)
         .then((result) => {
-          expect(userFindOneStub.calledOnce).to.be.true;
-          expect(result.google).to.equal('google-provider-id-888');
+          assert.equal(userFindOneStub.calledOnce, true);
+          assert.equal(result.google, 'google-provider-id-888');
           // Profile name should be updated (empty || User With No Email = User With No Email)
-          expect(result.profile.name).to.equal('User With No Email');
+          assert.equal(result.profile.name, 'User With No Email');
           // Save should be called at least once
           const totalSaveCalls = UserSaveStub.callCount + existingUser.save.callCount;
-          expect(totalSaveCalls).to.be.at.least(1);
+          assert.ok(totalSaveCalls >= 1);
           done();
         })
         .catch(done);
@@ -1137,10 +1137,10 @@ describe('Passport Config', () => {
         picture: 'https://facebook/pic.jpg',
       };
       const result = await _handleAuthLogin(req, 'token', null, 'facebook', {}, providerProfile, true, null, true);
-      expect(result.profile.pictures).to.be.instanceOf(Map);
-      expect(result.profile.pictures.get('facebook')).to.equal('https://facebook/pic.jpg');
-      expect(result.profile.picture).to.equal('https://facebook/pic.jpg');
-      expect(result.profile.pictureSource).to.equal('facebook');
+      assert.ok(result.profile.pictures instanceof Map);
+      assert.equal(result.profile.pictures.get('facebook'), 'https://facebook/pic.jpg');
+      assert.equal(result.profile.picture, 'https://facebook/pic.jpg');
+      assert.equal(result.profile.pictureSource, 'facebook');
     });
 
     it('Scenario 10: Link flow - legacy upgrade (missing pictureSource)', async () => {
@@ -1162,8 +1162,8 @@ describe('Passport Config', () => {
         picture: 'https://facebook/pic.jpg',
       };
       const result = await _handleAuthLogin(req, 'token', null, 'facebook', {}, providerProfile, true, null, true);
-      expect(result.profile.pictureSource).to.equal('facebook');
-      expect(result.profile.pictures.get('facebook')).to.equal('https://facebook/pic.jpg');
+      assert.equal(result.profile.pictureSource, 'facebook');
+      assert.equal(result.profile.pictures.get('facebook'), 'https://facebook/pic.jpg');
     });
 
     it('Scenario 11: Link flow - gravatar upgraded to provider', async () => {
@@ -1186,9 +1186,9 @@ describe('Passport Config', () => {
         picture: 'https://github/pic.jpg',
       };
       const result = await _handleAuthLogin(req, 'token', null, 'github', {}, providerProfile, true, null, true);
-      expect(result.profile.picture).to.equal('https://github/pic.jpg');
-      expect(result.profile.pictureSource).to.equal('github');
-      expect(result.profile.pictures.get('github')).to.equal('https://github/pic.jpg');
+      assert.equal(result.profile.picture, 'https://github/pic.jpg');
+      assert.equal(result.profile.pictureSource, 'github');
+      assert.equal(result.profile.pictures.get('github'), 'https://github/pic.jpg');
     });
 
     it('Scenario 12: Link flow - preserve non-gravatar primary picture', async () => {
@@ -1211,9 +1211,9 @@ describe('Passport Config', () => {
         picture: 'https://facebook/pic.jpg',
       };
       const result = await _handleAuthLogin(req, 'token', null, 'facebook', {}, providerProfile, true, null, true);
-      expect(result.profile.picture).to.equal('google-pic');
-      expect(result.profile.pictureSource).to.equal('google');
-      expect(result.profile.pictures.get('facebook')).to.equal('https://facebook/pic.jpg');
+      assert.equal(result.profile.picture, 'google-pic');
+      assert.equal(result.profile.pictureSource, 'google');
+      assert.equal(result.profile.pictures.get('facebook'), 'https://facebook/pic.jpg');
     });
 
     it('Scenario 13: Link flow - relink same provider updates picture entry', async () => {
@@ -1236,9 +1236,9 @@ describe('Passport Config', () => {
         picture: 'new-google-pic',
       };
       const result = await _handleAuthLogin(req, 'token', null, 'google', {}, providerProfile, true, null, true);
-      expect(result.profile.pictures.get('google')).to.equal('new-google-pic');
-      expect(result.profile.picture).to.equal('new-google-pic');
-      expect(result.profile.pictureSource).to.equal('google');
+      assert.equal(result.profile.pictures.get('google'), 'new-google-pic');
+      assert.equal(result.profile.picture, 'new-google-pic');
+      assert.equal(result.profile.pictureSource, 'google');
     });
   });
 });

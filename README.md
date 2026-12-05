@@ -684,23 +684,21 @@ Required to run the project before your modifications
 
 Required during code development for testing, Hygiene, code styling, etc.
 
-| Package                     | Description                                                                 |
-| --------------------------- | --------------------------------------------------------------------------- |
-| @eslint/js                  | ESLint JavaScript language implementation.                                  |
-| @playwright/test            | Automated end-to-end web testing framework (supports headless web browsers) |
-| @prettier/plugin-pug        | Prettier plugin for formatting pug templates                                |
-| @zapier/secret-scrubber     | Redacts secret values from recorded API fixtures used in E2E tests.         |
-| chai                        | BDD/TDD assertion library.                                                  |
-| eslint-config-prettier      | Make ESLint and Prettier play nice with each other.                         |
-| eslint                      | Linter JavaScript.                                                          |
-| eslint-plugin-chai-friendly | Makes eslint friendly towards Chai.js 'expect' and 'should' statements.     |
-| globals                     | ESLint global identifiers from different JavaScript environments.           |
-| husky                       | Git hook manager to automate tasks with git.                                |
-| mongodb-memory-server       | In memory mongodb server for testing, so tests can be ran without a DB.     |
-| nock                        | HTTP server mocking and expectations library for Node.js.                   |
-| prettier                    | Code formatter.                                                             |
-| sinon                       | Test spies, stubs and mocks for JavaScript.                                 |
-| lint-staged                 | Running tasks like formatters and linters against staged git files.         |
+| Package                 | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| @eslint/js              | ESLint JavaScript language implementation.                                  |
+| @playwright/test        | Automated end-to-end web testing framework (supports headless web browsers) |
+| @prettier/plugin-pug    | Prettier plugin for formatting pug templates                                |
+| @zapier/secret-scrubber | Redacts secret values from recorded API fixtures used in E2E tests.         |
+| eslint-config-prettier  | Make ESLint and Prettier play nice with each other.                         |
+| eslint                  | Linter JavaScript.                                                          |
+| globals                 | ESLint global identifiers from different JavaScript environments.           |
+| husky                   | Git hook manager to automate tasks with git.                                |
+| mongodb-memory-server   | In memory mongodb server for testing, so tests can be ran without a DB.     |
+| nock                    | HTTP server mocking and expectations library for Node.js.                   |
+| prettier                | Code formatter.                                                             |
+| sinon                   | Test spies, stubs and mocks for JavaScript.                                 |
+| lint-staged             | Running tasks like formatters and linters against staged git files.         |
 
 ## Useful Tools and Resources
 

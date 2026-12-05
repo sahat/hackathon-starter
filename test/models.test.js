@@ -1,6 +1,6 @@
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { expect } = require('chai');
 const sinon = require('sinon');
 const bcrypt = require('@node-rs/bcrypt');
 const mongoose = require('mongoose');
@@ -59,7 +59,7 @@ describe('User Model', () => {
     user.save((err) => {
       UserMock.verify();
       UserMock.restore();
-      expect(err).to.be.null;
+      assert.equal(err, null);
       done();
     });
   });
@@ -76,8 +76,8 @@ describe('User Model', () => {
     user.save((err, result) => {
       UserMock.verify();
       UserMock.restore();
-      expect(err.name).to.equal('ValidationError');
-      expect(result).to.be.undefined;
+      assert.equal(err.name, 'ValidationError');
+      assert.equal(result, undefined);
       done();
     });
   });
@@ -95,9 +95,9 @@ describe('User Model', () => {
     user.save((err, result) => {
       UserMock.verify();
       UserMock.restore();
-      expect(err.name).to.equal('MongoError');
-      expect(err.code).to.equal(11000);
-      expect(result).to.be.undefined;
+      assert.equal(err.name, 'MongoError');
+      assert.equal(err.code, 11000);
+      assert.equal(result, undefined);
       done();
     });
   });
@@ -114,7 +114,7 @@ describe('User Model', () => {
     User.findOne({ email: 'test@gmail.com' }, (err, result) => {
       userMock.verify();
       userMock.restore();
-      expect(result.email).to.equal('test@gmail.com');
+      assert.equal(result.email, 'test@gmail.com');
       done();
     });
   });
@@ -130,8 +130,8 @@ describe('User Model', () => {
     User.deleteOne({ email: 'test@gmail.com' }, (err, result) => {
       userMock.verify();
       userMock.restore();
-      expect(err).to.be.null;
-      expect(result.nRemoved).to.equal(1);
+      assert.equal(err, null);
+      assert.equal(result.nRemoved, 1);
       done();
     });
   });
@@ -147,7 +147,7 @@ describe('User Model', () => {
     const user = UserMock.object;
     const comparePasscbSpy = sinon.spy();
     await user.comparePassword('root1234', comparePasscbSpy);
-    expect(comparePasscbSpy.calledOnceWithExactly(null, true)).to.be.true;
+    assert.equal(comparePasscbSpy.calledOnceWithExactly(null, true), true);
   });
 
   it('should generate gravatar without email and size', () => {
@@ -156,7 +156,7 @@ describe('User Model', () => {
 
     const gravatar = user.gravatar();
     const { host } = new URL(gravatar);
-    expect(host).to.equal('gravatar.com');
+    assert.equal(host, 'gravatar.com');
   });
 
   it('should generate gravatar with size', () => {
@@ -165,7 +165,7 @@ describe('User Model', () => {
     const size = 300;
 
     const gravatar = user.gravatar(size);
-    expect(gravatar.includes(`s=${size}`)).to.equal(true);
+    assert.equal(gravatar.includes(`s=${size}`), true);
   });
 
   it('should generate gravatar with email', () => {
@@ -174,13 +174,13 @@ describe('User Model', () => {
     const sha256 = '87924606b4131a8aceeeae8868531fbb9712aaa07a5d3a756b26ce0f5d6ca674';
 
     const gravatar = user.gravatar();
-    expect(gravatar.includes(sha256)).to.equal(true);
+    assert.equal(gravatar.includes(sha256), true);
   });
 
   it('should define webauthnUserID as a Buffer in the schema', () => {
     const path = User.schema.paths.webauthnUserID;
-    expect(path).to.exist;
-    expect(path.instance).to.equal('Buffer');
+    assert.ok(path != null);
+    assert.equal(path.instance, 'Buffer');
   });
 
   it('should persist webauthnUserID across save and reload', async () => {
@@ -195,9 +195,9 @@ describe('User Model', () => {
 
     const reloaded = await User.findById(user._id);
 
-    expect(reloaded.webauthnUserID).to.exist;
-    expect(Buffer.isBuffer(reloaded.webauthnUserID)).to.be.true;
-    expect(reloaded.webauthnUserID.equals(webauthnUserID)).to.be.true;
+    assert.ok(reloaded.webauthnUserID != null);
+    assert.equal(Buffer.isBuffer(reloaded.webauthnUserID), true);
+    assert.equal(reloaded.webauthnUserID.equals(webauthnUserID), true);
   });
 
   it('should enforce global uniqueness of webauthn credentialId', async () => {
@@ -217,7 +217,7 @@ describe('User Model', () => {
       });
       throw new Error('Expected duplicate key error');
     } catch (err) {
-      expect(err).to.have.property('code', 11000);
+      assert.equal(err.code, 11000);
     }
   });
 
@@ -239,8 +239,8 @@ describe('User Model', () => {
     const reloaded = await User.findById(user._id);
     const storedKey = reloaded.webauthnCredentials[0].publicKey;
 
-    expect(Buffer.isBuffer(storedKey)).to.be.true;
-    expect(storedKey.equals(publicKey)).to.be.true;
+    assert.equal(Buffer.isBuffer(storedKey), true);
+    assert.equal(storedKey.equals(publicKey), true);
   });
 
   it('should not regenerate webauthnUserID once set', async () => {
@@ -254,7 +254,7 @@ describe('User Model', () => {
     await user.save();
 
     const reloaded = await User.findById(user._id);
-    expect(reloaded.webauthnUserID.equals(original)).to.be.true;
+    assert.equal(reloaded.webauthnUserID.equals(original), true);
   });
 
   describe('Token Verification', () => {
@@ -271,7 +271,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'emailVerification');
-      expect(isValid).to.be.true;
+      assert.equal(isValid, true);
     });
 
     it('should reject expired token', () => {
@@ -287,7 +287,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'emailVerification');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should reject invalid token', () => {
@@ -303,7 +303,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'emailVerification');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should reject invalid IP', () => {
@@ -319,7 +319,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'emailVerification');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should handle missing token fields', () => {
@@ -329,7 +329,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'emailVerification');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
   });
   describe('Password Reset Token Verification', () => {
@@ -346,7 +346,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'passwordReset');
-      expect(isValid).to.be.true;
+      assert.equal(isValid, true);
     });
 
     it('should reject expired password reset token', () => {
@@ -362,7 +362,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'passwordReset');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should reject invalid password reset token', () => {
@@ -378,7 +378,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'passwordReset');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should reject invalid IP for password reset', () => {
@@ -394,7 +394,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'passwordReset');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
   });
 
@@ -412,7 +412,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'login');
-      expect(isValid).to.be.true;
+      assert.equal(isValid, true);
     });
 
     it('should reject expired login token', () => {
@@ -428,7 +428,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'login');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should reject invalid login token', () => {
@@ -444,7 +444,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'login');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
 
     it('should reject invalid IP for login', () => {
@@ -460,7 +460,7 @@ describe('User Model', () => {
       const user = UserMock.object;
 
       const isValid = user.verifyTokenAndIp(token, ip, 'login');
-      expect(isValid).to.be.false;
+      assert.equal(isValid, false);
     });
   });
 
@@ -474,12 +474,12 @@ describe('User Model', () => {
         passwordResetIpHash: User.hashIP(ip),
         passwordResetExpires: Date.now() + 3600000,
       });
-      expect(user.consumeToken(token, ip, 'passwordReset')).to.be.true;
-      expect(user.passwordResetToken).to.be.undefined;
-      expect(user.passwordResetExpires).to.be.undefined;
-      expect(user.passwordResetIpHash).to.be.undefined;
+      assert.equal(user.consumeToken(token, ip, 'passwordReset'), true);
+      assert.equal(user.passwordResetToken, undefined);
+      assert.equal(user.passwordResetExpires, undefined);
+      assert.equal(user.passwordResetIpHash, undefined);
       // A second attempt with the same token must now fail (single-use)
-      expect(user.consumeToken(token, ip, 'passwordReset')).to.be.false;
+      assert.equal(user.consumeToken(token, ip, 'passwordReset'), false);
     });
 
     it('consumeToken does NOT clear the token on failure (wrong IP)', () => {
@@ -489,9 +489,9 @@ describe('User Model', () => {
         passwordResetIpHash: User.hashIP('10.0.0.1'),
         passwordResetExpires: Date.now() + 3600000,
       });
-      expect(user.consumeToken(token, ip, 'passwordReset')).to.be.false;
+      assert.equal(user.consumeToken(token, ip, 'passwordReset'), false);
       // Token is preserved so a legitimate retry from the right IP still works
-      expect(user.passwordResetToken).to.equal(token);
+      assert.equal(user.passwordResetToken, token);
     });
 
     it('consumeToken clears a login token on success and returns true', () => {
@@ -501,9 +501,9 @@ describe('User Model', () => {
         loginIpHash: User.hashIP(ip),
         loginExpires: Date.now() + 3600000,
       });
-      expect(user.consumeToken(token, ip, 'login')).to.be.true;
-      expect(user.loginToken).to.be.undefined;
-      expect(user.consumeToken(token, ip, 'login')).to.be.false;
+      assert.equal(user.consumeToken(token, ip, 'login'), true);
+      assert.equal(user.loginToken, undefined);
+      assert.equal(user.consumeToken(token, ip, 'login'), false);
     });
 
     it('consumeToken clears an emailVerification token on success and returns true', () => {
@@ -513,9 +513,9 @@ describe('User Model', () => {
         emailVerificationIpHash: User.hashIP(ip),
         emailVerificationExpires: Date.now() + 3600000,
       });
-      expect(user.consumeToken(token, ip, 'emailVerification')).to.be.true;
-      expect(user.emailVerificationToken).to.be.undefined;
-      expect(user.consumeToken(token, ip, 'emailVerification')).to.be.false;
+      assert.equal(user.consumeToken(token, ip, 'emailVerification'), true);
+      assert.equal(user.emailVerificationToken, undefined);
+      assert.equal(user.consumeToken(token, ip, 'emailVerification'), false);
     });
 
     it('consumeToken rejects a candidate token that does not match the stored one', () => {
@@ -527,8 +527,8 @@ describe('User Model', () => {
         emailVerificationIpHash: User.hashIP(ip),
         emailVerificationExpires: Date.now() + 3600000,
       });
-      expect(user.consumeToken('d'.repeat(64), ip, 'emailVerification')).to.be.false;
-      expect(user.emailVerificationToken).to.equal(token);
+      assert.equal(user.consumeToken('d'.repeat(64), ip, 'emailVerification'), false);
+      assert.equal(user.emailVerificationToken, token);
     });
   });
 
@@ -537,13 +537,13 @@ describe('User Model', () => {
       const ip = '127.0.0.1';
       const hash1 = User.hashIP(ip);
       const hash2 = User.hashIP(ip);
-      expect(hash1).to.equal(hash2);
+      assert.equal(hash1, hash2);
     });
 
     it('should produce different hashes for different IPs', () => {
       const hash1 = User.hashIP('127.0.0.1');
       const hash2 = User.hashIP('192.168.1.1');
-      expect(hash1).to.not.equal(hash2);
+      assert.notEqual(hash1, hash2);
     });
   });
 
@@ -552,28 +552,28 @@ describe('User Model', () => {
       const user = new User({
         passwordResetExpires: Date.now() - 3600000,
       });
-      expect(user.isPasswordResetExpired).to.be.true;
+      assert.equal(user.isPasswordResetExpired, true);
     });
 
     it('should check if email verification is expired', () => {
       const user = new User({
         emailVerificationExpires: Date.now() - 3600000,
       });
-      expect(user.isEmailVerificationExpired).to.be.true;
+      assert.equal(user.isEmailVerificationExpired, true);
     });
 
     it('should check if login token is expired', () => {
       const user = new User({
         loginExpires: Date.now() - 3600000,
       });
-      expect(user.isLoginExpired).to.be.true;
+      assert.equal(user.isLoginExpired, true);
     });
 
     it('should check if 2FA code is expired', () => {
       const user = new User({
         twoFactorExpires: Date.now() - 3600000,
       });
-      expect(user.isTwoFactorExpired).to.be.true;
+      assert.equal(user.isTwoFactorExpired, true);
     });
   });
 
@@ -595,7 +595,7 @@ describe('User Model', () => {
         bcrypt.verify.restore();
       }
       sinon.assert.calledOnce(cb);
-      expect(cb.firstCall.args[0].message).to.equal('Verify error');
+      assert.equal(cb.firstCall.args[0].message, 'Verify error');
     });
 
     it('should not call the callback again when the callback throws', async () => {
@@ -603,7 +603,7 @@ describe('User Model', () => {
       const cb = sinon.stub().onFirstCall().throws(new Error('Callback error'));
       const result = await user.comparePassword('root1234', cb).catch((err) => err);
       sinon.assert.calledOnceWithExactly(cb, null, true);
-      expect(result.message).to.equal('Callback error');
+      assert.equal(result.message, 'Callback error');
     });
 
     it('should handle password hashing error', async () => {
@@ -616,39 +616,34 @@ describe('User Model', () => {
 
       try {
         await user.save();
-        expect.fail('Should have thrown error');
+        assert.fail('Should have thrown error');
       } catch (err) {
-        expect(err.message).to.equal('Hash error');
+        assert.equal(err.message, 'Hash error');
       } finally {
         bcrypt.hash.restore();
       }
     });
 
-    it('should reject password shorter than minimum length', async () => {
+    it('should store a hash of the password, not the password itself', async () => {
       const user = new User({
         email: 'test@example.com',
-        password: 'short',
+        password: 'password123',
       });
+      await user.save();
 
-      try {
-        await user.save();
-        expect.fail('Should have thrown validation error');
-      } catch (err) {
-        expect(err).to.be.instanceOf(Error);
-      }
+      const reloaded = await User.findById(user._id);
+      assert.notEqual(reloaded.password, 'password123');
+      assert.equal(await bcrypt.verify('password123', reloaded.password), true);
     });
 
-    it('should handle undefined password gracefully', async () => {
+    it('should save a user without a password and leave the password unset', async () => {
       const user = new User({
         email: 'test@example.com',
       });
+      await user.save();
 
-      try {
-        await user.save();
-        expect.fail('Should have thrown validation error');
-      } catch (err) {
-        expect(err).to.be.instanceOf(Error);
-      }
+      const reloaded = await User.findById(user._id);
+      assert.equal(reloaded.password, undefined);
     });
   });
 
@@ -656,7 +651,7 @@ describe('User Model', () => {
     it('should generate default gravatar URL when email is missing', () => {
       const user = new User();
       const url = user.gravatar(200);
-      expect(url).to.include('00000000000000000000000000000000');
+      assert.match(url, /00000000000000000000000000000000/);
     });
 
     it('Scenario 1: Gravatar generation when email is present - after save', async () => {
@@ -669,10 +664,10 @@ describe('User Model', () => {
 
       const sha256 = '87924606b4131a8aceeeae8868531fbb9712aaa07a5d3a756b26ce0f5d6ca674';
 
-      expect(user.profile.pictures).to.be.instanceOf(Map);
-      expect(user.profile.pictures.get('gravatar')).to.include(sha256);
-      expect(user.profile.pictureSource).to.equal('gravatar');
-      expect(user.profile.picture).to.include(sha256);
+      assert.ok(user.profile.pictures instanceof Map);
+      assert.match(user.profile.pictures.get('gravatar'), new RegExp(sha256));
+      assert.equal(user.profile.pictureSource, 'gravatar');
+      assert.match(user.profile.picture, new RegExp(sha256));
     });
 
     it('Scenario 2: Gravatar update on email change', async () => {
@@ -684,15 +679,15 @@ describe('User Model', () => {
       await user.save();
 
       const originalGravatar = user.profile.pictures.get('gravatar');
-      expect(user.profile.picture).to.equal(originalGravatar);
+      assert.equal(user.profile.picture, originalGravatar);
 
       // Change email
       user.email = 'user2@example.com';
       await user.save();
 
       const newGravatar = user.profile.pictures.get('gravatar');
-      expect(newGravatar).to.not.equal(originalGravatar);
-      expect(user.profile.picture).to.equal(newGravatar);
+      assert.notEqual(newGravatar, originalGravatar);
+      assert.equal(user.profile.picture, newGravatar);
     });
 
     it('Scenario 3: noMultiPictureUpgrade behavior', () => {
@@ -703,10 +698,10 @@ describe('User Model', () => {
 
       user.noMultiPictureUpgrade();
 
-      expect(user.profile.pictures).to.be.instanceOf(Map);
-      expect(user.profile.pictureSource).to.equal('gravatar');
-      expect(user.profile.pictures.get('gravatar')).to.include(user.gravatar());
-      expect(user.profile.picture).to.equal(user.gravatar());
+      assert.ok(user.profile.pictures instanceof Map);
+      assert.equal(user.profile.pictureSource, 'gravatar');
+      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
+      assert.equal(user.profile.picture, user.gravatar());
     });
 
     it('Scenario 4: Preserve non-gravatar pictureSource', async () => {
@@ -721,9 +716,9 @@ describe('User Model', () => {
 
       await user.save();
 
-      expect(user.profile.pictures.get('gravatar')).to.include(user.gravatar());
-      expect(user.profile.picture).to.equal('https://facebook/pic.jpg');
-      expect(user.profile.pictureSource).to.equal('facebook');
+      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
+      assert.equal(user.profile.picture, 'https://facebook/pic.jpg');
+      assert.equal(user.profile.pictureSource, 'facebook');
     });
 
     it('Scenario 5: Preserve non-gravatar pictureSource - noMultiPictureUpgrade', () => {
@@ -738,9 +733,9 @@ describe('User Model', () => {
 
       user.noMultiPictureUpgrade();
 
-      expect(user.profile.pictures.get('gravatar')).to.include(user.gravatar());
-      expect(user.profile.picture).to.equal('https://github/pic.jpg');
-      expect(user.profile.pictureSource).to.equal('github');
+      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
+      assert.equal(user.profile.picture, 'https://github/pic.jpg');
+      assert.equal(user.profile.pictureSource, 'github');
     });
 
     it('Scenario 6: Legacy account upgrade path', () => {
@@ -755,10 +750,10 @@ describe('User Model', () => {
 
       user.noMultiPictureUpgrade();
 
-      expect(user.profile.pictures).to.be.instanceOf(Map);
-      expect(user.profile.pictures.get('gravatar')).to.include(user.gravatar());
-      expect(user.profile.pictureSource).to.equal('gravatar');
-      expect(user.profile.picture).to.equal(user.gravatar());
+      assert.ok(user.profile.pictures instanceof Map);
+      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
+      assert.equal(user.profile.pictureSource, 'gravatar');
+      assert.equal(user.profile.picture, user.gravatar());
     });
 
     it('Scenario 7: Map persistence', async () => {
@@ -771,8 +766,8 @@ describe('User Model', () => {
 
       const reloaded = await User.findById(user._id);
 
-      expect(reloaded.profile.pictures).to.be.instanceOf(Map);
-      expect(reloaded.profile.pictures.get('gravatar')).to.include(user.gravatar());
+      assert.ok(reloaded.profile.pictures instanceof Map);
+      assert.equal(reloaded.profile.pictures.get('gravatar'), user.gravatar());
     });
 
     it('Scenario 8: No duplicate gravatar entries', async () => {
@@ -787,8 +782,8 @@ describe('User Model', () => {
       // Save again without changing email
       await user.save();
 
-      expect(user.profile.pictures.size).to.equal(initialSize);
-      expect(user.profile.pictures.get('gravatar')).to.include(user.gravatar());
+      assert.equal(user.profile.pictures.size, initialSize);
+      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
     });
   });
 
@@ -813,10 +808,10 @@ describe('User Model', () => {
 
       await user.save();
 
-      expect(user.passwordResetToken).to.be.undefined;
-      expect(user.emailVerificationToken).to.be.undefined;
-      expect(user.loginToken).to.be.undefined;
-      expect(user.twoFactorCode).to.be.undefined;
+      assert.equal(user.passwordResetToken, undefined);
+      assert.equal(user.emailVerificationToken, undefined);
+      assert.equal(user.loginToken, undefined);
+      assert.equal(user.twoFactorCode, undefined);
     });
   });
 
@@ -824,9 +819,9 @@ describe('User Model', () => {
     describe('Code Generation', () => {
       it('should generate a 6-digit code', () => {
         const code = User.generateCode();
-        expect(code).to.match(/^\d{6}$/);
-        expect(parseInt(code, 10)).to.be.at.least(100000);
-        expect(parseInt(code, 10)).to.be.at.most(999999);
+        assert.match(code, /^\d{6}$/);
+        assert.ok(parseInt(code, 10) >= 100000, `code was ${code}`);
+        assert.ok(parseInt(code, 10) <= 999999, `code was ${code}`);
       });
 
       it('should generate unique codes', () => {
@@ -834,7 +829,7 @@ describe('User Model', () => {
         for (let i = 0; i < 100; i++) {
           codes.add(User.generateCode());
         }
-        expect(codes.size).to.be.greaterThan(90);
+        assert.ok(codes.size > 90, `only ${codes.size} different codes out of 100`);
       });
     });
 
@@ -851,7 +846,7 @@ describe('User Model', () => {
         });
 
         const isValid = user.verifyCodeAndIp(code, ip, 'twoFactor');
-        expect(isValid).to.be.true;
+        assert.equal(isValid, true);
       });
 
       it('should reject expired 2FA code', () => {
@@ -866,7 +861,7 @@ describe('User Model', () => {
         });
 
         const isValid = user.verifyCodeAndIp(code, ip, 'twoFactor');
-        expect(isValid).to.be.false;
+        assert.equal(isValid, false);
       });
 
       it('should reject invalid 2FA code', () => {
@@ -881,7 +876,7 @@ describe('User Model', () => {
         });
 
         const isValid = user.verifyCodeAndIp(code, ip, 'twoFactor');
-        expect(isValid).to.be.false;
+        assert.equal(isValid, false);
       });
 
       it('should reject code from different IP', () => {
@@ -896,7 +891,7 @@ describe('User Model', () => {
         });
 
         const isValid = user.verifyCodeAndIp(code, ip, 'twoFactor');
-        expect(isValid).to.be.false;
+        assert.equal(isValid, false);
       });
 
       it('should handle missing code fields', () => {
@@ -908,7 +903,7 @@ describe('User Model', () => {
         });
 
         const isValid = user.verifyCodeAndIp(code, ip, 'twoFactor');
-        expect(isValid).to.be.false;
+        assert.equal(isValid, false);
       });
 
       it('should reject empty string code', () => {
@@ -920,7 +915,7 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp('', ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp('', ip, 'twoFactor'), false);
       });
 
       it('should reject null code', () => {
@@ -932,7 +927,7 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp(null, ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp(null, ip, 'twoFactor'), false);
       });
 
       it('should reject undefined code', () => {
@@ -944,7 +939,7 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp(undefined, ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp(undefined, ip, 'twoFactor'), false);
       });
 
       it('should reject code with wrong length', () => {
@@ -956,8 +951,8 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp('12345', ip, 'twoFactor')).to.be.false;
-        expect(user.verifyCodeAndIp('1234567', ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp('12345', ip, 'twoFactor'), false);
+        assert.equal(user.verifyCodeAndIp('1234567', ip, 'twoFactor'), false);
       });
 
       it('should reject code with non-numeric characters', () => {
@@ -969,7 +964,7 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp('abcdef', ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp('abcdef', ip, 'twoFactor'), false);
       });
 
       it('should reject when stored code is missing but other fields exist', () => {
@@ -980,7 +975,7 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp('123456', ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp('123456', ip, 'twoFactor'), false);
       });
 
       it('should reject when IP hash is missing but other fields exist', () => {
@@ -990,7 +985,7 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp('123456', '127.0.0.1', 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp('123456', '127.0.0.1', 'twoFactor'), false);
       });
 
       it('should use timing-safe comparison for codes', () => {
@@ -1007,11 +1002,11 @@ describe('User Model', () => {
         const timingSafeEqualSpy = sinon.spy(crypto, 'timingSafeEqual');
         try {
           user.verifyCodeAndIp('123456', ip, 'twoFactor');
-          expect(timingSafeEqualSpy.calledOnce).to.be.true;
+          assert.equal(timingSafeEqualSpy.calledOnce, true);
 
           timingSafeEqualSpy.resetHistory();
           user.verifyCodeAndIp('654321', ip, 'twoFactor');
-          expect(timingSafeEqualSpy.calledOnce).to.be.true;
+          assert.equal(timingSafeEqualSpy.calledOnce, true);
         } finally {
           timingSafeEqualSpy.restore();
         }
@@ -1025,9 +1020,9 @@ describe('User Model', () => {
           password: 'password123',
         });
 
-        expect(user.twoFactorMethods).to.be.an('array');
-        expect(user.twoFactorMethods).to.have.lengthOf(0);
-        expect(user.twoFactorEnabled).to.be.false;
+        assert.ok(Array.isArray(user.twoFactorMethods));
+        assert.equal(user.twoFactorMethods.length, 0);
+        assert.equal(user.twoFactorEnabled, false);
       });
 
       it('should add email to twoFactorMethods', async () => {
@@ -1041,8 +1036,8 @@ describe('User Model', () => {
         await user.save();
 
         const reloaded = await User.findById(user._id);
-        expect(reloaded.twoFactorMethods).to.include('email');
-        expect(reloaded.twoFactorEnabled).to.be.true;
+        assert.deepEqual(reloaded.twoFactorMethods, ['email']);
+        assert.equal(reloaded.twoFactorEnabled, true);
       });
 
       it('should add multiple 2FA methods', async () => {
@@ -1056,9 +1051,7 @@ describe('User Model', () => {
         await user.save();
 
         const reloaded = await User.findById(user._id);
-        expect(reloaded.twoFactorMethods).to.have.lengthOf(2);
-        expect(reloaded.twoFactorMethods).to.include('email');
-        expect(reloaded.twoFactorMethods).to.include('totp');
+        assert.deepEqual(reloaded.twoFactorMethods, ['email', 'totp']);
       });
 
       it('should remove individual 2FA method', async () => {
@@ -1073,9 +1066,7 @@ describe('User Model', () => {
         await user.save();
 
         const reloaded = await User.findById(user._id);
-        expect(reloaded.twoFactorMethods).to.have.lengthOf(1);
-        expect(reloaded.twoFactorMethods).to.include('totp');
-        expect(reloaded.twoFactorMethods).to.not.include('email');
+        assert.deepEqual(reloaded.twoFactorMethods, ['totp']);
       });
 
       it('should disable 2FA when all methods removed', async () => {
@@ -1091,8 +1082,8 @@ describe('User Model', () => {
         await user.save();
 
         const reloaded = await User.findById(user._id);
-        expect(reloaded.twoFactorMethods).to.have.lengthOf(0);
-        expect(reloaded.twoFactorEnabled).to.be.false;
+        assert.equal(reloaded.twoFactorMethods.length, 0);
+        assert.equal(reloaded.twoFactorEnabled, false);
       });
 
       it('should accept email as a valid method', async () => {
@@ -1101,7 +1092,7 @@ describe('User Model', () => {
           password: 'password123',
           twoFactorMethods: ['email'],
         });
-        expect(user.twoFactorMethods).to.deep.equal(['email']);
+        assert.deepEqual(user.twoFactorMethods, ['email']);
       });
 
       it('should accept totp as a valid method', async () => {
@@ -1110,7 +1101,7 @@ describe('User Model', () => {
           password: 'password123',
           twoFactorMethods: ['totp'],
         });
-        expect(user.twoFactorMethods).to.deep.equal(['totp']);
+        assert.deepEqual(user.twoFactorMethods, ['totp']);
       });
 
       it('should reject invalid 2FA method values', async () => {
@@ -1120,9 +1111,9 @@ describe('User Model', () => {
             password: 'password123',
             twoFactorMethods: ['sms'],
           });
-          expect.fail('Should have thrown validation error');
+          assert.fail('Should have thrown validation error');
         } catch (err) {
-          expect(err.name).to.equal('ValidationError');
+          assert.equal(err.name, 'ValidationError');
         }
       });
     });
@@ -1132,7 +1123,7 @@ describe('User Model', () => {
         const user = new User({
           twoFactorExpires: Date.now() + 600000,
         });
-        expect(user.isTwoFactorExpired).to.be.false;
+        assert.equal(user.isTwoFactorExpired, false);
       });
     });
 
@@ -1148,9 +1139,9 @@ describe('User Model', () => {
 
         await user.save();
 
-        expect(user.twoFactorCode).to.be.undefined;
-        expect(user.twoFactorExpires).to.be.undefined;
-        expect(user.twoFactorIpHash).to.be.undefined;
+        assert.equal(user.twoFactorCode, undefined);
+        assert.equal(user.twoFactorExpires, undefined);
+        assert.equal(user.twoFactorIpHash, undefined);
       });
 
       it('should not clear valid 2FA code on save', async () => {
@@ -1165,9 +1156,9 @@ describe('User Model', () => {
 
         await user.save();
 
-        expect(user.twoFactorCode).to.equal(code);
-        expect(user.twoFactorExpires).to.exist;
-        expect(user.twoFactorIpHash).to.equal('hash');
+        assert.equal(user.twoFactorCode, code);
+        assert.ok(user.twoFactorExpires != null);
+        assert.equal(user.twoFactorIpHash, 'hash');
       });
     });
 
@@ -1182,9 +1173,9 @@ describe('User Model', () => {
 
         user.clearTwoFactorCode();
 
-        expect(user.twoFactorCode).to.be.undefined;
-        expect(user.twoFactorExpires).to.be.undefined;
-        expect(user.twoFactorIpHash).to.be.undefined;
+        assert.equal(user.twoFactorCode, undefined);
+        assert.equal(user.twoFactorExpires, undefined);
+        assert.equal(user.twoFactorIpHash, undefined);
       });
 
       it('should be safe to call when fields are already undefined', () => {
@@ -1192,9 +1183,9 @@ describe('User Model', () => {
 
         user.clearTwoFactorCode();
 
-        expect(user.twoFactorCode).to.be.undefined;
-        expect(user.twoFactorExpires).to.be.undefined;
-        expect(user.twoFactorIpHash).to.be.undefined;
+        assert.equal(user.twoFactorCode, undefined);
+        assert.equal(user.twoFactorExpires, undefined);
+        assert.equal(user.twoFactorIpHash, undefined);
       });
 
       it('should not affect other user fields', () => {
@@ -1209,9 +1200,9 @@ describe('User Model', () => {
 
         user.clearTwoFactorCode();
 
-        expect(user.twoFactorEnabled).to.be.true;
-        expect(user.twoFactorMethods).to.include('email');
-        expect(user.email).to.equal('test@example.com');
+        assert.equal(user.twoFactorEnabled, true);
+        assert.deepEqual(user.twoFactorMethods, ['email']);
+        assert.equal(user.email, 'test@example.com');
       });
     });
 
@@ -1226,11 +1217,11 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp(code, ip, 'twoFactor')).to.be.true;
+        assert.equal(user.verifyCodeAndIp(code, ip, 'twoFactor'), true);
 
         user.clearTwoFactorCode();
 
-        expect(user.verifyCodeAndIp(code, ip, 'twoFactor')).to.be.false;
+        assert.equal(user.verifyCodeAndIp(code, ip, 'twoFactor'), false);
       });
 
       it('should persist cleared state after save', async () => {
@@ -1244,16 +1235,16 @@ describe('User Model', () => {
           twoFactorExpires: Date.now() + 600000,
         });
 
-        expect(user.verifyCodeAndIp(code, ip, 'twoFactor')).to.be.true;
+        assert.equal(user.verifyCodeAndIp(code, ip, 'twoFactor'), true);
 
         user.clearTwoFactorCode();
         await user.save();
 
         const reloaded = await User.findById(user._id);
-        expect(reloaded.twoFactorCode).to.be.undefined;
-        expect(reloaded.twoFactorExpires).to.be.undefined;
-        expect(reloaded.twoFactorIpHash).to.be.undefined;
-        expect(reloaded.verifyCodeAndIp(code, ip, 'twoFactor')).to.be.false;
+        assert.equal(reloaded.twoFactorCode, undefined);
+        assert.equal(reloaded.twoFactorExpires, undefined);
+        assert.equal(reloaded.twoFactorIpHash, undefined);
+        assert.equal(reloaded.verifyCodeAndIp(code, ip, 'twoFactor'), false);
       });
     });
   });

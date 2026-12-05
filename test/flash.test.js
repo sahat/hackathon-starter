@@ -1,5 +1,5 @@
 const { describe, it, beforeEach } = require('node:test');
-const { expect } = require('chai');
+const assert = require('node:assert/strict');
 const sinon = require('sinon');
 const { flash } = require('../config/flash');
 
@@ -17,36 +17,36 @@ describe('flash middleware core tests', () => {
   it('should store a single flash message', () => {
     flash(req, res, next);
     req.flash('info', 'hello');
-    expect(req.session.flash.info).to.deep.equal(['hello']);
+    assert.deepEqual(req.session.flash.info, ['hello']);
   });
 
   it('should accumulate multiple flash messages of same type', () => {
     flash(req, res, next);
     req.flash('info', 'first');
     req.flash('info', 'second');
-    expect(req.session.flash.info).to.deep.equal(['first', 'second']);
+    assert.deepEqual(req.session.flash.info, ['first', 'second']);
   });
 
   it('should store multiple messages passed as array', () => {
     flash(req, res, next);
     req.flash('warning', ['msg1', 'msg2']);
-    expect(req.session.flash.warning).to.deep.equal(['msg1', 'msg2']);
+    assert.deepEqual(req.session.flash.warning, ['msg1', 'msg2']);
   });
 
   it('should store messages of different types separately', () => {
     flash(req, res, next);
     req.flash('info', 'info1');
     req.flash('error', 'error1');
-    expect(req.session.flash.info).to.deep.equal(['info1']);
-    expect(req.session.flash.error).to.deep.equal(['error1']);
+    assert.deepEqual(req.session.flash.info, ['info1']);
+    assert.deepEqual(req.session.flash.error, ['error1']);
   });
 
   it('should retrieve and clear messages of a type', () => {
     flash(req, res, next);
     req.flash('info', 'hello');
     const msgs = req.flash('info');
-    expect(msgs).to.deep.equal(['hello']);
-    expect(req.session.flash.info).to.be.undefined;
+    assert.deepEqual(msgs, ['hello']);
+    assert.equal(req.session.flash.info, undefined);
   });
 
   it('should retrieve all messages grouped by type', () => {
@@ -54,24 +54,24 @@ describe('flash middleware core tests', () => {
     req.flash('info', 'i1');
     req.flash('error', 'e1');
     const all = req.flash();
-    expect(all).to.deep.equal({ info: ['i1'], error: ['e1'] });
-    expect(req.session.flash).to.deep.equal({});
+    assert.deepEqual(all, { info: ['i1'], error: ['e1'] });
+    assert.deepEqual(req.session.flash, {});
   });
 
   it('should return empty array for unknown type', () => {
     flash(req, res, next);
     const msgs = req.flash('unknown');
-    expect(msgs).to.deep.equal([]);
+    assert.deepEqual(msgs, []);
   });
 
   it('should attach messages to res.locals on render', () => {
     flash(req, res, next);
     req.flash('info', 'hello');
     res.render('index');
-    expect(res.locals.messages).to.deep.equal({ info: [{ msg: 'hello' }] });
+    assert.deepEqual(res.locals.messages, { info: [{ msg: 'hello' }] });
     // calling again clears messages
     res.render('index');
-    expect(res.locals.messages).to.deep.equal({});
+    assert.deepEqual(res.locals.messages, {});
   });
 });
 
@@ -91,24 +91,24 @@ describe('flash middleware integration behavior', () => {
     req.flash('info', 'Hello'); // set a message
     // First read
     let messages = req.flash('info');
-    expect(messages).to.deep.equal(['Hello']);
+    assert.deepEqual(messages, ['Hello']);
     // Second read should be empty
     messages = req.flash('info');
-    expect(messages).to.deep.equal([]);
+    assert.deepEqual(messages, []);
   });
 
   it('should expose messages to res.locals.messages for views', () => {
     flash(req, res, next);
     req.flash('info', 'Hello');
     res.render('index');
-    expect(res.locals.messages).to.deep.equal({ info: [{ msg: 'Hello' }] });
-    expect(req.session.flash).to.deep.equal({});
+    assert.deepEqual(res.locals.messages, { info: [{ msg: 'Hello' }] });
+    assert.deepEqual(req.session.flash, {});
   });
 
   it('should have no messages by default', () => {
     flash(req, res, next);
     res.render('index');
-    expect(res.locals.messages).to.deep.equal({});
+    assert.deepEqual(res.locals.messages, {});
   });
 
   it('should isolate messages between sessions', () => {
@@ -128,7 +128,7 @@ describe('flash middleware integration behavior', () => {
     req2.flash('info', 'Message for session2');
 
     // Each session sees only its own messages
-    expect(req1.flash('info')).to.deep.equal(['Message for session1']);
-    expect(req2.flash('info')).to.deep.equal(['Message for session2']);
+    assert.deepEqual(req1.flash('info'), ['Message for session1']);
+    assert.deepEqual(req2.flash('info'), ['Message for session2']);
   });
 });

@@ -1,6 +1,6 @@
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const path = require('node:path');
-const { expect } = require('chai');
 const sinon = require('sinon');
 process.loadEnvFile(path.join(__dirname, '.env.test'));
 const { providerRevocationConfig } = require('../config/passport');
@@ -47,8 +47,8 @@ describe('Token Revocation', () => {
   describe('providerRevocationConfig structure', () => {
     it('every entry should have revokeURL and authMethod', () => {
       for (const [name, config] of Object.entries(providerRevocationConfig)) {
-        expect(config, `${name} missing revokeURL`).to.have.property('revokeURL').that.is.a('string');
-        expect(config, `${name} missing authMethod`).to.have.property('authMethod').that.is.a('string');
+        assert.equal(typeof config.revokeURL, 'string', `${name} missing revokeURL`);
+        assert.equal(typeof config.authMethod, 'string', `${name} missing authMethod`);
       }
     });
   });
@@ -56,36 +56,36 @@ describe('Token Revocation', () => {
   describe('revokeProviderTokens', () => {
     it('should be a no-op for providers not in the registry', async () => {
       await revokeProviderTokens('nonexistent_provider', { kind: 'nonexistent_provider', accessToken: 'tok' });
-      expect(fetchStub.called).to.be.false;
+      assert.equal(fetchStub.called, false);
     });
 
     it('should be a no-op when tokenData is null or undefined', async () => {
       await revokeProviderTokens('test_token_only', null);
       await revokeProviderTokens('test_token_only', undefined);
-      expect(fetchStub.called).to.be.false;
+      assert.equal(fetchStub.called, false);
     });
 
     it('should revoke only the access token when no refresh token exists', async () => {
       await revokeProviderTokens('test_token_only', { accessToken: 'access-123' });
-      expect(fetchStub.calledOnce).to.be.true;
+      assert.equal(fetchStub.calledOnce, true);
       const body = fetchStub.firstCall.args[1].body.toString();
-      expect(body).to.include('token=access-123');
+      assert.match(body, /token=access-123/);
     });
 
     it('should revoke both refresh and access tokens when both exist', async () => {
       await revokeProviderTokens('test_token_only', { accessToken: 'access-1', refreshToken: 'refresh-1' });
-      expect(fetchStub.calledTwice).to.be.true;
+      assert.equal(fetchStub.calledTwice, true);
       const firstBody = fetchStub.firstCall.args[1].body.toString();
       const secondBody = fetchStub.secondCall.args[1].body.toString();
-      expect(firstBody).to.include('token=refresh-1');
-      expect(secondBody).to.include('token=access-1');
+      assert.match(firstBody, /token=refresh-1/);
+      assert.match(secondBody, /token=access-1/);
     });
 
     it('should POST to the configured revokeURL', async () => {
       await revokeProviderTokens('test_body', { accessToken: 'tok' });
       const [url, options] = fetchStub.firstCall.args;
-      expect(url).to.equal('https://test.example.com/revoke/body');
-      expect(options.method).to.equal('POST');
+      assert.equal(url, 'https://test.example.com/revoke/body');
+      assert.equal(options.method, 'POST');
     });
 
     // --- authMethod variations ---
@@ -93,100 +93,100 @@ describe('Token Revocation', () => {
     it('basic: should use HTTP Basic auth header and not put credentials in body', async () => {
       await revokeProviderTokens('test_basic', { accessToken: 'tok' });
       const [, options] = fetchStub.firstCall.args;
-      expect(options.headers.Authorization).to.match(/^Basic /);
+      assert.match(options.headers.Authorization, /^Basic /);
       const body = options.body.toString();
-      expect(body).to.include('token=tok');
-      expect(body).to.include('token_type_hint=access_token');
-      expect(body).to.not.include('client_id');
+      assert.match(body, /token=tok/);
+      assert.match(body, /token_type_hint=access_token/);
+      assert.doesNotMatch(body, /client_id/);
     });
 
     it('body: should include client_id, client_secret, and token_type_hint in form body', async () => {
       await revokeProviderTokens('test_body', { accessToken: 'tok' });
       const body = fetchStub.firstCall.args[1].body.toString();
-      expect(body).to.include('token=tok');
-      expect(body).to.include('client_id=cid');
-      expect(body).to.include('client_secret=csec');
-      expect(body).to.include('token_type_hint=access_token');
+      assert.match(body, /token=tok/);
+      assert.match(body, /client_id=cid/);
+      assert.match(body, /client_secret=csec/);
+      assert.match(body, /token_type_hint=access_token/);
     });
 
     it('token_only: should send only the token in form body', async () => {
       await revokeProviderTokens('test_token_only', { accessToken: 'tok' });
       const body = fetchStub.firstCall.args[1].body.toString();
-      expect(body).to.include('token=tok');
-      expect(body).to.not.include('client_id');
-      expect(body).to.not.include('client_secret');
+      assert.match(body, /token=tok/);
+      assert.doesNotMatch(body, /client_id/);
+      assert.doesNotMatch(body, /client_secret/);
     });
 
     it('client_id_only: should include client_id but not client_secret', async () => {
       await revokeProviderTokens('test_client_id_only', { accessToken: 'tok' });
       const body = fetchStub.firstCall.args[1].body.toString();
-      expect(body).to.include('token=tok');
-      expect(body).to.include('client_id=cid');
-      expect(body).to.not.include('client_secret');
+      assert.match(body, /token=tok/);
+      assert.match(body, /client_id=cid/);
+      assert.doesNotMatch(body, /client_secret/);
     });
 
     it('json_body: should send JSON with token and client credentials', async () => {
       await revokeProviderTokens('test_json_body', { accessToken: 'tok' });
       const [, options] = fetchStub.firstCall.args;
-      expect(options.headers['Content-Type']).to.equal('application/json');
+      assert.equal(options.headers['Content-Type'], 'application/json');
       const parsed = JSON.parse(options.body);
-      expect(parsed.token).to.equal('tok');
-      expect(parsed.client_id).to.equal('cid');
-      expect(parsed.client_secret).to.equal('csec');
+      assert.equal(parsed.token, 'tok');
+      assert.equal(parsed.client_id, 'cid');
+      assert.equal(parsed.client_secret, 'csec');
     });
 
     it('facebook: should send DELETE with access_token as query param', async () => {
       await revokeProviderTokens('test_facebook', { accessToken: 'tok' });
       const [url, options] = fetchStub.firstCall.args;
-      expect(options.method).to.equal('DELETE');
-      expect(url).to.include('access_token=tok');
-      expect(options.body).to.be.undefined;
+      assert.equal(options.method, 'DELETE');
+      assert.match(url, /access_token=tok/);
+      assert.equal(options.body, undefined);
     });
 
     it('github: should send DELETE with Basic auth and JSON body containing access_token', async () => {
       await revokeProviderTokens('test_github', { accessToken: 'tok' });
       const [, options] = fetchStub.firstCall.args;
-      expect(options.method).to.equal('DELETE');
-      expect(options.headers.Authorization).to.match(/^Basic /);
-      expect(options.headers.Accept).to.equal('application/vnd.github+json');
-      expect(options.headers['X-GitHub-Api-Version']).to.equal('2022-11-28');
+      assert.equal(options.method, 'DELETE');
+      assert.match(options.headers.Authorization, /^Basic /);
+      assert.equal(options.headers.Accept, 'application/vnd.github+json');
+      assert.equal(options.headers['X-GitHub-Api-Version'], '2022-11-28');
       const parsed = JSON.parse(options.body);
-      expect(parsed.access_token).to.equal('tok');
+      assert.equal(parsed.access_token, 'tok');
     });
 
     it('oauth1: should send POST with OAuth Authorization header', async () => {
       await revokeProviderTokens('test_oauth1', { accessToken: 'tok', tokenSecret: 'tsec' });
       const [url, options] = fetchStub.firstCall.args;
-      expect(url).to.equal('https://test.example.com/oauth/invalidate_token');
-      expect(options.method).to.equal('POST');
-      expect(options.headers.Authorization).to.match(/^OAuth /);
-      expect(options.headers.Authorization).to.include('oauth_consumer_key');
-      expect(options.headers.Authorization).to.include('oauth_signature');
+      assert.equal(url, 'https://test.example.com/oauth/invalidate_token');
+      assert.equal(options.method, 'POST');
+      assert.match(options.headers.Authorization, /^OAuth /);
+      assert.match(options.headers.Authorization, /oauth_consumer_key/);
+      assert.match(options.headers.Authorization, /oauth_signature/);
     });
 
     it('should not throw when server returns a non-200 status', async () => {
       fetchStub.resolves({ ok: false, status: 503 });
       await revokeProviderTokens('test_token_only', { accessToken: 'tok' });
-      expect(fetchStub.calledOnce).to.be.true;
+      assert.equal(fetchStub.calledOnce, true);
     });
 
     it('should not throw on network errors', async () => {
       fetchStub.rejects(new Error('ECONNREFUSED'));
       await revokeProviderTokens('test_token_only', { accessToken: 'tok' });
-      expect(fetchStub.calledOnce).to.be.true;
+      assert.equal(fetchStub.calledOnce, true);
     });
 
     it('should skip revocation when required config fields are missing', async () => {
       providerRevocationConfig.test_misconfigured = { revokeURL: 'https://test.example.com/revoke', authMethod: 'basic' };
       await revokeProviderTokens('test_misconfigured', { accessToken: 'tok' });
-      expect(fetchStub.called).to.be.false;
+      assert.equal(fetchStub.called, false);
       delete providerRevocationConfig.test_misconfigured;
     });
 
     it('should pass an AbortController signal to fetch', async () => {
       await revokeProviderTokens('test_token_only', { accessToken: 'tok' });
       const [, options] = fetchStub.firstCall.args;
-      expect(options.signal).to.be.an.instanceOf(AbortSignal);
+      assert.ok(options.signal instanceof AbortSignal);
     });
   });
 
@@ -195,12 +195,12 @@ describe('Token Revocation', () => {
       await revokeAllProviderTokens([]);
       await revokeAllProviderTokens(null);
       await revokeAllProviderTokens(undefined);
-      expect(fetchStub.called).to.be.false;
+      assert.equal(fetchStub.called, false);
     });
 
     it('should skip providers not in the registry', async () => {
       await revokeAllProviderTokens([{ kind: 'nonexistent', accessToken: 'tok' }]);
-      expect(fetchStub.called).to.be.false;
+      assert.equal(fetchStub.called, false);
     });
 
     it('should revoke tokens for multiple providers', async () => {
@@ -211,7 +211,7 @@ describe('Token Revocation', () => {
       ];
       await revokeAllProviderTokens(tokens);
       // test_token_only: 1 (access), test_body: 2 (refresh + access), nonexistent: 0
-      expect(fetchStub.callCount).to.equal(3);
+      assert.equal(fetchStub.callCount, 3);
     });
 
     it('should continue revoking other providers if one fails', async () => {
@@ -222,7 +222,7 @@ describe('Token Revocation', () => {
         { kind: 'test_client_id_only', accessToken: 'b' },
       ];
       await revokeAllProviderTokens(tokens);
-      expect(fetchStub.calledTwice).to.be.true;
+      assert.equal(fetchStub.calledTwice, true);
     });
   });
 });

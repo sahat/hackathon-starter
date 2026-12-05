@@ -1,17 +1,10 @@
-import chaiFriendly from 'eslint-plugin-chai-friendly';
 import globals from 'globals';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
-// import { importX } from 'eslint-plugin-import-x';
 
 export default [
   { ignores: ['tmp/'] },
   eslintConfigPrettier, // Disable Prettier-handled style rules - prettier owns styling
   {
-    plugins: {
-      'chai-friendly': chaiFriendly,
-      // import: importX,
-    },
-
     languageOptions: {
       globals: {
         ...globals.node,
@@ -21,19 +14,6 @@ export default [
     },
 
     rules: {
-      // Plugin-specific rules
-      'chai-friendly/no-unused-expressions': 'error',
-
-      // Import rules removed with temporary removal of eslint-plugin-import / eslint-plugin-import-x due to
-      //  ESLint 10 compatibility issues, and to be added once eslint-plugin-import/-x is updated to support ESLint 10
-      // 'import/no-unresolved': ['error', { commonjs: true, caseSensitive: true }],
-      // 'import/extensions': ['error', 'ignorePackages', { js: 'never', mjs: 'never', jsx: 'never' }],
-      // 'import/order': ['error', { groups: [['builtin', 'external', 'internal']], distinctGroup: true }],
-      // 'import/no-duplicates': 'error',
-      // 'import/prefer-default-export': 'error',
-      //'import/no-named-as-default': 'error',
-      // 'import/no-named-as-default-member': 'error',
-
       // Quality rules (Airbnb-style, non-style)
       'class-methods-use-this': 'error',
       //'consistent-return': 'error',
@@ -47,6 +27,7 @@ export default [
       //'no-param-reassign': ['error', { props: true }],
       //'no-shadow': ['error', { builtinGlobals: false }],
       'no-throw-literal': 'error',
+      'no-unused-expressions': 'error',
       'no-useless-concat': 'error',
       'prefer-const': 'error',
       'prefer-destructuring': ['error', { object: true, array: false }],
