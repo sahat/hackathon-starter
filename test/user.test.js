@@ -1,7 +1,7 @@
 /* eslint-disable global-require */
 const { describe, it, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const path = require('node:path');
-const { expect } = require('chai');
 const sinon = require('sinon');
 
 process.loadEnvFile(path.join(__dirname, '.env.test'));
@@ -59,16 +59,17 @@ describe('User Controller', () => {
   describe('qr package API contract', () => {
     it('should export a callable default function', () => {
       const encodeQR = require('qr').default;
-      expect(encodeQR).to.be.a('function');
+      assert.equal(typeof encodeQR, 'function');
     });
 
     it('should generate a non-empty SVG string for a TOTP URI', () => {
       const encodeQR = require('qr').default;
       const totpUri = 'otpauth://totp/Hackathon%20Starter:test%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Hackathon%20Starter&algorithm=SHA1&digits=6&period=30';
       const svg = encodeQR(totpUri, 'svg');
-      expect(svg).to.be.a('string').and.to.have.length.above(0);
-      expect(svg.trimStart()).to.match(/^<svg/i);
-      expect(svg).to.include('</svg>');
+      assert.equal(typeof svg, 'string');
+      assert.ok(svg.length > 0);
+      assert.match(svg.trimStart(), /^<svg/i);
+      assert.match(svg, /<\/svg>/);
     });
   });
 
@@ -118,26 +119,27 @@ describe('User Controller', () => {
     it('should render totp-setup with a valid SVG data URI as qrImage', async () => {
       await userController.getTotpSetup(req, res, next);
 
-      expect(next.called, 'next() should not be called on success').to.be.false;
-      expect(res.render.calledOnce, 'render should be called once').to.be.true;
-      expect(res.render.firstCall.args[0]).to.equal('account/totp-setup');
+      assert.equal(next.called, false, 'next() should not be called on success');
+      assert.equal(res.render.calledOnce, true, 'render should be called once');
+      assert.equal(res.render.firstCall.args[0], 'account/totp-setup');
 
       const renderArgs = res.render.firstCall.args[1];
-      expect(renderArgs).to.have.property('qrImage');
-      expect(renderArgs).to.have.property('secret');
-      expect(renderArgs.qrImage).to.be.a('string');
-      expect(renderArgs.qrImage).to.match(/^data:image\/svg\+xml;utf8,/);
+      assert.ok('qrImage' in renderArgs);
+      assert.ok('secret' in renderArgs);
+      assert.equal(typeof renderArgs.qrImage, 'string');
+      assert.match(renderArgs.qrImage, /^data:image\/svg\+xml;utf8,/);
 
       // Decode and verify the embedded SVG is well-formed
       const svgContent = decodeURIComponent(renderArgs.qrImage.replace('data:image/svg+xml;utf8,', ''));
-      expect(svgContent.trimStart()).to.match(/^<svg/i);
-      expect(svgContent).to.include('</svg>');
+      assert.match(svgContent.trimStart(), /^<svg/i);
+      assert.match(svgContent, /<\/svg>/);
     });
 
     it('should store the TOTP secret in the session', async () => {
       await userController.getTotpSetup(req, res, next);
 
-      expect(req.session.totpSecret).to.be.a('string').and.to.have.length.above(0);
+      assert.equal(typeof req.session.totpSecret, 'string');
+      assert.ok(req.session.totpSecret.length > 0);
     });
 
     it('should redirect to /account if user has no password', async () => {
@@ -150,8 +152,8 @@ describe('User Controller', () => {
 
       await userController.getTotpSetup(req, res, next);
 
-      expect(res.redirect.calledWith('/account')).to.be.true;
-      expect(res.render.called).to.be.false;
+      assert.equal(res.redirect.calledWith('/account'), true);
+      assert.equal(res.render.called, false);
     });
 
     it('should redirect to /account if email is not verified', async () => {
@@ -164,8 +166,8 @@ describe('User Controller', () => {
 
       await userController.getTotpSetup(req, res, next);
 
-      expect(res.redirect.calledWith('/account')).to.be.true;
-      expect(res.render.called).to.be.false;
+      assert.equal(res.redirect.calledWith('/account'), true);
+      assert.equal(res.render.called, false);
     });
   });
 
@@ -233,16 +235,16 @@ describe('User Controller', () => {
     it('should flash error and redirect /login for invalid email', async () => {
       req.body.email = 'not-an-email';
       await userController.postLogin(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should flash error and redirect /login when password is blank', async () => {
       req.body.email = 'user@example.com';
       req.body.password = '';
       await userController.postLogin(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should send email link and redirect /login for email-link login when user exists', async () => {
@@ -256,9 +258,9 @@ describe('User Controller', () => {
 
       await userController.postLogin(req, res, next);
 
-      expect(userFindOneStub.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(userFindOneStub.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should redirect /login with generic info flash when email-link user not found (anti-enumeration)', async () => {
@@ -270,9 +272,9 @@ describe('User Controller', () => {
 
       await userController.postLogin(req, res, next);
 
-      expect(req.flash.calledWith('info')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
-      expect(nodemailerSendMailStub.called).to.be.false;
+      assert.equal(req.flash.calledWith('info'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
+      assert.equal(nodemailerSendMailStub.called, false);
     });
 
     it('should redirect to /login/2fa/totp when user has totp method enabled', async () => {
@@ -286,8 +288,8 @@ describe('User Controller', () => {
 
       await userController.postLogin(req, res, next);
 
-      expect(req.session.twoFactorPendingUserId).to.equal(fakeUser.id);
-      expect(res.redirect.calledWith('/login/2fa/totp')).to.be.true;
+      assert.equal(req.session.twoFactorPendingUserId, fakeUser.id);
+      assert.equal(res.redirect.calledWith('/login/2fa/totp'), true);
     });
 
     it('should redirect to /login/2fa when user has email 2FA enabled', async () => {
@@ -299,8 +301,8 @@ describe('User Controller', () => {
 
       await userController.postLogin(req, res, next);
 
-      expect(req.session.twoFactorPendingUserId).to.equal(fakeUser.id);
-      expect(res.redirect.calledWith('/login/2fa')).to.be.true;
+      assert.equal(req.session.twoFactorPendingUserId, fakeUser.id);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
     it('should log in and redirect to / when passport authentication succeeds without 2FA', async () => {
@@ -312,8 +314,8 @@ describe('User Controller', () => {
 
       await userController.postLogin(req, res, next);
 
-      expect(req.logIn.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(req.logIn.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should flash errors and redirect /login when passport returns no user', async () => {
@@ -324,8 +326,8 @@ describe('User Controller', () => {
 
       await userController.postLogin(req, res, next);
 
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
   });
 
@@ -393,31 +395,31 @@ describe('User Controller', () => {
     it('should flash error and redirect /signup for invalid email', async () => {
       req.body.email = 'bad-email';
       await userController.postSignup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/signup')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/signup'), true);
     });
 
     it('should flash error and redirect /signup when password is too short', async () => {
       req.body.password = 'short';
       req.body.confirmPassword = 'short';
       await userController.postSignup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/signup')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/signup'), true);
     });
 
     it('should flash error and redirect /signup when passwords do not match', async () => {
       req.body.password = 'Password1';
       req.body.confirmPassword = 'Password2';
       await userController.postSignup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/signup')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/signup'), true);
     });
 
     it('should flash error for disposable email addresses', async () => {
       req.body.email = 'user@mailinator.com';
       await userController.postSignup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/signup')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/signup'), true);
     });
 
     it('should send login link and redirect /login when email already exists (anti-enumeration)', async () => {
@@ -426,8 +428,8 @@ describe('User Controller', () => {
 
       await userController.postSignup(req, res, next);
 
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should create user, send passwordless link, and redirect / for passwordless signup', async () => {
@@ -438,9 +440,9 @@ describe('User Controller', () => {
 
       await userController.postSignup(req, res, next);
 
-      expect(fakeUserInstance.save.called).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(fakeUserInstance.save.called, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should create user and log in for regular signup', async () => {
@@ -448,8 +450,8 @@ describe('User Controller', () => {
 
       await userController.postSignup(req, res, next);
 
-      expect(fakeUserInstance.save.called).to.be.true;
-      expect(req.logIn.calledOnce).to.be.true;
+      assert.equal(fakeUserInstance.save.called, true);
+      assert.equal(req.logIn.calledOnce, true);
     });
   });
 
@@ -500,8 +502,8 @@ describe('User Controller', () => {
     it('should flash error and redirect /account for invalid email', async () => {
       req.body.email = 'not-valid';
       await userController.postUpdateProfile(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should block email change when email 2FA is the only method', async () => {
@@ -511,9 +513,9 @@ describe('User Controller', () => {
 
       await userController.postUpdateProfile(req, res, next);
 
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
-      expect(fakeUser.save.called).to.be.false;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
+      assert.equal(fakeUser.save.called, false);
     });
 
     it('should allow email change when TOTP is also enabled alongside email 2FA', async () => {
@@ -523,20 +525,20 @@ describe('User Controller', () => {
 
       await userController.postUpdateProfile(req, res, next);
 
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should update profile fields successfully', async () => {
       await userController.postUpdateProfile(req, res, next);
 
-      expect(fakeUser.profile.name).to.equal('Test User');
-      expect(fakeUser.profile.gender).to.equal('male');
-      expect(fakeUser.profile.location).to.equal('NYC');
-      expect(fakeUser.profile.website).to.equal('https://example.com');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.equal(fakeUser.profile.name, 'Test User');
+      assert.equal(fakeUser.profile.gender, 'male');
+      assert.equal(fakeUser.profile.location, 'NYC');
+      assert.equal(fakeUser.profile.website, 'https://example.com');
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
 
     it('should reject invalid picture source', async () => {
@@ -544,9 +546,9 @@ describe('User Controller', () => {
 
       await userController.postUpdateProfile(req, res, next);
 
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
-      expect(fakeUser.save.called).to.be.false;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
+      assert.equal(fakeUser.save.called, false);
     });
 
     it('should update picture source when valid source provided', async () => {
@@ -555,9 +557,9 @@ describe('User Controller', () => {
 
       await userController.postUpdateProfile(req, res, next);
 
-      expect(fakeUser.profile.pictureSource).to.equal('gravatar');
-      expect(fakeUser.profile.picture).to.equal('https://gravatar.com/pic');
-      expect(fakeUser.save.calledOnce).to.be.true;
+      assert.equal(fakeUser.profile.pictureSource, 'gravatar');
+      assert.equal(fakeUser.profile.picture, 'https://gravatar.com/pic');
+      assert.equal(fakeUser.save.calledOnce, true);
     });
 
     it('should flash generic error on duplicate email (err.code 11000)', async () => {
@@ -568,10 +570,10 @@ describe('User Controller', () => {
 
       await userController.postUpdateProfile(req, res, next);
 
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
       // next() should NOT be called — error is handled
-      expect(next.called).to.be.false;
+      assert.equal(next.called, false);
     });
   });
 
@@ -617,24 +619,24 @@ describe('User Controller', () => {
       req.body.password = 'short';
       req.body.confirmPassword = 'short';
       await userController.postUpdatePassword(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should flash error when passwords do not match', async () => {
       req.body.confirmPassword = 'DifferentPass1';
       await userController.postUpdatePassword(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should save new password and redirect /account on success', async () => {
       await userController.postUpdatePassword(req, res, next);
 
-      expect(fakeUser.password).to.equal('NewPassword1');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(fakeUser.password, 'NewPassword1');
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
   });
 
@@ -684,19 +686,19 @@ describe('User Controller', () => {
     it('should revoke tokens, delete AI data, delete user, and redirect /', async () => {
       await userController.postDeleteAccount(req, res, next);
 
-      expect(revokeAllProviderTokensStub.calledOnce).to.be.true;
-      // expect(deleteUserAIAgentDataStub.calledOnce).to.be.true; --- AI agents aren't a core feature; the scope of the test is core features
-      expect(userDeleteOneStub.calledOnce).to.be.true;
-      expect(req.logout.calledOnce).to.be.true;
-      expect(req.session.destroy.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(revokeAllProviderTokensStub.calledOnce, true);
+      // assert.equal(deleteUserAIAgentDataStub.calledOnce, true); --- AI agents aren't a core feature; the scope of the test is core features
+      assert.equal(userDeleteOneStub.calledOnce, true);
+      assert.equal(req.logout.calledOnce, true);
+      assert.equal(req.session.destroy.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should call next(err) if an unexpected error occurs', async () => {
       const err = new Error('db error');
       userDeleteOneStub.rejects(err);
       await userController.postDeleteAccount(req, res, next);
-      expect(next.calledWith(err)).to.be.true;
+      assert.equal(next.calledWith(err), true);
     });
   });
 
@@ -758,12 +760,12 @@ describe('User Controller', () => {
     it('should unlink provider, revoke token, and redirect /account', async () => {
       await userController.getOauthUnlink(req, res, next);
 
-      expect(fakeUser.google).to.be.undefined;
-      expect(fakeUser.tokens).to.have.lengthOf(0);
-      expect(revokeProviderTokensStub.calledOnce).to.be.true;
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('info')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(fakeUser.google, undefined);
+      assert.equal(fakeUser.tokens.length, 0);
+      assert.equal(revokeProviderTokensStub.calledOnce, true);
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('info'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should block unlink when it would remove the last login method', async () => {
@@ -773,17 +775,17 @@ describe('User Controller', () => {
 
       await userController.getOauthUnlink(req, res, next);
 
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
-      expect(fakeUser.save.called).to.be.false;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
+      assert.equal(fakeUser.save.called, false);
     });
 
     it('should fall back to gravatar picture when unlinked provider was active picture source', async () => {
       await userController.getOauthUnlink(req, res, next);
 
       // google was pictureSource; gravatar should be chosen as fallback
-      expect(fakeUser.profile.pictureSource).to.equal('gravatar');
-      expect(fakeUser.profile.picture).to.equal('https://gravatar.com/pic');
+      assert.equal(fakeUser.profile.pictureSource, 'gravatar');
+      assert.equal(fakeUser.profile.picture, 'https://gravatar.com/pic');
     });
 
     it('should clear picture source when no fallback picture exists', async () => {
@@ -792,8 +794,8 @@ describe('User Controller', () => {
 
       await userController.getOauthUnlink(req, res, next);
 
-      expect(fakeUser.profile.pictureSource).to.be.undefined;
-      expect(fakeUser.profile.picture).to.be.undefined;
+      assert.equal(fakeUser.profile.pictureSource, undefined);
+      assert.equal(fakeUser.profile.picture, undefined);
     });
   });
 
@@ -845,41 +847,41 @@ describe('User Controller', () => {
     it('should flash error and redirect /login for non-hex token', async () => {
       req.params.token = 'not-hex!';
       await userController.getLoginByEmail(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should flash error and redirect /login when token not found or invalid', async () => {
       fakeUser.consumeToken.returns(false);
       await userController.getLoginByEmail(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should mark emailVerified, log in, and redirect on success', async () => {
       await userController.getLoginByEmail(req, res, next);
 
-      expect(fakeUser.emailVerified).to.be.true;
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.logIn.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.equal(fakeUser.emailVerified, true);
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.logIn.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
 
     it('should redirect to returnTo URL if set in session', async () => {
       req.session.returnTo = '/dashboard';
       await userController.getLoginByEmail(req, res, next);
-      expect(res.redirect.calledWith('/dashboard')).to.be.true;
+      assert.equal(res.redirect.calledWith('/dashboard'), true);
     });
 
     it('should redirect to / if already authenticated', async () => {
       req.user = { id: 'already-logged-in' };
       await userController.getLoginByEmail(req, res, next);
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should invalidate the login token on success so the link is single-use', async () => {
       await userController.getLoginByEmail(req, res, next);
-      expect(fakeUser.consumeToken.calledOnceWith(req.params.token, req.ip, 'login')).to.be.true;
+      assert.equal(fakeUser.consumeToken.calledOnceWith(req.params.token, req.ip, 'login'), true);
     });
   });
 
@@ -928,26 +930,26 @@ describe('User Controller', () => {
     it('should redirect / when user is already authenticated', async () => {
       req.isAuthenticated.returns(true);
       await userController.getReset(req, res, next);
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should flash error and redirect /forgot for non-hex token', async () => {
       req.params.token = 'not!hex';
       await userController.getReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
     });
 
     it('should flash error and redirect /forgot when token is invalid', async () => {
       fakeUser.verifyTokenAndIp.returns(false);
       await userController.getReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
     });
 
     it('should render reset page for valid token', async () => {
       await userController.getReset(req, res, next);
-      expect(res.render.calledWith('account/reset')).to.be.true;
+      assert.equal(res.render.calledWith('account/reset'), true);
     });
   });
 
@@ -997,27 +999,27 @@ describe('User Controller', () => {
       req.body.password = 'short';
       req.body.confirm = 'short';
       await userController.postReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
     });
 
     it('should flash error when passwords do not match', async () => {
       req.body.confirm = 'WrongPassword1';
       await userController.postReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
     });
 
     it('should flash error for non-hex token', async () => {
       req.params.token = 'not!hex';
       await userController.postReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
     });
 
     it('should flash error when token is invalid or expired', async () => {
       fakeUser.consumeToken.returns(false);
       await userController.postReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
-      expect(next.called).to.be.false;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
+      assert.equal(next.called, false);
     });
 
     it('should redirect /forgot without throwing when the token matches no user', async () => {
@@ -1025,26 +1027,26 @@ describe('User Controller', () => {
       // and the handler called user.get(...) on null -> TypeError -> HTTP 500.
       userFindOneStub.resolves(null);
       await userController.postReset(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
-      expect(next.called).to.be.false;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
+      assert.equal(next.called, false);
     });
 
     it('should update password, set emailVerified, send email, and redirect / on success', async () => {
       await userController.postReset(req, res, next);
 
-      expect(fakeUser.password).to.equal('NewPassword1');
-      expect(fakeUser.emailVerified).to.be.true;
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(fakeUser.password, 'NewPassword1');
+      assert.equal(fakeUser.emailVerified, true);
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should invalidate the reset token on success so the link is single-use', async () => {
       await userController.postReset(req, res, next);
-      expect(fakeUser.consumeToken.calledOnceWith(req.params.token, req.ip, 'passwordReset')).to.be.true;
+      assert.equal(fakeUser.consumeToken.calledOnceWith(req.params.token, req.ip, 'passwordReset'), true);
       // Token must be consumed before the save that persists the change
-      expect(fakeUser.consumeToken.calledBefore(fakeUser.save)).to.be.true;
+      assert.equal(fakeUser.consumeToken.calledBefore(fakeUser.save), true);
     });
   });
 
@@ -1100,25 +1102,25 @@ describe('User Controller', () => {
     it('should flash error for invalid email', async () => {
       req.body.email = 'invalid-email';
       await userController.postForgot(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
     });
 
     it('should show generic message and not send email when user not found (anti-enumeration)', async () => {
       userFindOneStub.resolves(null);
       await userController.postForgot(req, res, next);
-      expect(req.flash.calledWith('info')).to.be.true;
-      expect(nodemailerSendMailStub.called).to.be.false;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
+      assert.equal(req.flash.calledWith('info'), true);
+      assert.equal(nodemailerSendMailStub.called, false);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
     });
 
     it('should generate token, save user, and send reset email for known user', async () => {
       userFindOneStub.resolves(fakeUser);
       await userController.postForgot(req, res, next);
-      expect(fakeUser.passwordResetToken).to.equal('reset-token-abc');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/forgot')).to.be.true;
+      assert.equal(fakeUser.passwordResetToken, 'reset-token-abc');
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/forgot'), true);
     });
   });
 
@@ -1161,17 +1163,17 @@ describe('User Controller', () => {
     it('should remove all sessions, logout, and redirect /', async () => {
       await userController.postLogoutEverywhere(req, res, next);
 
-      expect(removeSessionStub.calledWith('user-id-123')).to.be.true;
-      expect(req.logout.calledOnce).to.be.true;
-      expect(req.flash.calledWith('info')).to.be.true;
-      expect(res.redirect.calledWith('/')).to.be.true;
+      assert.equal(removeSessionStub.calledWith('user-id-123'), true);
+      assert.equal(req.logout.calledOnce, true);
+      assert.equal(req.flash.calledWith('info'), true);
+      assert.equal(res.redirect.calledWith('/'), true);
     });
 
     it('should call next(err) when session removal fails', async () => {
       const err = new Error('session error');
       removeSessionStub.rejects(err);
       await userController.postLogoutEverywhere(req, res, next);
-      expect(next.calledWith(err)).to.be.true;
+      assert.equal(next.calledWith(err), true);
     });
   });
 
@@ -1227,16 +1229,16 @@ describe('User Controller', () => {
     it('should redirect /login when no twoFactorPendingUserId in session', async () => {
       req.session.twoFactorPendingUserId = undefined;
       await userController.getTwoFactor(req, res, next);
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should generate new code when no valid code exists, send email, and render page', async () => {
       await userController.getTwoFactor(req, res, next);
 
-      expect(fakeUser.twoFactorCode).to.equal('123456');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.render.calledWith('account/two-factor')).to.be.true;
+      assert.equal(fakeUser.twoFactorCode, '123456');
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.render.calledWith('account/two-factor'), true);
     });
 
     it('should reuse existing valid code without sending another email', async () => {
@@ -1246,15 +1248,15 @@ describe('User Controller', () => {
 
       await userController.getTwoFactor(req, res, next);
 
-      expect(fakeUser.save.called).to.be.false;
-      expect(nodemailerSendMailStub.called).to.be.false;
-      expect(res.render.calledWith('account/two-factor')).to.be.true;
+      assert.equal(fakeUser.save.called, false);
+      assert.equal(nodemailerSendMailStub.called, false);
+      assert.equal(res.render.calledWith('account/two-factor'), true);
     });
 
     it('should redirect to /login/2fa/totp if user does not have email in twoFactorMethods', async () => {
       fakeUser.twoFactorMethods = ['totp'];
       await userController.getTwoFactor(req, res, next);
-      expect(res.redirect.calledWith('/login/2fa/totp')).to.be.true;
+      assert.equal(res.redirect.calledWith('/login/2fa/totp'), true);
     });
   });
 
@@ -1302,40 +1304,40 @@ describe('User Controller', () => {
     it('should flash error and redirect /login/2fa for non-numeric code', async () => {
       req.body.code = 'abc123';
       await userController.postTwoFactor(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
     it('should flash error and redirect /login/2fa for code that is not 6 digits', async () => {
       req.body.code = '123';
       await userController.postTwoFactor(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
     it('should flash error and redirect /login when session expired', async () => {
       req.session.twoFactorPendingUserId = undefined;
       req.body.code = '123456';
       await userController.postTwoFactor(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should flash error and redirect /login/2fa for invalid code', async () => {
       fakeUser.verifyCodeAndIp.returns(false);
       await userController.postTwoFactor(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
     it('should clear code, log in, and redirect to / on valid code', async () => {
       await userController.postTwoFactor(req, res, next);
 
-      expect(fakeUser.clearTwoFactorCode.calledOnce).to.be.true;
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.session.twoFactorPendingUserId).to.be.undefined;
-      expect(req.logIn.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.equal(fakeUser.clearTwoFactorCode.calledOnce, true);
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.session.twoFactorPendingUserId, undefined);
+      assert.equal(req.logIn.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
   });
 
@@ -1388,17 +1390,17 @@ describe('User Controller', () => {
     it('should flash error and redirect /login when session has no pending user', async () => {
       req.session.twoFactorPendingUserId = undefined;
       await userController.resendTwoFactorCode(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should generate new code when no valid code exists and send email', async () => {
       await userController.resendTwoFactorCode(req, res, next);
 
-      expect(fakeUser.twoFactorCode).to.equal('999888');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa')).to.be.true;
+      assert.equal(fakeUser.twoFactorCode, '999888');
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
     it('should reuse existing valid code and resend it with appropriate message', async () => {
@@ -1409,17 +1411,17 @@ describe('User Controller', () => {
       await userController.resendTwoFactorCode(req, res, next);
 
       // Code should be unchanged (reused)
-      expect(fakeUser.twoFactorCode).to.equal('777666');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa')).to.be.true;
+      assert.equal(fakeUser.twoFactorCode, '777666');
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
     it('should redirect to /login/2fa/totp if email 2FA not in user methods', async () => {
       fakeUser.twoFactorMethods = ['totp'];
       await userController.resendTwoFactorCode(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa/totp')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login/2fa/totp'), true);
     });
   });
 
@@ -1468,30 +1470,30 @@ describe('User Controller', () => {
     it('should flash error when user has no password', async () => {
       fakeUser.password = undefined;
       await userController.postEnable2FA(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should flash error when email is not verified', async () => {
       fakeUser.emailVerified = false;
       await userController.postEnable2FA(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should enable 2FA and add email method on success', async () => {
       await userController.postEnable2FA(req, res, next);
 
-      expect(fakeUser.twoFactorEnabled).to.be.true;
-      expect(fakeUser.twoFactorMethods).to.include('email');
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.equal(fakeUser.twoFactorEnabled, true);
+      assert.deepEqual(fakeUser.twoFactorMethods, ['email']);
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
 
     it('should not add duplicate email method if already present', async () => {
       fakeUser.twoFactorMethods = ['email'];
       await userController.postEnable2FA(req, res, next);
-      expect(fakeUser.twoFactorMethods.filter((m) => m === 'email')).to.have.lengthOf(1);
+      assert.equal(fakeUser.twoFactorMethods.filter((m) => m === 'email').length, 1);
     });
   });
 
@@ -1536,18 +1538,18 @@ describe('User Controller', () => {
     it('should remove totpSecret and totp from methods', async () => {
       await userController.postRemoveTotp(req, res, next);
 
-      expect(fakeUser.totpSecret).to.be.undefined;
-      expect(fakeUser.twoFactorMethods).to.not.include('totp');
-      expect(fakeUser.twoFactorEnabled).to.be.true; // email remains
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.equal(fakeUser.totpSecret, undefined);
+      assert.deepEqual(fakeUser.twoFactorMethods, ['email']);
+      assert.equal(fakeUser.twoFactorEnabled, true); // email remains
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
 
     it('should disable 2FA entirely when totp was the only method', async () => {
       fakeUser.twoFactorMethods = ['totp'];
       await userController.postRemoveTotp(req, res, next);
 
-      expect(fakeUser.twoFactorEnabled).to.be.false;
+      assert.equal(fakeUser.twoFactorEnabled, false);
     });
   });
 
@@ -1588,17 +1590,17 @@ describe('User Controller', () => {
     it('should remove email from twoFactorMethods and call clearTwoFactorCode', async () => {
       await userController.postRemoveEmail2FA(req, res, next);
 
-      expect(fakeUser.twoFactorMethods).to.not.include('email');
-      expect(fakeUser.clearTwoFactorCode.calledOnce).to.be.true;
-      expect(fakeUser.twoFactorEnabled).to.be.true; // totp still present
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.deepEqual(fakeUser.twoFactorMethods, ['totp']);
+      assert.equal(fakeUser.clearTwoFactorCode.calledOnce, true);
+      assert.equal(fakeUser.twoFactorEnabled, true); // totp still present
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
 
     it('should disable 2FA entirely when email was the only method', async () => {
       fakeUser.twoFactorMethods = ['email'];
       await userController.postRemoveEmail2FA(req, res, next);
-      expect(fakeUser.twoFactorEnabled).to.be.false;
+      assert.equal(fakeUser.twoFactorEnabled, false);
     });
   });
 
@@ -1658,35 +1660,35 @@ describe('User Controller', () => {
     it('should flash error when code is not 6 numeric digits', async () => {
       req.body.code = 'abc';
       await userController.postTotpSetup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account/2fa/totp/setup')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account/2fa/totp/setup'), true);
     });
 
     it('should flash error and redirect /account when session totpSecret is missing', async () => {
       req.session.totpSecret = undefined;
       req.body.code = '123456';
       await userController.postTotpSetup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should flash error and redirect /account/2fa/totp/setup for invalid TOTP code', async () => {
       req.body.code = '000000';
       await userController.postTotpSetup(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account/2fa/totp/setup')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account/2fa/totp/setup'), true);
     });
 
     it('should enable TOTP and redirect /account on valid code', async () => {
       await userController.postTotpSetup(req, res, next);
 
-      expect(fakeUser.twoFactorEnabled).to.be.true;
-      expect(fakeUser.totpSecret).to.equal('JBSWY3DPEHPK3PXP');
-      expect(fakeUser.twoFactorMethods).to.include('totp');
-      expect(req.session.totpSecret).to.be.undefined;
-      expect(fakeUser.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(fakeUser.twoFactorEnabled, true);
+      assert.equal(fakeUser.totpSecret, 'JBSWY3DPEHPK3PXP');
+      assert.deepEqual(fakeUser.twoFactorMethods, ['totp']);
+      assert.equal(req.session.totpSecret, undefined);
+      assert.equal(fakeUser.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
   });
 
@@ -1733,21 +1735,21 @@ describe('User Controller', () => {
     it('should redirect /login when no pending 2FA session', async () => {
       req.session.twoFactorPendingUserId = undefined;
       await userController.getTotpVerify(req, res, next);
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
 
     it('should render two-factor page when TOTP is configured', async () => {
       await userController.getTotpVerify(req, res, next);
-      expect(res.render.calledWith('account/two-factor')).to.be.true;
+      assert.equal(res.render.calledWith('account/two-factor'), true);
       const args = res.render.firstCall.args[1];
-      expect(args.method).to.equal('totp');
+      assert.equal(args.method, 'totp');
     });
 
     it('should flash error and redirect /login when user has no totpSecret', async () => {
       fakeUser.totpSecret = undefined;
       await userController.getTotpVerify(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login'), true);
     });
   });
 
@@ -1801,23 +1803,23 @@ describe('User Controller', () => {
     it('should flash error and redirect /login/2fa/totp for non-numeric code', async () => {
       req.body.code = 'abcdef';
       await userController.postTotpVerify(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa/totp')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login/2fa/totp'), true);
     });
 
     it('should flash error for invalid TOTP code', async () => {
       req.body.code = '000000';
       await userController.postTotpVerify(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/login/2fa/totp')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/login/2fa/totp'), true);
     });
 
     it('should log in and redirect / on valid TOTP code', async () => {
       await userController.postTotpVerify(req, res, next);
 
-      expect(req.session.twoFactorPendingUserId).to.be.undefined;
-      expect(req.logIn.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
+      assert.equal(req.session.twoFactorPendingUserId, undefined);
+      assert.equal(req.logIn.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
     });
   });
 
@@ -1869,24 +1871,24 @@ describe('User Controller', () => {
     it('should flash info and redirect /account if already verified', async () => {
       req.user.emailVerified = true;
       await userController.getVerifyEmail(req, res, next);
-      expect(req.flash.calledWith('info')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('info'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should flash error for disposable email', async () => {
       req.user.email = 'user@mailinator.com';
       await userController.getVerifyEmail(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should generate token, save user, and send verification email', async () => {
       await userController.getVerifyEmail(req, res, next);
 
-      expect(req.user.emailVerificationToken).to.equal('verify-token');
-      expect(req.user.save.calledOnce).to.be.true;
-      expect(nodemailerSendMailStub.calledOnce).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.user.emailVerificationToken, 'verify-token');
+      assert.equal(req.user.save.calledOnce, true);
+      assert.equal(nodemailerSendMailStub.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
   });
 
@@ -1927,37 +1929,37 @@ describe('User Controller', () => {
     it('should flash info and redirect /account if already verified', async () => {
       req.user.emailVerified = true;
       await userController.getVerifyEmailToken(req, res, next);
-      expect(req.flash.calledWith('info')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('info'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should flash error for invalid token format', async () => {
       req.params.token = 'not!valid!hex';
       await userController.getVerifyEmailToken(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should flash error when token does not match', async () => {
       req.user.consumeToken.returns(false);
       await userController.getVerifyEmailToken(req, res, next);
-      expect(req.flash.calledWith('errors')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.flash.calledWith('errors'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should set emailVerified, save, and redirect /account on valid token', async () => {
       await userController.getVerifyEmailToken(req, res, next);
 
-      expect(req.user.emailVerified).to.be.true;
-      expect(req.user.save.calledOnce).to.be.true;
-      expect(req.flash.calledWith('success')).to.be.true;
-      expect(res.redirect.calledWith('/account')).to.be.true;
+      assert.equal(req.user.emailVerified, true);
+      assert.equal(req.user.save.calledOnce, true);
+      assert.equal(req.flash.calledWith('success'), true);
+      assert.equal(res.redirect.calledWith('/account'), true);
     });
 
     it('should invalidate the verification token on success so the link is single-use', async () => {
       await userController.getVerifyEmailToken(req, res, next);
       // Must consume using the token from the URL, not the stored token
-      expect(req.user.consumeToken.calledOnceWith(req.params.token, req.ip, 'emailVerification')).to.be.true;
+      assert.equal(req.user.consumeToken.calledOnceWith(req.params.token, req.ip, 'emailVerification'), true);
     });
   });
 });

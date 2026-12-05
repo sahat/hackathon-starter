@@ -1,5 +1,5 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
-const { expect } = require('chai');
+const assert = require('node:assert/strict');
 const sinon = require('sinon');
 const nodemailer = require('nodemailer');
 
@@ -46,10 +46,10 @@ describe('Nodemailer Config', () => {
 
     await nodemailerConfig.sendMail(settings);
 
-    expect(transporterStub.sendMail.calledOnce).to.be.true;
-    expect(flashStub.calledOnce).to.be.true;
-    expect(flashStub.firstCall.args[0]).to.equal('success');
-    expect(flashStub.firstCall.args[1]).to.deep.equal({ msg: 'Email sent successfully' });
+    assert.equal(transporterStub.sendMail.calledOnce, true);
+    assert.equal(flashStub.calledOnce, true);
+    assert.equal(flashStub.firstCall.args[0], 'success');
+    assert.deepEqual(flashStub.firstCall.args[1], { msg: 'Email sent successfully' });
   });
 
   it('should retry with lowered security after self-signed certificate error', async () => {
@@ -73,10 +73,10 @@ describe('Nodemailer Config', () => {
 
     await nodemailerConfig.sendMail(settings);
 
-    expect(transporterStub.sendMail.calledTwice).to.be.true;
-    expect(flashStub.calledOnce).to.be.true;
-    expect(flashStub.firstCall.args[0]).to.equal('success');
-    expect(flashStub.firstCall.args[1]).to.deep.equal({ msg: 'Email sent successfully' });
+    assert.equal(transporterStub.sendMail.calledTwice, true);
+    assert.equal(flashStub.calledOnce, true);
+    assert.equal(flashStub.firstCall.args[0], 'success');
+    assert.deepEqual(flashStub.firstCall.args[1], { msg: 'Email sent successfully' });
   });
 
   it('should handle general error', async () => {
@@ -100,12 +100,12 @@ describe('Nodemailer Config', () => {
 
     const result = await nodemailerConfig.sendMail(settings);
 
-    expect(transporterStub.sendMail.calledOnce).to.be.true;
-    expect(flashStub.calledOnce).to.be.true;
-    expect(flashStub.firstCall.args[0]).to.equal('errors');
-    expect(flashStub.firstCall.args[1]).to.deep.equal({ msg: 'Failed to send email' });
-    expect(result).to.be.instanceOf(Error);
-    expect(result.message).to.equal('General error');
+    assert.equal(transporterStub.sendMail.calledOnce, true);
+    assert.equal(flashStub.calledOnce, true);
+    assert.equal(flashStub.firstCall.args[0], 'errors');
+    assert.deepEqual(flashStub.firstCall.args[1], { msg: 'Failed to send email' });
+    assert.ok(result instanceof Error);
+    assert.equal(result.message, 'General error');
   });
 
   it('should handle retry failure after self-signed certificate error', async () => {
@@ -129,11 +129,11 @@ describe('Nodemailer Config', () => {
 
     const result = await nodemailerConfig.sendMail(settings);
 
-    expect(transporterStub.sendMail.calledTwice).to.be.true;
-    expect(flashStub.calledOnce).to.be.true;
-    expect(flashStub.firstCall.args[0]).to.equal('errors');
-    expect(flashStub.firstCall.args[1]).to.deep.equal({ msg: 'Failed to send email' });
-    expect(result).to.be.instanceOf(Error);
-    expect(result.message).to.equal('Retry failed');
+    assert.equal(transporterStub.sendMail.calledTwice, true);
+    assert.equal(flashStub.calledOnce, true);
+    assert.equal(flashStub.firstCall.args[0], 'errors');
+    assert.deepEqual(flashStub.firstCall.args[1], { msg: 'Failed to send email' });
+    assert.ok(result instanceof Error);
+    assert.equal(result.message, 'Retry failed');
   });
 });

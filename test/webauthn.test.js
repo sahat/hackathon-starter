@@ -1,8 +1,8 @@
 /* eslint-disable global-require */
 const { describe, it, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const path = require('node:path');
-const { expect } = require('chai');
 const sinon = require('sinon');
 const { generateRegistrationOptions, generateAuthenticationOptions } = require('@simplewebauthn/server');
 
@@ -91,13 +91,13 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterStart(req, res)
           .then(() => {
-            expect(cryptoRandomBytesStub.calledOnceWith(32)).to.be.true;
-            expect(req.user.webauthnUserID).to.equal(mockUserID);
-            expect(userSaveStub.calledOnce).to.be.true;
-            expect(generateRegistrationOptionsStub.calledOnce).to.be.true;
-            expect(req.session.registerChallenge).to.equal('test-challenge-123');
-            expect(res.render.calledOnce).to.be.true;
-            expect(res.render.firstCall.args[0]).to.equal('account/webauthn-register');
+            assert.equal(cryptoRandomBytesStub.calledOnceWith(32), true);
+            assert.equal(req.user.webauthnUserID, mockUserID);
+            assert.equal(userSaveStub.calledOnce, true);
+            assert.equal(generateRegistrationOptionsStub.calledOnce, true);
+            assert.equal(req.session.registerChallenge, 'test-challenge-123');
+            assert.equal(res.render.calledOnce, true);
+            assert.equal(res.render.firstCall.args[0], 'account/webauthn-register');
             done();
           })
           .catch(done);
@@ -114,9 +114,9 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterStart(req, res)
           .then(() => {
-            expect(cryptoRandomBytesStub.called).to.be.false;
-            expect(userSaveStub.called).to.be.false;
-            expect(req.user.webauthnUserID).to.equal(existingUserID);
+            assert.equal(cryptoRandomBytesStub.called, false);
+            assert.equal(userSaveStub.called, false);
+            assert.equal(req.user.webauthnUserID, existingUserID);
             done();
           })
           .catch(done);
@@ -140,9 +140,9 @@ describe('WebAuthn Controller', () => {
           .postRegisterStart(req, res)
           .then(() => {
             const callArgs = generateRegistrationOptionsStub.firstCall.args[0];
-            expect(callArgs.excludeCredentials).to.have.length(2);
-            expect(callArgs.excludeCredentials[0].id).to.equal(cred1Id);
-            expect(callArgs.excludeCredentials[1].id).to.equal(cred2Id);
+            assert.equal(callArgs.excludeCredentials.length, 2);
+            assert.equal(callArgs.excludeCredentials[0].id, cred1Id);
+            assert.equal(callArgs.excludeCredentials[1].id, cred2Id);
             done();
           })
           .catch(done);
@@ -157,9 +157,9 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterStart(req, res)
           .then(() => {
-            expect(req.session.registerChallenge).to.equal('test-challenge-123');
-            expect(res.render.calledOnce).to.be.true;
-            expect(res.render.firstCall.args[0]).to.equal('account/webauthn-register');
+            assert.equal(req.session.registerChallenge, 'test-challenge-123');
+            assert.equal(res.render.calledOnce, true);
+            assert.equal(res.render.firstCall.args[0], 'account/webauthn-register');
             done();
           })
           .catch(done);
@@ -173,11 +173,11 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterStart(req, res)
           .then(() => {
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/account');
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[0]).to.equal('errors');
-            expect(req.flash.firstCall.args[1].msg.length).to.greaterThan(0);
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/account');
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[0], 'errors');
+            assert.ok(req.flash.firstCall.args[1].msg.length > 0);
             done();
           })
           .catch(done);
@@ -186,10 +186,10 @@ describe('WebAuthn Controller', () => {
       it('Scenario 6: Rejects registration start when email is not verified', async () => {
         req.user.emailVerified = false;
         await webauthnController.postRegisterStart(req, res);
-        expect(req.user.webauthnCredentials).to.have.length(0);
-        expect(res.redirect.calledOnceWith('/account')).to.be.true;
-        expect(req.session.registerChallenge).to.be.undefined;
-        expect(generateRegistrationOptionsStub.called).to.be.false;
+        assert.equal(req.user.webauthnCredentials.length, 0);
+        assert.equal(res.redirect.calledOnceWith('/account'), true);
+        assert.equal(req.session.registerChallenge, undefined);
+        assert.equal(generateRegistrationOptionsStub.called, false);
       });
     });
 
@@ -213,12 +213,12 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterVerify(req, res)
           .then(() => {
-            expect(req.session.registerChallenge).to.be.undefined;
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[1].msg).to.equal('Registration failed. Please try again.');
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/account');
-            expect(verifyRegistrationResponseStub.called).to.be.false;
+            assert.equal(req.session.registerChallenge, undefined);
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[1].msg, 'Registration failed. Please try again.');
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/account');
+            assert.equal(verifyRegistrationResponseStub.called, false);
             done();
           })
           .catch(done);
@@ -248,13 +248,13 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterVerify(req, res)
           .then(() => {
-            expect(req.user.webauthnCredentials).to.have.length(1);
-            expect(Buffer.isBuffer(req.user.webauthnCredentials[0].publicKey)).to.equal(true);
-            expect(userSaveStub.calledOnce).to.be.true;
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[1].msg).to.equal('Biometric login has been enabled successfully.');
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/account');
+            assert.equal(req.user.webauthnCredentials.length, 1);
+            assert.equal(Buffer.isBuffer(req.user.webauthnCredentials[0].publicKey), true);
+            assert.equal(userSaveStub.calledOnce, true);
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[1].msg, 'Biometric login has been enabled successfully.');
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/account');
             done();
           })
           .catch(done);
@@ -293,12 +293,12 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterVerify(req, res)
           .then(() => {
-            expect(req.user.webauthnCredentials).to.have.length(1); // Still only 1 credential
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[1].msg).to.equal('This passkey is already registered to your account.');
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/account');
-            expect(userSaveStub.called).to.be.false; // Should not save
+            assert.equal(req.user.webauthnCredentials.length, 1); // Still only 1 credential
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[1].msg, 'This passkey is already registered to your account.');
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/account');
+            assert.equal(userSaveStub.called, false); // Should not save
             done();
           })
           .catch(done);
@@ -329,10 +329,10 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRegisterVerify(req, res)
           .then(() => {
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[1].msg).to.equal('This passkey is already registered to an account.');
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/account');
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[1].msg, 'This passkey is already registered to an account.');
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/account');
             done();
           })
           .catch(done);
@@ -345,11 +345,11 @@ describe('WebAuthn Controller', () => {
 
         await webauthnController.postRegisterVerify(req, res);
 
-        expect(res.redirect.calledOnceWith('/account')).to.be.true;
-        expect(req.flash.calledOnce).to.be.true;
-        expect(userSaveStub.called).to.be.false;
-        expect(verifyRegistrationResponseStub.called).to.be.false;
-        expect(req.session.registerChallenge).to.equal('test-challenge');
+        assert.equal(res.redirect.calledOnceWith('/account'), true);
+        assert.equal(req.flash.calledOnce, true);
+        assert.equal(userSaveStub.called, false);
+        assert.equal(verifyRegistrationResponseStub.called, false);
+        assert.equal(req.session.registerChallenge, 'test-challenge');
       });
     });
 
@@ -374,9 +374,9 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postLoginStart(req, res)
           .then(() => {
-            expect(req.session.webauthnLoginEmail).to.equal('test@example.com');
-            expect(generateAuthenticationOptionsStub.calledOnce).to.be.true;
-            expect(userFindOneStub.called).to.be.false;
+            assert.equal(req.session.webauthnLoginEmail, 'test@example.com');
+            assert.equal(generateAuthenticationOptionsStub.calledOnce, true);
+            assert.equal(userFindOneStub.called, false);
             done();
           })
           .catch(done);
@@ -394,10 +394,10 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postLoginStart(req, res)
           .then(() => {
-            expect(req.session.loginChallenge).to.equal('login-challenge-123');
-            expect(res.render.calledOnce).to.be.true;
-            expect(res.render.firstCall.args[0]).to.equal('account/webauthn-login');
-            expect(userFindOneStub.called).to.be.false;
+            assert.equal(req.session.loginChallenge, 'login-challenge-123');
+            assert.equal(res.render.calledOnce, true);
+            assert.equal(res.render.firstCall.args[0], 'account/webauthn-login');
+            assert.equal(userFindOneStub.called, false);
             done();
           })
           .catch(done);
@@ -428,13 +428,13 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postLoginVerify(req, res)
           .then(() => {
-            expect(req.session.loginChallenge).to.be.undefined;
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[1].msg).to.equal('Passkey / Biometric authentication failed - invalid request.');
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/login');
-            expect(userFindOneStub.called).to.be.false;
-            expect(verifyAuthenticationResponseStub.called).to.be.false;
+            assert.equal(req.session.loginChallenge, undefined);
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[1].msg, 'Passkey / Biometric authentication failed - invalid request.');
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/login');
+            assert.equal(userFindOneStub.called, false);
+            assert.equal(verifyAuthenticationResponseStub.called, false);
             done();
           })
           .catch(done);
@@ -469,13 +469,13 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postLoginVerify(req, res)
           .then(() => {
-            expect(mockUser.webauthnCredentials[0].counter).to.equal(5);
-            expect(userSaveStub.calledOnce).to.be.true;
-            expect(req.logIn.calledOnce).to.be.true;
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[1].msg).to.equal('Success! You are logged in.');
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/dashboard');
+            assert.equal(mockUser.webauthnCredentials[0].counter, 5);
+            assert.equal(userSaveStub.calledOnce, true);
+            assert.equal(req.logIn.calledOnce, true);
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[1].msg, 'Success! You are logged in.');
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/dashboard');
             done();
           })
           .catch(done);
@@ -509,14 +509,14 @@ describe('WebAuthn Controller', () => {
         webauthnController
           .postRemove(req, res)
           .then(() => {
-            expect(req.user.webauthnCredentials).to.deep.equal([]);
-            expect(req.user.webauthnUserID).to.be.undefined;
-            expect(userSaveStub.calledOnce).to.be.true;
-            expect(res.redirect.calledOnce).to.be.true;
-            expect(res.redirect.firstCall.args[0]).to.equal('/account');
-            expect(req.flash.calledOnce).to.be.true;
-            expect(req.flash.firstCall.args[0]).to.equal('success');
-            expect(req.flash.firstCall.args[1].msg.length).to.greaterThan(0);
+            assert.deepEqual(req.user.webauthnCredentials, []);
+            assert.equal(req.user.webauthnUserID, undefined);
+            assert.equal(userSaveStub.calledOnce, true);
+            assert.equal(res.redirect.calledOnce, true);
+            assert.equal(res.redirect.firstCall.args[0], '/account');
+            assert.equal(req.flash.calledOnce, true);
+            assert.equal(req.flash.firstCall.args[0], 'success');
+            assert.ok(req.flash.firstCall.args[1].msg.length > 0);
             done();
           })
           .catch(done);
@@ -542,13 +542,14 @@ describe('WebAuthn Contract Tests (Real @simplewebauthn/server)', () => {
         userDisplayName,
       });
 
-      expect(options).to.be.an('object');
-      expect(options.challenge).to.be.a('string').that.is.not.empty;
-      expect(options.rp).to.deep.include({ id: rpID, name: rpName });
-      expect(options.user.id).to.be.a('string'); // Library converts Buffer to base64url
-      expect(options.user.name).to.equal(userName);
-      expect(options.user.displayName).to.equal(userDisplayName);
-      expect(() => JSON.stringify(options)).to.not.throw();
+      assert.ok(options !== null && typeof options === 'object' && !Array.isArray(options));
+      assert.equal(typeof options.challenge, 'string');
+      assert.notEqual(options.challenge.length, 0);
+      assert.partialDeepStrictEqual(options.rp, { id: rpID, name: rpName });
+      assert.equal(typeof options.user.id, 'string'); // Library converts Buffer to base64url
+      assert.equal(options.user.name, userName);
+      assert.equal(options.user.displayName, userDisplayName);
+      assert.doesNotThrow(() => JSON.stringify(options));
     });
 
     it('handles excludeCredentials correctly', async () => {
@@ -576,18 +577,19 @@ describe('WebAuthn Contract Tests (Real @simplewebauthn/server)', () => {
         excludeCredentials,
       });
 
-      expect(options.excludeCredentials).to.be.an('array').with.length(2);
-      expect(options.excludeCredentials[0]).to.deep.include({
+      assert.ok(Array.isArray(options.excludeCredentials));
+      assert.equal(options.excludeCredentials.length, 2);
+      assert.partialDeepStrictEqual(options.excludeCredentials[0], {
         id: credentialId1,
         type: 'public-key',
         transports: ['usb', 'nfc'],
       });
-      expect(options.excludeCredentials[1]).to.deep.include({
+      assert.partialDeepStrictEqual(options.excludeCredentials[1], {
         id: credentialId2,
         type: 'public-key',
         transports: ['ble'],
       });
-      expect(() => JSON.stringify(options)).to.not.throw();
+      assert.doesNotThrow(() => JSON.stringify(options));
     });
   });
 
@@ -607,10 +609,11 @@ describe('WebAuthn Contract Tests (Real @simplewebauthn/server)', () => {
         allowCredentials,
       });
 
-      expect(options).to.be.an('object');
-      expect(options.challenge).to.be.a('string').that.is.not.empty;
-      expect(options.allowCredentials).to.be.an('array');
-      expect(() => JSON.stringify(options)).to.not.throw();
+      assert.ok(options !== null && typeof options === 'object' && !Array.isArray(options));
+      assert.equal(typeof options.challenge, 'string');
+      assert.notEqual(options.challenge.length, 0);
+      assert.ok(Array.isArray(options.allowCredentials));
+      assert.doesNotThrow(() => JSON.stringify(options));
     });
 
     it('handles empty allowCredentials', async () => {
@@ -621,9 +624,11 @@ describe('WebAuthn Contract Tests (Real @simplewebauthn/server)', () => {
         allowCredentials: [],
       });
 
-      expect(options.allowCredentials).to.be.an('array').that.is.empty;
-      expect(options.challenge).to.be.a('string').that.is.not.empty;
-      expect(() => JSON.stringify(options)).to.not.throw();
+      assert.ok(Array.isArray(options.allowCredentials));
+      assert.equal(options.allowCredentials.length, 0);
+      assert.equal(typeof options.challenge, 'string');
+      assert.notEqual(options.challenge.length, 0);
+      assert.doesNotThrow(() => JSON.stringify(options));
     });
   });
 });

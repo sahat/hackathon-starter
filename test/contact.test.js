@@ -1,7 +1,6 @@
 const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
-const { expect } = require('chai');
 const sinon = require('sinon');
 const express = require('express');
 const session = require('express-session');
@@ -129,32 +128,32 @@ describe('Contact Controller', () => {
     it('rejects missing name/email for unknown user', async () => {
       const res = await postContact({ _csrf: 'testcsrf', name: '', email: '', message: 'Hello', 'g-recaptcha-response': 'token' });
       await assertRedirectsToContact(res);
-      expect(sendMailStub.called).to.be.false;
+      assert.equal(sendMailStub.called, false);
     });
 
     it('rejects missing message', async () => {
       const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: '', 'g-recaptcha-response': 'token' });
       await assertRedirectsToContact(res);
-      expect(sendMailStub.called).to.be.false;
+      assert.equal(sendMailStub.called, false);
     });
 
     it('rejects missing reCAPTCHA', async () => {
       const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': '' });
       await assertRedirectsToContact(res);
-      expect(sendMailStub.called).to.be.false;
+      assert.equal(sendMailStub.called, false);
     });
 
     it('sends email if all fields are valid', async () => {
       const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': 'token' });
       await assertRedirectsToContact(res);
-      expect(sendMailStub.calledOnce).to.be.true;
+      assert.equal(sendMailStub.calledOnce, true);
     });
 
     it('handles reCAPTCHA failure', async () => {
       fetchStub.resolves({ json: () => Promise.resolve({ tokenProperties: { valid: false } }) });
       const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': 'token' });
       await assertRedirectsToContact(res);
-      expect(sendMailStub.called).to.be.false;
+      assert.equal(sendMailStub.called, false);
     });
   });
 });

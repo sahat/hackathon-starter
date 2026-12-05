@@ -1,5 +1,5 @@
 const { describe, it, afterEach } = require('node:test');
-const { expect } = require('chai');
+const assert = require('node:assert/strict');
 const sinon = require('sinon');
 const mongoose = require('mongoose');
 
@@ -14,8 +14,8 @@ describe('Session Model', () => {
     const deleteManySpy = sinon.stub(Session, 'deleteMany').rejects(new Error('should not be called'));
 
     const result = await Session.removeSessionByUserId('not-a-mongo-id');
-    expect(result).to.have.property('deletedCount', 0);
-    expect(deleteManySpy.called).to.equal(false);
+    assert.equal(result.deletedCount, 0);
+    assert.equal(deleteManySpy.called, false);
   });
 
   it('builds a regex that matches the exact quoted ObjectId string', async () => {
@@ -29,20 +29,20 @@ describe('Session Model', () => {
 
     const result = await Session.removeSessionByUserId(idA);
 
-    expect(result).to.have.property('deletedCount', 123);
-    expect(deleteManyStub.calledOnce).to.equal(true);
+    assert.equal(result.deletedCount, 123);
+    assert.equal(deleteManyStub.calledOnce, true);
 
     const [filter] = deleteManyStub.firstCall.args;
-    expect(filter).to.have.property('expires');
-    expect(filter).to.have.property('session');
+    assert.ok('expires' in filter);
+    assert.ok('session' in filter);
 
     const regex = filter.session.$regex;
-    expect(regex).to.be.instanceOf(RegExp);
+    assert.ok(regex instanceof RegExp);
 
     // Matches exact quoted value.
-    expect(regex.test(`{"passport":{"user":"${idA}"}}`)).to.equal(true);
+    assert.equal(regex.test(`{"passport":{"user":"${idA}"}}`), true);
 
     // Does NOT match when the quoted id is not exact.
-    expect(regex.test(`{"passport":{"user":"${idA}X"}}`)).to.equal(false);
+    assert.equal(regex.test(`{"passport":{"user":"${idA}X"}}`), false);
   });
 });

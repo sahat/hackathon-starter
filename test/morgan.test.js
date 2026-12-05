@@ -1,6 +1,6 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 const morgan = require('morgan');
-const { expect } = require('chai');
 const sinon = require('sinon');
 
 // Import the morgan configuration to ensure tokens are registered
@@ -63,13 +63,13 @@ describe('Morgan Configuration Tests', () => {
       testCases.forEach(({ status, color }) => {
         res.statusCode = status;
         const output = _formatLine(morgan, req, res);
-        expect(output).to.include(`${color}${status}\x1b[0m`);
+        assert.match(output, new RegExp(RegExp.escape(`${color}${status}\x1b[0m`)));
       });
     });
 
     it('should emit real escape sequences rather than escaped text', () => {
       res.statusCode = 500;
-      expect(_formatLine(morgan, req, res)).to.not.include('\\u001b');
+      assert.doesNotMatch(_formatLine(morgan, req, res), /\\u001b/);
     });
   });
 
@@ -77,7 +77,7 @@ describe('Morgan Configuration Tests', () => {
     it('should format date correctly', () => {
       const formatter = morgan.compile(':short-date');
       const output = formatter(morgan, req, res);
-      expect(output).to.equal('2024-01-01 12:00:00');
+      assert.equal(output, '2024-01-01 12:00:00');
     });
   });
 
@@ -85,14 +85,14 @@ describe('Morgan Configuration Tests', () => {
     it('should parse user agent correctly', () => {
       const formatter = morgan.compile(':parsed-user-agent');
       const output = formatter(morgan, req, res);
-      expect(output).to.equal('Windows/Chrome v120');
+      assert.equal(output, 'Windows/Chrome v120');
     });
 
     it('should handle unknown user agent', () => {
       req.headers['user-agent'] = undefined;
       const formatter = morgan.compile(':parsed-user-agent');
       const output = formatter(morgan, req, res);
-      expect(output).to.equal('Unknown');
+      assert.equal(output, 'Unknown');
     });
   });
 
@@ -101,13 +101,13 @@ describe('Morgan Configuration Tests', () => {
       res.setHeader('Content-Length', '2048');
       const formatter = morgan.compile(':bytes-sent');
       const output = formatter(morgan, req, res);
-      expect(output).to.equal('2.00KB');
+      assert.equal(output, '2.00KB');
     });
 
     it('should handle missing content length', () => {
       const formatter = morgan.compile(':bytes-sent');
       const output = formatter(morgan, req, res);
-      expect(output).to.equal('-');
+      assert.equal(output, '-');
     });
   });
 
@@ -115,7 +115,7 @@ describe('Morgan Configuration Tests', () => {
     it('should show correct transfer state', () => {
       const formatter = morgan.compile(':transfer-state');
       const output = formatter(morgan, req, res);
-      expect(output).to.equal('COMPLETE');
+      assert.equal(output, 'COMPLETE');
     });
   });
 
@@ -126,15 +126,15 @@ describe('Morgan Configuration Tests', () => {
       process.env.NODE_ENV = 'development';
       const formatter = morgan.compile(_getMorganFormat());
       const output = formatter(morgan, req, res);
-      expect(output).to.include('127.0.0.1'); // Should include IP in development
+      assert.match(output, /127\.0\.0\.1/); // Should include IP in development
     });
 
     it('should exclude IP address in production', () => {
       process.env.NODE_ENV = 'production';
       const formatter = morgan.compile(_getMorganFormat());
       const output = formatter(morgan, req, res);
-      expect(output).to.not.include('127.0.0.1'); // Should not include IP
-      expect(output).to.include(' - '); // Should have hyphen instead
+      assert.doesNotMatch(output, /127\.0\.0\.1/); // Should not include IP
+      assert.match(output, / - /); // Should have hyphen instead
     });
   });
 });
