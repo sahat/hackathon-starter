@@ -1,3 +1,4 @@
+const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const path = require('node:path');
 const { expect } = require('chai');
 const sinon = require('sinon');

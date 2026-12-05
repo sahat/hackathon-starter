@@ -167,7 +167,7 @@ For any feature (an OAuth provider, an `/api/*` example, an `/ai/*` example):
 ## Commands
 
 - `npm run lint` — ESLint + Prettier, should pass with zero warnings.
-- `npm test` — Mocha unit/integration tests (`test/*.test.js`), runs against an in-memory MongoDB.
+- `npm test` — Node.js test runner (`node --test`) unit/integration tests (`test/*.test.js`), runs against an in-memory MongoDB.
 - `npm run test:e2e:replay` — Playwright e2e tests against recorded fixtures (no live API keys needed).
 - `npm run test:e2e:custom -- --project=chromium-nokey-live` — Playwright e2e tests that hit live APIs not requiring keys.
 - `npm run test:e2e:live` — full Playwright e2e suite against live third-party APIs (needs real keys in `.env.example`/`test/.env.test`).

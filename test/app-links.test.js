@@ -1,9 +1,8 @@
+const { describe, it } = require('node:test');
 const { expect } = require('chai');
 const { getViewsChecks, checkList } = require('./tools/simple-link-image-check');
 
-describe('app view links', function () {
-  this.timeout(300000);
-
+describe('app view links', { timeout: 300000 }, () => {
   it('has no broken links in pug views', async () => {
     const checks = getViewsChecks();
     const deduped = checks; // already deduped by helper

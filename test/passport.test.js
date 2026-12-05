@@ -1,3 +1,4 @@
+const { describe, it, beforeEach, afterEach } = require('node:test');
 const path = require('node:path');
 const { expect } = require('chai');
 const sinon = require('sinon');
@@ -63,7 +64,7 @@ describe('Passport Config', () => {
       findByIdStub.restore();
     });
 
-    it('serializeUser stores user.id', (done) => {
+    it('serializeUser stores user.id', (t, done) => {
       const fakeUser = new User({ _id: new mongoose.Types.ObjectId(), email: 'a@b.com' });
       passport.serializeUser(fakeUser, (err, id) => {
         expect(err).to.be.null;
@@ -72,7 +73,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('deserializeUser returns user for a valid id', (done) => {
+    it('deserializeUser returns user for a valid id', (t, done) => {
       const fakeUser = new User({ _id: new mongoose.Types.ObjectId(), email: 'a@b.com' });
       findByIdStub.resolves(fakeUser);
       passport.deserializeUser(fakeUser.id, (err, user) => {
@@ -83,7 +84,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('deserializeUser calls done with error when findById rejects', (done) => {
+    it('deserializeUser calls done with error when findById rejects', (t, done) => {
       const dbError = new Error('db failure');
       findByIdStub.rejects(dbError);
       passport.deserializeUser('some-id', (err, user) => {
@@ -117,7 +118,7 @@ describe('Passport Config', () => {
       })(req, {}, (err) => done(err));
     }
 
-    it('should return false with message when user not found', (done) => {
+    it('should return false with message when user not found', (t, done) => {
       findOneStub.resolves(null);
       invokeLocal('missing@example.com', 'pass', (err, user, info) => {
         expect(err).to.be.null;
@@ -127,7 +128,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('should return false when user has no password (OAuth-only account)', (done) => {
+    it('should return false when user has no password (OAuth-only account)', (t, done) => {
       const fakeUser = new User({ email: 'oauth@example.com', password: undefined });
       findOneStub.resolves(fakeUser);
       invokeLocal('oauth@example.com', 'whatever', (err, user, info) => {
@@ -138,7 +139,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('should return false with invalid message when password is wrong', (done) => {
+    it('should return false with invalid message when password is wrong', (t, done) => {
       const fakeUser = new User({ email: 'user@example.com', password: 'hashedpass' });
       sinon.stub(fakeUser, 'comparePassword').callsFake((_pw, cb) => cb(null, false));
       findOneStub.resolves(fakeUser);
@@ -150,7 +151,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('should return the user when credentials are correct', (done) => {
+    it('should return the user when credentials are correct', (t, done) => {
       const fakeUser = new User({ email: 'user@example.com', password: 'correcthash' });
       sinon.stub(fakeUser, 'comparePassword').callsFake((_pw, cb) => cb(null, true));
       findOneStub.resolves(fakeUser);
@@ -161,7 +162,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('should normalize the email to lower-case when looking up user', (done) => {
+    it('should normalize the email to lower-case when looking up user', (t, done) => {
       findOneStub.resolves(null);
       invokeLocal('UPPER@EXAMPLE.COM', 'pass', () => {
         expect(findOneStub.firstCall.args[0]).to.deep.equal({ email: { $eq: 'upper@example.com' } });
@@ -169,7 +170,7 @@ describe('Passport Config', () => {
       });
     });
 
-    it('should propagate comparePassword errors through done', (done) => {
+    it('should propagate comparePassword errors through done', (t, done) => {
       const fakeUser = new User({ email: 'user@example.com', password: 'hash' });
       const compareError = new Error('bcrypt failure');
       sinon.stub(fakeUser, 'comparePassword').callsFake((_pw, cb) => cb(compareError));
@@ -187,7 +188,7 @@ describe('Passport Config', () => {
     let next;
     let refreshStub;
 
-    beforeEach((done) => {
+    beforeEach((t, done) => {
       req = {
         path: '/auth/test_provider',
         user: {
@@ -204,12 +205,12 @@ describe('Passport Config', () => {
       done();
     });
 
-    afterEach((done) => {
+    afterEach((t, done) => {
       refreshStub.restore();
       done();
     });
 
-    it('Scenario 1: should redirect to auth provider to get new tokens when user has never authenticated with the provider', (done) => {
+    it('Scenario 1: should redirect to auth provider to get new tokens when user has never authenticated with the provider', (t, done) => {
       isAuthorized(req, res, next)
         .then(() => {
           expect(res.redirect.calledOnce).to.be.true;
@@ -220,7 +221,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 2: should proceed when access token exists and is not expired', (done) => {
+    it('Scenario 2: should proceed when access token exists and is not expired', (t, done) => {
       req.user.tokens.push({
         kind: 'test_provider',
         accessToken: 'valid-token',
@@ -237,7 +238,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 3: should redirect to auth provider to get new tokens when access token exists but is expired with no refresh token', (done) => {
+    it('Scenario 3: should redirect to auth provider to get new tokens when access token exists but is expired with no refresh token', (t, done) => {
       req.user.tokens.push({
         kind: 'test_provider',
         accessToken: 'expired-token',
@@ -255,7 +256,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 4: should handle expired access token with never-expiring refresh token (no expiration value)', (done) => {
+    it('Scenario 4: should handle expired access token with never-expiring refresh token (no expiration value)', (t, done) => {
       const newAccessToken = 'new-access-token';
       refreshStub.callsFake((provider, refreshToken, callback) => {
         callback(null, newAccessToken, null, { expires_in: 3600 });
@@ -279,7 +280,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 5: should handle expired access token with non-expired refresh token', (done) => {
+    it('Scenario 5: should handle expired access token with non-expired refresh token', (t, done) => {
       const newAccessToken = 'new-access-token';
       refreshStub.callsFake((provider, refreshToken, callback) => {
         callback(null, newAccessToken, null, { expires_in: 3600 });
@@ -303,7 +304,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 6: should redirect to auth provider to get new tokens when both access and refresh tokens are expired', (done) => {
+    it('Scenario 6: should redirect to auth provider to get new tokens when both access and refresh tokens are expired', (t, done) => {
       req.user.tokens.push({
         kind: 'test_provider',
         accessToken: 'expired-token',
@@ -323,7 +324,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 7: should redirect to auth provider to get new tokens when refresh token exists but refresh attempt fails', (done) => {
+    it('Scenario 7: should redirect to auth provider to get new tokens when refresh token exists but refresh attempt fails', (t, done) => {
       refreshStub.callsFake((provider, refreshToken, callback) => {
         callback(new Error('Refresh token failed'));
       });
@@ -351,7 +352,7 @@ describe('Passport Config', () => {
     let req;
     let userStub;
 
-    beforeEach((done) => {
+    beforeEach((t, done) => {
       const user = new User({
         _id: new mongoose.Types.ObjectId(),
         email: 'test@example.com',
@@ -369,12 +370,12 @@ describe('Passport Config', () => {
       done();
     });
 
-    afterEach((done) => {
+    afterEach((t, done) => {
       userStub.restore();
       done();
     });
 
-    it('Scenario 1: should add new tokens when user has no tokens for provider', (done) => {
+    it('Scenario 1: should add new tokens when user has no tokens for provider', (t, done) => {
       const accessToken = 'new-access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 3600;
@@ -398,7 +399,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 2: should update existing access token for provider', (done) => {
+    it('Scenario 2: should update existing access token for provider', (t, done) => {
       req.user.tokens.push({
         kind: 'google',
         accessToken: 'old-access-token',
@@ -421,7 +422,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 3: should handle refresh token when provided', (done) => {
+    it('Scenario 3: should handle refresh token when provided', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 2592000;
@@ -441,7 +442,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 4: should not remove existing refresh token if one has not been provided and we have an existing refresh token', (done) => {
+    it('Scenario 4: should not remove existing refresh token if one has not been provided and we have an existing refresh token', (t, done) => {
       req.user.tokens.push({
         kind: 'google',
         accessToken: 'old-access-token',
@@ -462,7 +463,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 5: should correctly convert expiration times from seconds', (done) => {
+    it('Scenario 5: should correctly convert expiration times from seconds', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 3600;
@@ -484,7 +485,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 6a: should handle access token without expiration', (done) => {
+    it('Scenario 6a: should handle access token without expiration', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = undefined;
       const accessTokenExpiration = null;
@@ -500,7 +501,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 6b: should handle refresh token without expiration', (done) => {
+    it('Scenario 6b: should handle refresh token without expiration', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 3600;
@@ -517,7 +518,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 7a: should clear access token expiration when updating with a new access token that has no expiration', (done) => {
+    it('Scenario 7a: should clear access token expiration when updating with a new access token that has no expiration', (t, done) => {
       req.user.tokens.push({
         kind: 'test_provider',
         accessToken: 'old-access-token',
@@ -538,7 +539,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 7b: should clear refresh token expiration when updating with a new refresh token that has no expiration', (done) => {
+    it('Scenario 7b: should clear refresh token expiration when updating with a new refresh token that has no expiration', (t, done) => {
       req.user.tokens.push({
         kind: 'test_provider',
         accessToken: 'old-access-token',
@@ -562,7 +563,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 8: should correctly associate provider account ID with token if a provider account ID is provided', (done) => {
+    it('Scenario 8: should correctly associate provider account ID with token if a provider account ID is provided', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 3600;
@@ -580,7 +581,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 9: should correctly save token to the right user', (done) => {
+    it('Scenario 9: should correctly save token to the right user', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 3600;
@@ -609,7 +610,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 10: should preserve other provider tokens when updating', (done) => {
+    it('Scenario 10: should preserve other provider tokens when updating', (t, done) => {
       // Setup existing tokens for different providers
       req.user.tokens = [
         {
@@ -642,7 +643,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 11: should maintain token data structure consistency', (done) => {
+    it('Scenario 11: should maintain token data structure consistency', (t, done) => {
       const accessToken = 'access-token';
       const refreshToken = 'refresh-token';
       const accessTokenExpiration = 2592000;
@@ -677,7 +678,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 12: should handle new unsaved user (when creating a new user instead of linking a provider to an existing user)', (done) => {
+    it('Scenario 12: should handle new unsaved user (when creating a new user instead of linking a provider to an existing user)', (t, done) => {
       // Create a new user that hasn't been saved to the database yet
       const newUser = new User({
         _id: new mongoose.Types.ObjectId(),
@@ -727,7 +728,7 @@ describe('Passport Config', () => {
     let UserSaveStub;
     let UserMarkModifiedStub;
 
-    beforeEach((done) => {
+    beforeEach((t, done) => {
       req = {
         user: null,
       };
@@ -739,7 +740,7 @@ describe('Passport Config', () => {
       done();
     });
 
-    afterEach((done) => {
+    afterEach((t, done) => {
       userFindOneStub.restore();
       userFindByIdStub.restore();
       validatorStub.restore();
@@ -754,7 +755,7 @@ describe('Passport Config', () => {
       done();
     });
 
-    it('Scenario 1: Link flow - successful provider link', (done) => {
+    it('Scenario 1: Link flow - successful provider link', (t, done) => {
       const existingUser = new User({
         _id: new mongoose.Types.ObjectId(),
         email: 'existing@example.com',
@@ -806,7 +807,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 2: Link flow - provider collision', (done) => {
+    it('Scenario 2: Link flow - provider collision', (t, done) => {
       const currentUser = new User({
         _id: new mongoose.Types.ObjectId(),
         email: 'current@example.com',
@@ -852,7 +853,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 3: Login flow - returning user by provider ID', (done) => {
+    it('Scenario 3: Login flow - returning user by provider ID', (t, done) => {
       const existingUser = new User({
         _id: new mongoose.Types.ObjectId(),
         email: 'existing@example.com',
@@ -899,7 +900,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 4: Login flow - email collision', (done) => {
+    it('Scenario 4: Login flow - email collision', (t, done) => {
       // No logged-in user (login flow)
       req.user = null;
 
@@ -950,7 +951,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 5: Login flow - new user creation', (done) => {
+    it('Scenario 5: Login flow - new user creation', (t, done) => {
       // No logged-in user (login flow)
       req.user = null;
 
@@ -1000,7 +1001,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 6: Email normalization', (done) => {
+    it('Scenario 6: Email normalization', (t, done) => {
       // No logged-in user (login flow)
       req.user = null;
 
@@ -1040,7 +1041,7 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 7: providerProfile.email undefined AND sessionAlreadyLoggedIn = false (should throw EMAIL_REQUIRED)', (done) => {
+    it('Scenario 7: providerProfile.email undefined AND sessionAlreadyLoggedIn = false (should throw EMAIL_REQUIRED)', (t, done) => {
       // No logged-in user (login flow)
       req.user = null;
 
@@ -1070,7 +1071,7 @@ describe('Passport Config', () => {
         });
     });
 
-    it('Scenario 8: providerProfile.email undefined AND sessionAlreadyLoggedIn = true (should succeed)', (done) => {
+    it('Scenario 8: providerProfile.email undefined AND sessionAlreadyLoggedIn = true (should succeed)', (t, done) => {
       const existingUser = new User({
         _id: new mongoose.Types.ObjectId(),
         email: 'existing@example.com',

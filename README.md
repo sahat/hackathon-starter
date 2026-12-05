@@ -697,7 +697,6 @@ Required during code development for testing, Hygiene, code styling, etc.
 | eslint-plugin-chai-friendly | Makes eslint friendly towards Chai.js 'expect' and 'should' statements.     |
 | globals                     | ESLint global identifiers from different JavaScript environments.           |
 | husky                       | Git hook manager to automate tasks with git.                                |
-| mocha                       | Test framework.                                                             |
 | mongodb-memory-server       | In memory mongodb server for testing, so tests can be ran without a DB.     |
 | nock                        | HTTP server mocking and expectations library for Node.js.                   |
 | prettier                    | Code formatter.                                                             |
