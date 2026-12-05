@@ -1,14 +1,35 @@
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
 const { expect } = require('chai');
 const sinon = require('sinon');
-const request = require('supertest');
 const express = require('express');
 const session = require('express-session');
 const contactController = require('../controllers/contact');
 
 let app;
+let server;
+let baseUrl;
 let sendMailStub;
 let fetchStub;
+let rendered;
 const OLD_ENV = { ...process.env };
+// The tests stub global.fetch for reCAPTCHA, so requests to the app use the real one.
+const realFetch = global.fetch;
+
+function postContact(fields) {
+  return realFetch(`${baseUrl}/contact`, {
+    method: 'POST',
+    body: new URLSearchParams(fields),
+    redirect: 'manual',
+  });
+}
+
+async function assertRedirectsToContact(res) {
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/contact');
+  // Read the body so the connection is freed.
+  await res.text();
+}
 
 function setupApp(controller) {
   const app = express();
@@ -21,7 +42,11 @@ function setupApp(controller) {
       req.session[type] = msg;
     };
     req.csrfToken = () => 'testcsrf';
-    res.render = () => res.status(200).send('Contact Form');
+    // Record the view and data instead of rendering the template.
+    res.render = (view, options) => {
+      rendered = { view, options };
+      res.status(200).send('Contact Form');
+    };
     next();
   });
 
@@ -38,7 +63,7 @@ describe('Contact Controller', () => {
     process.env.GOOGLE_PROJECT_ID = 'dummy-project';
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     // Stub nodemailerConfig.sendMail
     sendMailStub = sinon.stub().resolves();
     // Patch require cache for nodemailerConfig
@@ -53,13 +78,24 @@ describe('Contact Controller', () => {
     });
     global.fetch = fetchStub;
 
+    rendered = undefined;
     app = setupApp(contactController);
+    server = app.listen(0);
+    await once(server, 'listening');
+    baseUrl = `http://127.0.0.1:${server.address().port}`;
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     sinon.restore();
     if (sendMailStub) sendMailStub.resetHistory();
-    delete global.fetch;
+    global.fetch = realFetch;
+    if (server) {
+      server.closeAllConnections();
+      await new Promise((resolve) => {
+        server.close(resolve);
+      });
+      server = undefined;
+    }
   });
 
   after(() => {
@@ -77,88 +113,47 @@ describe('Contact Controller', () => {
   });
 
   describe('GET /contact', () => {
-    it('renders the contact form', (done) => {
-      request(app)
-        .get('/contact')
-        .expect(200)
-        .end((err) => {
-          if (err) return done(err);
-          expect(true).to.be.true; // keep assertion for lint, actual check is above
-          done();
-        });
+    it('renders the contact form', async () => {
+      const res = await realFetch(`${baseUrl}/contact`);
+      assert.equal(res.status, 200);
+      await res.text();
+      assert.deepEqual(rendered, {
+        view: 'contact',
+        options: { title: 'Contact', sitekey: 'dummy', unknownUser: true },
+      });
     });
   });
 
   describe('POST /contact', () => {
-    it('rejects missing name/email for unknown user', (done) => {
-      request(app)
-        .post('/contact')
-        .type('form')
-        .send({ _csrf: 'testcsrf', name: '', email: '', message: 'Hello', 'g-recaptcha-response': 'token' })
-        .expect(302)
-        .expect('Location', '/contact')
-        .end((err) => {
-          if (err) return done(err);
-          expect(sendMailStub.called).to.be.false;
-          done();
-        });
+    it('rejects missing name/email for unknown user', async () => {
+      const res = await postContact({ _csrf: 'testcsrf', name: '', email: '', message: 'Hello', 'g-recaptcha-response': 'token' });
+      await assertRedirectsToContact(res);
+      expect(sendMailStub.called).to.be.false;
     });
 
-    it('rejects missing message', (done) => {
-      request(app)
-        .post('/contact')
-        .type('form')
-        .send({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: '', 'g-recaptcha-response': 'token' })
-        .expect(302)
-        .expect('Location', '/contact')
-        .end((err) => {
-          if (err) return done(err);
-          expect(sendMailStub.called).to.be.false;
-          done();
-        });
+    it('rejects missing message', async () => {
+      const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: '', 'g-recaptcha-response': 'token' });
+      await assertRedirectsToContact(res);
+      expect(sendMailStub.called).to.be.false;
     });
 
-    it('rejects missing reCAPTCHA', (done) => {
-      request(app)
-        .post('/contact')
-        .type('form')
-        .send({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': '' })
-        .expect(302)
-        .expect('Location', '/contact')
-        .end((err) => {
-          if (err) return done(err);
-          expect(sendMailStub.called).to.be.false;
-          done();
-        });
+    it('rejects missing reCAPTCHA', async () => {
+      const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': '' });
+      await assertRedirectsToContact(res);
+      expect(sendMailStub.called).to.be.false;
     });
 
-    it('sends email if all fields are valid', (done) => {
-      request(app)
-        .post('/contact')
-        .type('form')
-        .send({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': 'token' })
-        .expect(302)
-        .expect('Location', '/contact')
-        .end((err) => {
-          if (err) return done(err);
-          expect(sendMailStub.calledOnce).to.be.true;
-          done();
-        });
+    it('sends email if all fields are valid', async () => {
+      const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': 'token' });
+      await assertRedirectsToContact(res);
+      expect(sendMailStub.calledOnce).to.be.true;
     });
 
-    it('handles reCAPTCHA failure', (done) => {
+    it('handles reCAPTCHA failure', async () => {
       fetchStub.resolves({ json: () => Promise.resolve({ tokenProperties: { valid: false } }) });
-      request(app)
-        .post('/contact')
-        .type('form')
-        .send({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': 'token' })
-        .expect(302)
-        .expect('Location', '/contact')
-        .end((err) => {
-          if (err) return done(err);
-          expect(sendMailStub.called).to.be.false;
-          done();
-        });
+      const res = await postContact({ _csrf: 'testcsrf', name: 'Test', email: 'test@example.com', message: 'Hello', 'g-recaptcha-response': 'token' });
+      await assertRedirectsToContact(res);
+      expect(sendMailStub.called).to.be.false;
     });
   });
 });
