@@ -1,3 +1,4 @@
+const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { expect } = require('chai');

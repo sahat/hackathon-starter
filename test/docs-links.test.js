@@ -1,9 +1,8 @@
+const { describe, it } = require('node:test');
 const { expect } = require('chai');
 const { getMarkdownChecks, checkList } = require('./tools/simple-link-image-check');
 
-describe('docs links', function () {
-  this.timeout(300000);
-
+describe('docs links', { timeout: 300000 }, () => {
   it('has no broken links in markdown docs', async () => {
     const checks = getMarkdownChecks();
     const deduped = checks; // already deduped by helper

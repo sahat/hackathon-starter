@@ -1,3 +1,4 @@
+const { describe, it, before, after, beforeEach, afterEach } = require('node:test');
 const crypto = require('node:crypto');
 const { expect } = require('chai');
 const sinon = require('sinon');
@@ -49,7 +50,7 @@ describe('User Model', () => {
     }
   });
 
-  it('should create a new user', (done) => {
+  it('should create a new user', (t, done) => {
     const UserMock = sinon.mock(new User({ email: 'test@gmail.com', password: 'root' }));
     const user = UserMock.object;
 
@@ -63,7 +64,7 @@ describe('User Model', () => {
     });
   });
 
-  it('should return error if user is not created', (done) => {
+  it('should return error if user is not created', (t, done) => {
     const UserMock = sinon.mock(new User({ email: 'test@gmail.com', password: 'root' }));
     const user = UserMock.object;
     const expectedError = {
@@ -81,7 +82,7 @@ describe('User Model', () => {
     });
   });
 
-  it('should not create a user with the unique email', (done) => {
+  it('should not create a user with the unique email', (t, done) => {
     const UserMock = sinon.mock(User({ email: 'test@gmail.com', password: 'root' }));
     const user = UserMock.object;
     const expectedError = {
@@ -101,7 +102,7 @@ describe('User Model', () => {
     });
   });
 
-  it('should find user by email', (done) => {
+  it('should find user by email', (t, done) => {
     const userMock = sinon.mock(User);
     const expectedUser = {
       _id: '5700a128bd97c1341d8fb365',
@@ -118,7 +119,7 @@ describe('User Model', () => {
     });
   });
 
-  it('should remove user by email', (done) => {
+  it('should remove user by email', (t, done) => {
     const userMock = sinon.mock(User);
     const expectedResult = {
       nRemoved: 1,

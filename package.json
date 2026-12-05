@@ -19,14 +19,14 @@
     "prepare": "node -e \"if(process.env.NODE_ENV!=='production'){require('child_process').execSync('husky',{stdio:'inherit'})}\"",
     "scss": "sass --no-source-map --silence-deprecation=import --quiet-deps --load-path=./ --update ./public/css:./public/css",
     "start": "npm run scss && node app.js",
-    "test": "c8 --temp-directory=tmp/coverage --reporter=html --reporter=text --reports-dir=tmp/coverage mocha --timeout=60000 --exit --exclude \"test/*links.test.js\"",
+    "test": "c8 --temp-directory=tmp/coverage --reporter=html --reporter=text --reports-dir=tmp/coverage node --test --test-isolation=none --test-concurrency=1 --test-timeout=60000 --test-force-exit \"test/!(*links).test.js\"",
     "test:e2e:live": "playwright test --config=test/playwright.config.js --project=chromium",
     "test:e2e:replay": "playwright test --config=test/playwright.config.js --project=chromium-replay",
     "test:e2e:custom": "playwright test --config=test/playwright.config.js",
     "pretest:e2e:live": "npx playwright install chromium",
     "pretest:e2e:replay": "npx playwright install chromium",
     "pretest:e2e:custom": "npx playwright install chromium",
-    "test:image-link": "mocha --timeout 300000 \"test/*links.test.js\""
+    "test:image-link": "node --test --test-timeout=300000 \"test/*links.test.js\""
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
@@ -103,7 +103,6 @@
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
-    "mocha": "^12.0.3",
     "mongodb-memory-server": "^11.4.0",
     "nock": "^15.0.7",
     "prettier": "^3.10.2",
@@ -118,8 +117,8 @@
   "overrideReasons": {
     "encoding-sniffer": "cheerio",
     "fetch-blob": "@googleapis/drive",
-    "glob": "mocha, eslint, c8",
-    "minimatch": "mocha, c8"
+    "glob": "c8",
+    "minimatch": "c8"
   },
   "engines": {
     "node": ">=24.18.0"

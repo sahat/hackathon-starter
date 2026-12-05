@@ -1,4 +1,5 @@
 /* eslint-disable global-require */
+const { describe, it, beforeEach, afterEach } = require('node:test');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const { expect } = require('chai');
@@ -79,7 +80,7 @@ describe('WebAuthn Controller', () => {
         res = { render: sinon.spy(), redirect: sinon.spy() };
       });
 
-      it('Scenario 1: Generates webauthnUserID when missing', (done) => {
+      it('Scenario 1: Generates webauthnUserID when missing', (t, done) => {
         const mockUserID = Buffer.from('mock-user-id-32-bytes-long');
         cryptoRandomBytesStub.returns(mockUserID);
         generateRegistrationOptionsStub.resolves({
@@ -102,7 +103,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 2: Does not regenerate webauthnUserID if already present', (done) => {
+      it('Scenario 2: Does not regenerate webauthnUserID if already present', (t, done) => {
         const existingUserID = Buffer.from('existing-user-id-32-bytes');
         req.user.webauthnUserID = existingUserID;
         generateRegistrationOptionsStub.resolves({
@@ -121,7 +122,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 3: Passes existing credentials to excludeCredentials', (done) => {
+      it('Scenario 3: Passes existing credentials to excludeCredentials', (t, done) => {
         const mockUserID = Buffer.from('mock-user-id-32-bytes-long');
         req.user.webauthnUserID = mockUserID;
         const cred1Id = Buffer.from('credential-id-1');
@@ -147,7 +148,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 4: Stores challenge and renders registration page', (done) => {
+      it('Scenario 4: Stores challenge and renders registration page', (t, done) => {
         const mockUserID = Buffer.from('mock-user-id-32-bytes-long');
         req.user.webauthnUserID = mockUserID;
         const mockOptions = { challenge: 'test-challenge-123', user: { id: mockUserID } };
@@ -164,7 +165,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 5: Error handling redirects to /account', (done) => {
+      it('Scenario 5: Error handling redirects to /account', (t, done) => {
         const mockUserID = Buffer.from('mock-user-id-32-bytes-long');
         req.user.webauthnUserID = mockUserID;
         generateRegistrationOptionsStub.rejects(new Error('WebAuthn error'));
@@ -206,7 +207,7 @@ describe('WebAuthn Controller', () => {
         res = { redirect: sinon.spy() };
       });
 
-      it('Scenario 1: Missing credential or challenge', (done) => {
+      it('Scenario 1: Missing credential or challenge', (t, done) => {
         req.session.registerChallenge = 'test-challenge';
 
         webauthnController
@@ -223,7 +224,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 4: Successful registration', (done) => {
+      it('Scenario 4: Successful registration', (t, done) => {
         req.body.credential = JSON.stringify({
           id: 'test-credential-id',
           rawId: 'test-raw-id',
@@ -259,7 +260,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 5: Rejects duplicate credentialId on same user', (done) => {
+      it('Scenario 5: Rejects duplicate credentialId on same user', (t, done) => {
         const existingCredentialId = Buffer.from('existing-credential-id');
         req.user.webauthnCredentials = [
           {
@@ -303,7 +304,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 6: Handles Mongo E11000 duplicate key error', (done) => {
+      it('Scenario 6: Handles Mongo E11000 duplicate key error', (t, done) => {
         req.body.credential = JSON.stringify({
           id: 'test-credential-id',
           rawId: 'test-raw-id',
@@ -361,7 +362,7 @@ describe('WebAuthn Controller', () => {
         res = { render: sinon.spy(), redirect: sinon.spy() };
       });
 
-      it('Scenario 1: Sets email scoping when enabled', (done) => {
+      it('Scenario 1: Sets email scoping when enabled', (t, done) => {
         req.body.email = 'test@example.com';
         req.body.useEmailWithBiometrics = true;
         generateAuthenticationOptionsStub.resolves({
@@ -381,7 +382,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 2: Generates challenge and renders login page', (done) => {
+      it('Scenario 2: Generates challenge and renders login page', (t, done) => {
         req.body.useEmailWithBiometrics = false;
         const mockOptions = {
           challenge: 'login-challenge-123',
@@ -421,7 +422,7 @@ describe('WebAuthn Controller', () => {
         res = { redirect: sinon.spy() };
       });
 
-      it('Scenario 1: Missing credential or challenge', (done) => {
+      it('Scenario 1: Missing credential or challenge', (t, done) => {
         delete req.body.credential;
 
         webauthnController
@@ -439,7 +440,7 @@ describe('WebAuthn Controller', () => {
           .catch(done);
       });
 
-      it('Scenario 5: Successful login', (done) => {
+      it('Scenario 5: Successful login', (t, done) => {
         req.body.credential = JSON.stringify({
           id: 'test-credential-id',
           rawId: 'test-raw-id',
@@ -504,7 +505,7 @@ describe('WebAuthn Controller', () => {
         res = { redirect: sinon.spy() };
       });
 
-      it('Scenario 1: Clears credentials and userID', (done) => {
+      it('Scenario 1: Clears credentials and userID', (t, done) => {
         webauthnController
           .postRemove(req, res)
           .then(() => {
