@@ -705,6 +705,7 @@ Required during code development for testing, Hygiene, code styling, etc.
 - [Microsoft Copilot](https://copilot.microsoft.com/) - Free AI Assistant that can help you with coding questions as well
 - [HTML to Pug converter](https://html-to-pug.com/) - HTML to PUG is a free online converter helping you to convert HTML files to pug syntax in real-time.
 - [Favicon Generator](http://realfavicongenerator.net/) - Generate favicons for PC, Android, iOS, Windows 8.
+- [agent-qa](https://github.com/vostride/agent-qa) - Natural-language web and mobile tests with advanced memidex memory and self-improvement.
 
 ## Recommended Design Resources
 
