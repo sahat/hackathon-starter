@@ -1,0 +1,92 @@
+extends ../layout
+
+block content
+  .pb-2.mt-2.mb-4.border-bottom
+    h2
+      i.fas.fa-tv.fa-sm.me-2
+      | TVmaze API
+
+  .btn-group.d-flex(role='group')
+    a.btn.btn-primary.w-100(href='https://www.tvmaze.com/api', target='_blank')
+      i.far.fa-check-square.fa-sm.me-2
+      | TVmaze API Docs
+
+  //- The TVmaze license (CC BY-SA 4.0) requires a credit with a link back to TVmaze.
+  p.small.text-muted.mt-3
+    | Data and images from
+    |
+    a(href='https://www.tvmaze.com/', target='_blank') TVmaze
+    | , licensed under
+    |
+    a(href='https://creativecommons.org/licenses/by-sa/4.0/', target='_blank') CC BY-SA 4.0
+    | .
+
+  h3.mt-4
+    a(href=show.url, target='_blank')= show.name
+  .row.g-3.mb-4
+    .col-md-3
+      if show.imageUrl
+        img.img-fluid.rounded(src=show.imageUrl, alt=`Poster of ${show.name}`, width=210, height=295)
+    .col-md-9
+      p= show.summary
+      ul.list-unstyled
+        li
+          strong Genres:
+          | &nbsp;#{ show.genres }
+        li
+          strong Network:
+          | &nbsp;#{ show.channel }
+        li
+          strong Premiered:
+          | &nbsp;#{ show.premiered }
+        li
+          strong Status:
+          | &nbsp;#{ show.status }
+        li
+          strong Runtime:
+          | &nbsp;#{ show.runtime } min
+        li
+          strong Rating:
+          | &nbsp;#{ show.rating ? `${show.rating} / 10` : 'N/A' }
+        if show.officialSite
+          li
+            strong Official site:
+            | &nbsp;
+            a(href=show.officialSite, target='_blank')= show.officialSite
+
+  h4 Cast
+  .row.row-cols-2.row-cols-md-3.row-cols-lg-6.g-3.mb-4
+    each member in cast
+      .col
+        a.text-decoration-none(href=member.url, target='_blank')
+          if member.imageUrl
+            img.img-fluid.rounded(src=member.imageUrl, alt=`Photo of ${member.name}`, width=210, height=295)
+          .small.mt-1= member.name
+        .small.text-muted as #{ member.character }
+
+  h4 Seasons
+  table.table.table-striped.table-bordered.mb-4
+    thead
+      tr
+        th Season
+        th Episodes
+        th Premiered
+        th Ended
+    tbody
+      each season in seasons
+        tr
+          td
+            a(href=season.url, target='_blank') Season #{ season.number }
+          td= season.episodeCount
+          td= season.premiereDate
+          td= season.endDate
+
+  h4 Popular Shows Airing Today in the US
+  .row.row-cols-2.row-cols-md-3.row-cols-lg-6.g-3.mb-4
+    each item in airingToday
+      .col
+        a.text-decoration-none(href=item.showUrl, target='_blank')
+          img.img-fluid.rounded(src=item.imageUrl, alt=`Poster of ${item.showName}`, width=210, height=295)
+          .small.mt-1= item.showName
+        .small.text-muted= [item.airtime, item.channel].filter(Boolean).join(' · ')
+        .small.text-muted #{ item.episodeCode }: #{ item.episodeName }

@@ -1258,6 +1258,84 @@ exports.getGoogleSheets = (req, res) => {
 };
 
 /**
+ * GET /api/tvmaze
+ * TVmaze API example - Breaking Bad details and popular shows airing today in the US.
+ */
+exports.getTvmaze = async (req, res, next) => {
+  const getJson = async (url) => {
+    const response = await fetch(url);
+    if (!response.ok) {
+      const bodyText = await response.text();
+      throw new Error(`TVmaze API - ${response.status} ${response.statusText} from ${url}\n${bodyText.slice(0, 500)}`);
+    }
+    return response.json();
+  };
+  // If the schedule fails, log the error and show that section empty.
+  const getSchedule = (url) =>
+    getJson(url).catch((error) => {
+      console.error('[TVmaze API] Schedule failed:', error.message);
+      return [];
+    });
+  // Summaries are HTML. Remove the tags and let Pug escape the text.
+  const stripTags = (html) => (html ? html.replace(/<[^>]*>/g, '') : '');
+  const getChannelName = (item) => (item.network || item.webChannel || {}).name || '';
+  try {
+    const breakingBadId = 169;
+    const [show, schedule] = await Promise.all([getJson(`https://api.tvmaze.com/shows/${breakingBadId}?embed[]=cast&embed[]=seasons`), getSchedule('https://api.tvmaze.com/schedule?country=US')]);
+    const cast = (show._embedded?.cast || []).slice(0, 6).map((member) => ({
+      name: member.person.name,
+      url: member.person.url,
+      character: member.character.name,
+      imageUrl: member.person.image?.medium,
+    }));
+    const seasons = (show._embedded?.seasons || []).map((season) => ({
+      number: season.number,
+      url: season.url,
+      episodeCount: season.episodeOrder,
+      premiereDate: season.premiereDate,
+      endDate: season.endDate,
+    }));
+    // Each schedule item is one episode with its show. A higher show weight means a more popular show.
+    const airingToday = schedule
+      .filter((episode) => episode.show?.image)
+      .sort((a, b) => (b.show.weight || 0) - (a.show.weight || 0))
+      .filter((episode, index, list) => list.findIndex((item) => item.show.id === episode.show.id) === index)
+      .slice(0, 12)
+      .map((episode) => ({
+        showName: episode.show.name,
+        showUrl: episode.show.url,
+        imageUrl: episode.show.image.medium,
+        channel: getChannelName(episode.show),
+        airtime: episode.airtime,
+        episodeCode: episode.number ? `S${episode.season}E${episode.number}` : 'Special',
+        episodeName: episode.name,
+      }));
+    res.render('api/tvmaze', {
+      title: 'TVmaze API',
+      show: {
+        name: show.name,
+        url: show.url,
+        imageUrl: show.image?.medium,
+        summary: stripTags(show.summary),
+        genres: show.genres.join(', '),
+        channel: getChannelName(show),
+        status: show.status,
+        premiered: show.premiered,
+        runtime: show.runtime || show.averageRuntime,
+        rating: show.rating?.average,
+        officialSite: show.officialSite,
+      },
+      cast,
+      seasons,
+      airingToday,
+    });
+  } catch (error) {
+    console.error('[TVmaze API] Exception:', error);
+    next(error);
+  }
+};
+
+/**
  * GET /api/pubchem
  * PubChem API example - Chemical information for Aspirin.
  */

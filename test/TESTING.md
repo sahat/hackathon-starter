@@ -52,6 +52,7 @@ test/
 │   ├── pubchem.e2e.test.js
 │   ├── scraping.e2e.test.js
 │   ├── theme.e2e.test.js
+│   ├── tvmaze.e2e.test.js
 │   ├── upload.e2e.test.js
 │   └── wikipedia.e2e.test.js
 ├── app.test.js                  # Basic app structure tests - core unit test
