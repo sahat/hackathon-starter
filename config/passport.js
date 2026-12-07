@@ -1,11 +1,7 @@
+const crypto = require('node:crypto');
 const passport = require('passport');
 const refresh = require('passport-oauth2-refresh');
 const { Strategy: LocalStrategy } = require('passport-local');
-const { Strategy: FacebookStrategy } = require('passport-facebook');
-const { Strategy: TwitterStrategy } = require('@passport-js/passport-twitter');
-const { Strategy: TwitchStrategy } = require('twitch-passport');
-const { Strategy: GitHubStrategy } = require('passport-github2');
-const { OAuth2Strategy: GoogleStrategy } = require('passport-google-oauth');
 const { SteamOpenIdStrategy } = require('passport-steam-openid');
 const OAuthStrategy = require('passport-oauth1');
 const OAuth2Strategy = require('passport-oauth2');
@@ -245,175 +241,241 @@ async function saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenE
 }
 
 /**
- * Sign in with Facebook.
+ * Sign in with Facebook using OAuth2Strategy.
  */
-
-FacebookStrategy.prototype.authorizationParams = function () {
-  return { auth_type: 'rerequest' };
-};
-
-passport.use(
-  new FacebookStrategy(
-    {
-      clientID: process.env.FACEBOOK_ID,
-      clientSecret: process.env.FACEBOOK_SECRET,
-      callbackURL: `${process.env.BASE_URL}/auth/facebook/callback`,
-      profileFields: ['name', 'email', 'link', 'locale', 'timezone', 'gender'],
-      scope: ['public_profile', 'email'],
-      state: true,
-      passReqToCallback: true,
-    },
-    async (req, accessToken, refreshToken, params, profile, done) => {
-      // Facebook does not provide a refresh token but includes an expiration for the access token
-      try {
-        const providerProfile = {
-          id: profile.id,
-          name: `${profile.name.givenName} ${profile.name.familyName}`,
-          gender: profile._json.gender,
-          picture: `https://graph.facebook.com/${profile.id}/picture?type=large`,
-          location: profile._json.location ? profile._json.location.name : '',
-          email: profile._json.email,
-        };
-        try {
-          const sessionAlreadyLoggedIn = !!req.user;
-          const user = await handleAuthLogin(req, accessToken, null, 'facebook', params, providerProfile, sessionAlreadyLoggedIn, null, true);
-          if (sessionAlreadyLoggedIn && req.user.id === user.id) {
-            req.flash('info', { msg: 'Facebook account has been linked.' });
-          }
-          return done(null, user);
-        } catch (err) {
-          if (authError2Flash(err, req, done, 'Facebook')) return;
-          throw err;
-        }
-      } catch (err) {
-        return done(err);
-      }
-    },
-  ),
-);
-
-/**
- * Sign in with GitHub.
- */
-passport.use(
-  new GitHubStrategy(
-    {
-      clientID: process.env.GITHUB_ID,
-      clientSecret: process.env.GITHUB_SECRET,
-      callbackURL: `${process.env.BASE_URL}/auth/github/callback`,
-      state: true,
-      passReqToCallback: true,
-      scope: ['user:email'],
-    },
-    async (req, accessToken, refreshToken, params, profile, done) => {
-      // GitHub does not provide a refresh token or an expiration
-      try {
-        // Github may return a list of email addresses instead of just one
-        // Sort by primary, then by verified, then pick the first one in the list
-        const sortedEmails = (profile.emails || []).slice().sort((a, b) => {
-          if (b.primary !== a.primary) return b.primary - a.primary;
-          if (b.verified !== a.verified) return b.verified - a.verified;
-          return 0;
-        });
-        const providerProfile = {
-          id: profile.id,
-          name: profile.displayName,
-          picture: profile._json.avatar_url,
-          location: profile._json.location,
-          website: profile._json.blog,
-          email: sortedEmails.length > 0 ? sortedEmails[0].value : null,
-        };
-        try {
-          const sessionAlreadyLoggedIn = !!req.user;
-          const user = await handleAuthLogin(req, accessToken, null, 'github', params, providerProfile, sessionAlreadyLoggedIn, null, true);
-          if (sessionAlreadyLoggedIn && req.user.id === user.id) {
-            req.flash('info', { msg: 'GitHub account has been linked.' });
-          }
-          return done(null, user);
-        } catch (err) {
-          if (authError2Flash(err, req, done, 'GitHub')) return;
-          throw err;
-        }
-      } catch (err) {
-        return done(err);
-      }
-    },
-  ),
-);
-
-/**
- * Sign in with X.
- */
-passport.use(
-  new TwitterStrategy(
-    {
-      consumerKey: process.env.X_KEY,
-      consumerSecret: process.env.X_SECRET,
-      callbackURL: `${process.env.BASE_URL}/auth/x/callback`,
-      state: true,
-      passReqToCallback: true,
-    },
-    async (req, accessToken, tokenSecret, profile, done) => {
-      try {
-        // X will not provide an email address.  Period.
-        // But a person's X username is guaranteed to be unique
-        // so we can "fake" placeholder X email address as follows:
-        const providerProfile = {
-          id: profile.id,
-          name: profile.displayName,
-          location: profile._json.location,
-          picture: profile._json.profile_image_url_https,
-          email: `${profile.username}@placeholder-x.email`,
-        };
-        try {
-          const sessionAlreadyLoggedIn = !!req.user;
-          const user = await handleAuthLogin(req, accessToken, null, 'x', {}, providerProfile, sessionAlreadyLoggedIn, tokenSecret, false);
-          if (sessionAlreadyLoggedIn && req.user.id === user.id) {
-            req.flash('info', { msg: 'X account has been linked.' });
-          }
-          return done(null, user);
-        } catch (err) {
-          if (authError2Flash(err, req, done, 'X')) return;
-          throw err;
-        }
-      } catch (err) {
-        return done(err);
-      }
-    },
-  ),
-);
-
-/**
- * Sign in with Google.
- */
-const googleStrategyConfig = new GoogleStrategy(
+const facebookStrategyConfig = new OAuth2Strategy(
   {
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: '/auth/google/callback',
-    scope: ['profile', 'email', 'https://www.googleapis.com/auth/drive.metadata.readonly', 'https://www.googleapis.com/auth/spreadsheets.readonly'],
-    accessType: 'offline',
-    prompt: 'consent',
+    authorizationURL: 'https://www.facebook.com/dialog/oauth',
+    tokenURL: 'https://graph.facebook.com/oauth/access_token',
+    clientID: process.env.FACEBOOK_ID,
+    clientSecret: process.env.FACEBOOK_SECRET,
+    callbackURL: `${process.env.BASE_URL}/auth/facebook/callback`,
+    scope: ['public_profile', 'email'],
+    scopeSeparator: ',',
     state: true,
     passReqToCallback: true,
   },
   async (req, accessToken, refreshToken, params, profile, done) => {
+    // Facebook does not provide a refresh token but includes an expiration for the access token
+    const sessionAlreadyLoggedIn = !!req.user;
     try {
+      const appsecretProof = crypto.createHmac('sha256', process.env.FACEBOOK_SECRET).update(accessToken).digest('hex');
+      const query = new URLSearchParams({
+        fields: 'id,first_name,last_name,email,gender,link,locale,timezone',
+        access_token: accessToken,
+        appsecret_proof: appsecretProof,
+      });
+      const response = await fetch(`https://graph.facebook.com/me?${query}`);
+      if (!response.ok) {
+        return done(new Error(`Failed to fetch Facebook profile: ${response.status}`));
+      }
+      const facebookProfile = await response.json();
+      if (!facebookProfile || !facebookProfile.id) {
+        req.flash('errors', { msg: 'Invalid Facebook profile data' });
+        return sessionAlreadyLoggedIn ? done(null, req.user) : done(null, false);
+      }
       const providerProfile = {
-        id: profile.id,
-        name: profile.displayName,
-        gender: profile._json.gender,
-        picture: profile._json.picture,
-        email: profile.emails && profile.emails[0] && profile.emails[0].value ? profile.emails[0].value : undefined,
+        id: facebookProfile.id,
+        name: `${facebookProfile.first_name} ${facebookProfile.last_name}`,
+        gender: facebookProfile.gender,
+        picture: `https://graph.facebook.com/${facebookProfile.id}/picture?type=large`,
+        email: facebookProfile.email,
       };
       try {
-        const sessionAlreadyLoggedIn = !!req.user;
+        const user = await handleAuthLogin(req, accessToken, null, 'facebook', params, providerProfile, sessionAlreadyLoggedIn, null, true);
+        if (sessionAlreadyLoggedIn && req.user.id === user.id) {
+          req.flash('info', { msg: 'Facebook account has been linked.' });
+        }
+        return done(null, user);
+      } catch (err) {
+        if (authError2Flash(err, req, done, 'Facebook')) return;
+        throw err;
+      }
+    } catch (err) {
+      return done(err);
+    }
+  },
+);
+// Ask again for permissions the user declined earlier, such as email.
+facebookStrategyConfig.authorizationParams = () => ({ auth_type: 'rerequest' });
+// Facebook can redirect back with only error_code when the user cancels.
+facebookStrategyConfig.authenticate = function (req, options) {
+  if (req.query && req.query.error_code && !req.query.error) return this.fail({ message: req.query.error_message });
+  return OAuth2Strategy.prototype.authenticate.call(this, req, options);
+};
+passport.use('facebook', facebookStrategyConfig);
+
+/**
+ * Sign in with GitHub using OAuth2Strategy.
+ */
+const githubStrategyConfig = new OAuth2Strategy(
+  {
+    authorizationURL: 'https://github.com/login/oauth/authorize',
+    tokenURL: 'https://github.com/login/oauth/access_token',
+    clientID: process.env.GITHUB_ID,
+    clientSecret: process.env.GITHUB_SECRET,
+    callbackURL: `${process.env.BASE_URL}/auth/github/callback`,
+    scope: ['user:email'],
+    state: true,
+    passReqToCallback: true,
+  },
+  async (req, accessToken, refreshToken, params, profile, done) => {
+    // GitHub does not provide a refresh token or an expiration
+    const sessionAlreadyLoggedIn = !!req.user;
+    try {
+      const headers = {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/vnd.github+json',
+      };
+      const [profileResponse, emailsResponse] = await Promise.all([fetch('https://api.github.com/user', { headers }), fetch('https://api.github.com/user/emails', { headers })]);
+      if (!profileResponse.ok) {
+        return done(new Error(`Failed to fetch GitHub profile: ${profileResponse.status}`));
+      }
+      if (!emailsResponse.ok) {
+        return done(new Error(`Failed to fetch GitHub emails: ${emailsResponse.status}`));
+      }
+      const githubProfile = await profileResponse.json();
+      const emails = await emailsResponse.json();
+      if (!githubProfile || !githubProfile.id) {
+        req.flash('errors', { msg: 'Invalid GitHub profile data' });
+        return sessionAlreadyLoggedIn ? done(null, req.user) : done(null, false);
+      }
+      // Use only verified emails, preferring the primary one
+      const verifiedEmails = (Array.isArray(emails) ? emails : []).filter((e) => e.verified);
+      const providerProfile = {
+        id: String(githubProfile.id),
+        name: githubProfile.name,
+        picture: githubProfile.avatar_url,
+        location: githubProfile.location,
+        website: githubProfile.blog,
+        email: (verifiedEmails.find((e) => e.primary) || verifiedEmails[0])?.email ?? null,
+      };
+      try {
+        const user = await handleAuthLogin(req, accessToken, null, 'github', params, providerProfile, sessionAlreadyLoggedIn, null, true);
+        if (sessionAlreadyLoggedIn && req.user.id === user.id) {
+          req.flash('info', { msg: 'GitHub account has been linked.' });
+        }
+        return done(null, user);
+      } catch (err) {
+        if (err.message === 'EMAIL_REQUIRED' && Array.isArray(emails) && emails.length > 0) {
+          req.flash('errors', { msg: 'None of the email addresses on your GitHub account are verified. Verify one on GitHub, then try again.' });
+        }
+        if (authError2Flash(err, req, done, 'GitHub')) return;
+        throw err;
+      }
+    } catch (err) {
+      return done(err);
+    }
+  },
+);
+passport.use('github', githubStrategyConfig);
+
+/**
+ * Sign in with X using OAuthStrategy (OAuth 1.0a).
+ */
+const xStrategyConfig = new OAuthStrategy(
+  {
+    requestTokenURL: 'https://api.twitter.com/oauth/request_token',
+    accessTokenURL: 'https://api.twitter.com/oauth/access_token',
+    userAuthorizationURL: 'https://api.twitter.com/oauth/authenticate',
+    consumerKey: process.env.X_KEY,
+    consumerSecret: process.env.X_SECRET,
+    callbackURL: `${process.env.BASE_URL}/auth/x/callback`,
+    sessionKey: 'oauth:x',
+    passReqToCallback: true,
+  },
+  async (req, accessToken, tokenSecret, profile, done) => {
+    const sessionAlreadyLoggedIn = !!req.user;
+    try {
+      const profileURL = 'https://api.twitter.com/1.1/account/verify_credentials.json';
+      const oauth = new OAuth('https://api.twitter.com/oauth/request_token', 'https://api.twitter.com/oauth/access_token', process.env.X_KEY, process.env.X_SECRET, '1.0A', null, 'HMAC-SHA1');
+      const response = await fetch(profileURL, {
+        headers: { Authorization: oauth.authHeader(profileURL, accessToken, tokenSecret, 'GET') },
+      });
+      if (!response.ok) {
+        return done(new Error(`Failed to fetch X profile: ${response.status}`));
+      }
+      const xProfile = await response.json();
+      if (!xProfile || !xProfile.id_str || !xProfile.screen_name) {
+        req.flash('errors', { msg: 'Invalid X profile data' });
+        return sessionAlreadyLoggedIn ? done(null, req.user) : done(null, false);
+      }
+      // X will not provide an email address.  Period.
+      // But a person's X username is guaranteed to be unique
+      // so we can "fake" placeholder X email address as follows:
+      const providerProfile = {
+        id: xProfile.id_str,
+        name: xProfile.name,
+        location: xProfile.location,
+        picture: xProfile.profile_image_url_https,
+        email: `${xProfile.screen_name}@placeholder-x.email`,
+      };
+      try {
+        const user = await handleAuthLogin(req, accessToken, null, 'x', {}, providerProfile, sessionAlreadyLoggedIn, tokenSecret, false);
+        if (sessionAlreadyLoggedIn && req.user.id === user.id) {
+          req.flash('info', { msg: 'X account has been linked.' });
+        }
+        return done(null, user);
+      } catch (err) {
+        if (authError2Flash(err, req, done, 'X')) return;
+        throw err;
+      }
+    } catch (err) {
+      return done(err);
+    }
+  },
+);
+// X redirects back with ?denied= when the user cancels.
+xStrategyConfig.authenticate = function (req, options) {
+  if (req.query && req.query.denied) return this.fail();
+  return OAuthStrategy.prototype.authenticate.call(this, req, options);
+};
+passport.use('X', xStrategyConfig);
+
+/**
+ * Sign in with Google using OAuth2Strategy.
+ */
+const googleStrategyConfig = new OAuth2Strategy(
+  {
+    authorizationURL: 'https://accounts.google.com/o/oauth2/v2/auth',
+    tokenURL: 'https://oauth2.googleapis.com/token',
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: '/auth/google/callback',
+    scope: ['profile', 'email', 'https://www.googleapis.com/auth/drive.metadata.readonly', 'https://www.googleapis.com/auth/spreadsheets.readonly'],
+    state: true,
+    passReqToCallback: true,
+  },
+  async (req, accessToken, refreshToken, params, profile, done) => {
+    const sessionAlreadyLoggedIn = !!req.user;
+    try {
+      const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!response.ok) {
+        return done(new Error(`Failed to fetch Google profile: ${response.status}`));
+      }
+      const googleProfile = await response.json();
+      if (!googleProfile || !googleProfile.sub) {
+        req.flash('errors', { msg: 'Invalid Google profile data' });
+        return sessionAlreadyLoggedIn ? done(null, req.user) : done(null, false);
+      }
+      const providerProfile = {
+        id: googleProfile.sub,
+        name: googleProfile.name,
+        picture: googleProfile.picture,
+        email: googleProfile.email_verified ? googleProfile.email : undefined,
+      };
+      try {
         const user = await handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, sessionAlreadyLoggedIn, null, true);
         if (sessionAlreadyLoggedIn && req.user.id === user.id) {
           req.flash('info', { msg: 'Google account has been linked.' });
         }
         return done(null, user);
       } catch (err) {
+        if (err.message === 'EMAIL_REQUIRED' && googleProfile.email) {
+          req.flash('errors', { msg: 'The email address on your Google account is not verified. Verify it with Google, then try again.' });
+        }
         if (authError2Flash(err, req, done, 'Google')) return;
         throw err;
       }
@@ -422,6 +484,8 @@ const googleStrategyConfig = new GoogleStrategy(
     }
   },
 );
+// Google only returns a refresh token with offline access and a consent prompt.
+googleStrategyConfig.authorizationParams = () => ({ access_type: 'offline', prompt: 'consent' });
 passport.use('google', googleStrategyConfig);
 refresh.use('google', googleStrategyConfig);
 
@@ -447,7 +511,7 @@ const linkedinStrategyConfig = new OAuth2Strategy(
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!response.ok) {
-        return done(new Error('Failed to fetch LinkedIn profile'));
+        return done(new Error(`Failed to fetch LinkedIn profile: ${response.status}`));
       }
       const linkedinProfile = await response.json();
       if (!linkedinProfile || !linkedinProfile.sub || !linkedinProfile.name) {
@@ -502,7 +566,7 @@ const microsoftStrategyConfig = new OAuth2Strategy(
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!response.ok) {
-        return done(new Error('Failed to fetch Microsoft profile'));
+        return done(new Error(`Failed to fetch Microsoft profile: ${response.status}`));
       }
       const microsoftProfile = await response.json();
       if (!microsoftProfile || !microsoftProfile.id || !microsoftProfile.displayName) {
@@ -533,10 +597,12 @@ passport.use('microsoft', microsoftStrategyConfig);
 refresh.use('microsoft', microsoftStrategyConfig);
 
 /**
- * Twitch API OAuth.
+ * Sign in with Twitch using OAuth2Strategy.
  */
-const twitchStrategyConfig = new TwitchStrategy(
+const twitchStrategyConfig = new OAuth2Strategy(
   {
+    authorizationURL: 'https://id.twitch.tv/oauth2/authorize',
+    tokenURL: 'https://id.twitch.tv/oauth2/token',
     clientID: process.env.TWITCH_CLIENT_ID,
     clientSecret: process.env.TWITCH_CLIENT_SECRET,
     callbackURL: `${process.env.BASE_URL}/auth/twitch/callback`,
@@ -545,15 +611,29 @@ const twitchStrategyConfig = new TwitchStrategy(
     passReqToCallback: true,
   },
   async (req, accessToken, refreshToken, params, profile, done) => {
+    const sessionAlreadyLoggedIn = !!req.user;
     try {
+      const response = await fetch('https://api.twitch.tv/helix/users', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Client-ID': process.env.TWITCH_CLIENT_ID,
+        },
+      });
+      if (!response.ok) {
+        return done(new Error(`Failed to fetch Twitch profile: ${response.status}`));
+      }
+      const twitchProfile = (await response.json())?.data?.[0];
+      if (!twitchProfile || !twitchProfile.id) {
+        req.flash('errors', { msg: 'Invalid Twitch profile data' });
+        return sessionAlreadyLoggedIn ? done(null, req.user) : done(null, false);
+      }
       const providerProfile = {
-        id: profile.id,
-        name: profile.display_name,
-        email: profile?._json?.data?.[0]?.email ?? profile?.email ?? null,
-        picture: profile.profile_image_url,
+        id: twitchProfile.id,
+        name: twitchProfile.display_name,
+        email: twitchProfile.email,
+        picture: twitchProfile.profile_image_url,
       };
       try {
-        const sessionAlreadyLoggedIn = !!req.user;
         const user = await handleAuthLogin(req, accessToken, refreshToken, 'twitch', params, providerProfile, sessionAlreadyLoggedIn, null, true);
         if (sessionAlreadyLoggedIn && req.user.id === user.id) {
           req.flash('info', { msg: 'Twitch account has been linked.' });
@@ -745,7 +825,7 @@ const discordStrategyConfig = new OAuth2Strategy(
         },
       });
       if (!response.ok) {
-        return done(new Error('Failed to fetch Discord profile'));
+        return done(new Error(`Failed to fetch Discord profile: ${response.status}`));
       }
       const discordProfile = await response.json();
       if (!discordProfile || !discordProfile.id || !discordProfile.username) {

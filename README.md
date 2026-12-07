@@ -630,7 +630,6 @@ Required to run the project before your modifications
 | @langchain/mongodb                      | MongoDB integrations for LangChain                                    |
 | @langchain/textsplitters                | LangChain text splitters for RAG pipelines                            |
 | @node-rs/bcrypt                         | Library for hashing and salting user passwords.                       |
-| @passport-js/passport-twitter           | X (Twitter) login support (OAuth 2).                                  |
 | @popperjs/core                          | Frontend js library for poppers and tooltips.                         |
 | @simplewebauthn/browser                 | WebAuthn frontend library (passkey / biometrics authentication)       |
 | @simplewebauthn/server                  | WebAuthn backend library (passkey / biometrics authentication)        |
@@ -658,9 +657,6 @@ Required to run the project before your modifications
 | oauth                                   | OAuth API library without middleware constraints.                     |
 | otpauth                                 | One-Time Password (TOTP/HOTP) library for 2FA authenticator apps.     |
 | passport                                | Simple and elegant authentication library for node.js.                |
-| passport-facebook                       | Sign-in with Facebook plugin.                                         |
-| passport-github2                        | Sign-in with GitHub plugin.                                           |
-| passport-google-oauth                   | Sign-in with Google plugin.                                           |
 | passport-local                          | Sign-in with Username and Password plugin.                            |
 | passport-oauth1                         | Allows you to set up your own OAuth 1.0a strategy.                    |
 | passport-oauth2                         | Allows you to set up your own OAuth 2.0 strategy.                     |
@@ -671,7 +667,6 @@ Required to run the project before your modifications
 | pug                                     | Template engine for Express.                                          |
 | qr                                      | Generate and decode QR codes                                          |
 | sass                                    | Sass compiler to generate CSS with superpowers.                       |
-| twitch-passport                         | Sign-in with Twitch plugin.                                           |
 | validator                               | A library of string validators and sanitizers.                        |
 | vanilla-cookieconsent                   | GDPR/CCPA-compliant cookie consent banner                             |
 

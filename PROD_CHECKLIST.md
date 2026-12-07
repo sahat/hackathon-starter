@@ -35,7 +35,7 @@ The following is a list of various code that you may not potentially be using an
 - models/User.js
   - the provider key field(s) for each removed provider
 - package.json
-  - the npm package(s) tied to each removed OAuth provider or API/AI example (remove with `npm uninstall`, don't hand-edit) — some packages (e.g. `passport-steam-openid`, `twitch-passport`) serve both an OAuth strategy and an API example, so confirm nothing else still needs it first
+  - the npm package(s) tied to each removed OAuth provider or API/AI example (remove with `npm uninstall`, don't hand-edit) — some packages (e.g. `passport-steam-openid`) serve both an OAuth strategy and an API example, so confirm nothing else still needs it first
   - `multer`, if you remove both the file upload and LLM camera examples
 - views/account/login.pug
   - the sign-in button block for each removed OAuth provider
