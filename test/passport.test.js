@@ -456,6 +456,40 @@ describe('Passport Config', () => {
     });
   });
 
+  describe('Google sign-in redirect', () => {
+    function getGoogleRedirect(user) {
+      return new Promise((resolve, reject) => {
+        const req = { query: {}, session: {}, headers: { host: 'localhost:8080' }, url: '/auth/google', connection: {}, user };
+        const res = { setHeader: sinon.spy() };
+        res.end = () => resolve(new URL(res.setHeader.withArgs('Location').firstCall.args[1]));
+        passport.authenticate('google')(req, res, reject);
+      });
+    }
+
+    it('should ask for offline access without forcing consent for a signed-out user', async () => {
+      const location = await getGoogleRedirect(undefined);
+      assert.equal(location.searchParams.get('access_type'), 'offline');
+      assert.equal(location.searchParams.has('prompt'), false);
+    });
+
+    it('should not force consent for a logged-in user with a stored refresh token', async () => {
+      const location = await getGoogleRedirect({ tokens: [{ kind: 'google', accessToken: 'a', refreshToken: 'r' }] });
+      assert.equal(location.searchParams.get('access_type'), 'offline');
+      assert.equal(location.searchParams.has('prompt'), false);
+    });
+
+    it('should force consent for a logged-in user without a stored refresh token', async () => {
+      const location = await getGoogleRedirect({ tokens: [{ kind: 'google', accessToken: 'a' }] });
+      assert.equal(location.searchParams.get('access_type'), 'offline');
+      assert.equal(location.searchParams.get('prompt'), 'consent');
+    });
+
+    it('should force consent for a logged-in user linking Google for the first time', async () => {
+      const location = await getGoogleRedirect({ tokens: [] });
+      assert.equal(location.searchParams.get('prompt'), 'consent');
+    });
+  });
+
   describe('_saveOAuth2UserTokens Tests:', () => {
     let req;
     let userStub;

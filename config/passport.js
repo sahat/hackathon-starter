@@ -466,9 +466,11 @@ const googleStrategyConfig = new OAuth2Strategy(
         picture: googleProfile.picture,
         email: googleProfile.email_verified ? googleProfile.email : undefined,
       };
+      // Renewing the token of an already linked account is not a new link.
+      const alreadyLinked = sessionAlreadyLoggedIn && req.user.google === providerProfile.id;
       try {
         const user = await handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, sessionAlreadyLoggedIn, null, true);
-        if (sessionAlreadyLoggedIn && req.user.id === user.id) {
+        if (sessionAlreadyLoggedIn && req.user.id === user.id && !alreadyLinked) {
           req.flash('info', { msg: 'Google account has been linked.' });
         }
         return done(null, user);
@@ -484,8 +486,14 @@ const googleStrategyConfig = new OAuth2Strategy(
     }
   },
 );
-// Google only returns a refresh token with offline access and a consent prompt.
-googleStrategyConfig.authorizationParams = () => ({ access_type: 'offline', prompt: 'consent' });
+// Google returns a refresh token only when the user approves the app on the consent screen.
+// Show that screen to a logged-in user who has no stored refresh token, so Google issues a new one.
+googleStrategyConfig.authenticate = function (req, options) {
+  const googleToken = req.user && req.user.tokens.find((token) => token.kind === 'google');
+  const prompt = req.user && !googleToken?.refreshToken ? 'consent' : undefined;
+  return OAuth2Strategy.prototype.authenticate.call(this, req, { ...options, prompt });
+};
+googleStrategyConfig.authorizationParams = (options) => ({ access_type: 'offline', ...(options.prompt && { prompt: options.prompt }) });
 passport.use('google', googleStrategyConfig);
 refresh.use('google', googleStrategyConfig);
 
