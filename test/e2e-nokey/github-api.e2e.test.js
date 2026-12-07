@@ -16,7 +16,7 @@ async function gotoGithubWithRateLimitRetry(sharedPage, request) {
 
   const webserverLog = path.resolve(__dirname, '..', '..', 'tmp', 'playwright-webserver.log');
   const recentLog = fs.readFileSync(webserverLog, 'utf8');
-  const rateLimitRegex = /HttpError:\s*API rate limit exceeded for .* - https:\/\/docs\.github\.com/i;
+  const rateLimitRegex = /API rate limit exceeded for /i;
   if (isReplay) {
     throw new Error('Replay mode: GitHub page rendered Error. Ensure fixtures exist for all requests.');
   }

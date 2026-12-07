@@ -631,7 +631,6 @@ Required to run the project before your modifications
 | @langchain/textsplitters                | LangChain text splitters for RAG pipelines                            |
 | @lob/lob-typescript-sdk                 | Lob (USPS mailing / physical mailing service) library.                |
 | @node-rs/bcrypt                         | Library for hashing and salting user passwords.                       |
-| @octokit/rest                           | GitHub API library.                                                   |
 | @passport-js/passport-twitter           | X (Twitter) login support (OAuth 2).                                  |
 | @popperjs/core                          | Frontend js library for poppers and tooltips.                         |
 | @simplewebauthn/browser                 | WebAuthn frontend library (passkey / biometrics authentication)       |

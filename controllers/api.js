@@ -3,7 +3,6 @@ const path = require('node:path');
 const cheerio = require('cheerio');
 const multer = require('multer');
 const { OAuth } = require('oauth');
-const { Octokit } = require('@octokit/rest');
 const twilioClient = require('twilio')(process.env.TWILIO_SID, process.env.TWILIO_TOKEN);
 const validator = require('validator');
 const { Configuration: LobConfiguration, LetterEditable, LettersApi, ZipEditable, ZipLookupsApi } = require('@lob/lob-typescript-sdk');
@@ -154,6 +153,18 @@ exports.getScraping = async (req, res, next) => {
   }
 };
 
+// Calls the GitHub REST API. The token is optional for public data.
+async function githubRequest(path, token) {
+  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(`https://api.github.com${path}`, { headers });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || `GitHub API error ${response.status}`);
+  }
+  return data;
+}
+
 /**
  * GET /api/github
  * GitHub API Example.
@@ -168,37 +179,22 @@ exports.getGithub = async (req, res, next) => {
   }
   const githubToken = req.user && req.user.tokens && req.user.tokens.find((token) => token.kind === 'github') ? req.user.tokens.find((token) => token.kind === 'github').accessToken : null;
 
-  let github;
   let userInfo;
   let userRepos;
   let userEvents;
   if (githubToken) {
-    github = new Octokit({
-      auth: req.user.tokens.find((token) => token.kind === 'github').accessToken,
-    });
     try {
-      ({ data: userInfo } = await github.request('/user'));
-      ({ data: userRepos } = await github.repos.listForAuthenticatedUser({
-        per_page: limit,
-      }));
-      ({ data: userEvents } = await github.activity.listEventsForAuthenticatedUser({
-        username: userInfo.login,
-        per_page: limit,
-      }));
+      userInfo = await githubRequest('/user', githubToken);
+      userRepos = await githubRequest(`/user/repos?per_page=${limit}`, githubToken);
+      userEvents = await githubRequest(`/users/${encodeURIComponent(userInfo.login)}/events?per_page=${limit}`, githubToken);
     } catch (error) {
-      next(error);
+      return next(error);
     }
-  } else {
-    // If the user is not logged in or doesn't have a Github account
-    // we can still get some data from the public APIs such as some public repo infos
-    github = new Octokit();
   }
 
+  // Public repo info works without a GitHub token.
   try {
-    const { data: repo } = await github.repos.get({
-      owner: 'sahat',
-      repo: 'hackathon-starter',
-    });
+    const repo = await githubRequest('/repos/sahat/hackathon-starter', githubToken);
 
     res.render('api/github', {
       title: 'GitHub API',
