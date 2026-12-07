@@ -800,6 +800,30 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
+    it('Scenario 1b: Link flow - re-linking replaces the stored OAuth 1.0a token', async () => {
+      const existingUser = new User({
+        _id: new mongoose.Types.ObjectId(),
+        email: 'existing@example.com',
+        tokens: [
+          { kind: 'oauth1-provider', accessToken: 'old-token', tokenSecret: 'old-secret' },
+          { kind: 'other-provider', accessToken: 'other-token' },
+        ],
+      });
+      existingUser.save = sinon.stub().resolves();
+      req.user = existingUser;
+      userFindOneStub.resolves(existingUser);
+      userFindByIdStub.resolves(existingUser);
+
+      const result = await _handleAuthLogin(req, 'new-token', null, 'oauth1-provider', {}, { id: 'provider-user-id' }, true, 'new-secret', false);
+      assert.equal(result, existingUser);
+      assert.equal(existingUser.save.calledOnce, true);
+      assert.deepEqual(
+        result.tokens.filter((token) => token.kind === 'oauth1-provider'),
+        [{ kind: 'oauth1-provider', accessToken: 'new-token', tokenSecret: 'new-secret' }],
+      );
+      assert.equal(result.tokens.find((token) => token.kind === 'other-provider').accessToken, 'other-token');
+    });
+
     it('Scenario 2: Link flow - provider collision', (t, done) => {
       const currentUser = new User({
         _id: new mongoose.Types.ObjectId(),

@@ -83,7 +83,7 @@ async function handleAuthLogin(req, accessToken, refreshToken, providerName, par
     if (oauth2provider) {
       await saveOAuth2UserTokens(user, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
     } else {
-      user.tokens.push({ kind: providerName, accessToken, ...(tokenSecret && { tokenSecret }) });
+      user.tokens = [...user.tokens.filter((token) => token.kind !== providerName), { kind: providerName, accessToken, ...(tokenSecret && { tokenSecret }) }];
     }
     user[providerName] = providerProfile.id;
     user.profile.name = user.profile.name || providerProfile.name;
