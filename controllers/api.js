@@ -4,7 +4,6 @@ const cheerio = require('cheerio');
 const multer = require('multer');
 const { OAuth } = require('oauth');
 const { Octokit } = require('@octokit/rest');
-const stripe = require('stripe')(process.env.STRIPE_SKEY);
 const twilioClient = require('twilio')(process.env.TWILIO_SID, process.env.TWILIO_TOKEN);
 const googledrive = require('@googleapis/drive');
 const googlesheets = require('@googleapis/sheets');
@@ -496,39 +495,74 @@ exports.getSteam = async (req, res, next) => {
   }
 };
 
+const stripeItem = { name: 'Caramel Macchiato', amount: 395, currency: 'usd' };
+
+// Calls the Stripe REST API. Request bodies are form-encoded.
+async function stripeRequest(method, path, params) {
+  const response = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SKEY}` },
+    body: params && new URLSearchParams(params),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error?.message || `Stripe API error ${response.status}`);
+  }
+  return data;
+}
+
 /**
  * GET /api/stripe
- * Stripe API example.
+ * Stripe Checkout example without SDK.
+ * Stripe redirects back here with session_id after payment, or with canceled after a cancel.
  */
-exports.getStripe = (req, res) => {
+exports.getStripe = async (req, res) => {
+  const { session_id: sessionId, canceled } = req.query;
+  let session;
+  if (canceled) {
+    req.flash('info', { msg: 'Payment was canceled.' });
+  } else if (sessionId) {
+    // Only show the session to the browser that started it. The response has the buyer's details.
+    if (sessionId !== req.session.stripeSessionId) {
+      req.flash('errors', { msg: 'This Checkout Session does not belong to you.' });
+      return res.redirect('/api/stripe');
+    }
+    try {
+      session = await stripeRequest('GET', `checkout/sessions/${sessionId}`);
+    } catch (err) {
+      console.error(err);
+      req.flash('errors', { msg: err.message });
+    }
+  }
   res.render('api/stripe', {
     title: 'Stripe API',
-    publishableKey: process.env.STRIPE_PKEY,
+    stripeItem,
+    session,
   });
 };
 
 /**
  * POST /api/stripe
- * Make a payment.
+ * Creates a Checkout Session and redirects to the Stripe-hosted payment page.
  */
-exports.postStripe = (req, res) => {
-  const { stripeToken, stripeEmail } = req.body;
-  stripe.charges.create(
-    {
-      amount: 395,
-      currency: 'usd',
-      source: stripeToken,
-      description: stripeEmail,
-    },
-    (err) => {
-      if (err && err.type === 'StripeCardError') {
-        req.flash('errors', { msg: 'Your card has been declined.' });
-        return res.redirect('/api/stripe');
-      }
-      req.flash('success', { msg: 'Your card has been successfully charged.' });
-      res.redirect('/api/stripe');
-    },
-  );
+exports.postStripe = async (req, res) => {
+  try {
+    const session = await stripeRequest('POST', 'checkout/sessions', {
+      mode: 'payment',
+      'line_items[0][price_data][currency]': stripeItem.currency,
+      'line_items[0][price_data][unit_amount]': stripeItem.amount,
+      'line_items[0][price_data][product_data][name]': stripeItem.name,
+      'line_items[0][quantity]': 1,
+      success_url: `${process.env.BASE_URL}/api/stripe?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.BASE_URL}/api/stripe?canceled=true`,
+    });
+    req.session.stripeSessionId = session.id;
+    res.redirect(303, session.url);
+  } catch (err) {
+    console.error(err);
+    req.flash('errors', { msg: err.message });
+    res.redirect('/api/stripe');
+  }
 };
 
 // Twilio Sandbox numbers https://www.twilio.com/docs/iam/test-credentials

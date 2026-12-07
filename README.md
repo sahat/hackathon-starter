@@ -468,10 +468,11 @@ Next, create API keys for the services you enabled:
 
 **Stripe**
 
-- <a href="https://stripe.com/" target="_blank">Sign up</a> or log into your <a href="https://manage.stripe.com" target="_blank">dashboard</a>
-- Click on your profile and click on Account Settings
-- Then click on **API Keys**
-- Copy the **Secret Key**. and add this into `.env` file
+- <a href="https://dashboard.stripe.com/register" target="_blank">Sign up</a> or log into your <a href="https://dashboard.stripe.com" target="_blank">dashboard</a>
+- Open a sandbox from the account picker in the top left of the Dashboard. A sandbox only accepts <a href="https://docs.stripe.com/testing" target="_blank">test cards</a> and never moves real money.
+- Go to <a href="https://dashboard.stripe.com/apikeys" target="_blank">API keys</a> (or search for "API keys" in the Dashboard)
+- Copy the **Secret key** (it starts with `sk_test_`) and set it as `STRIPE_SKEY` in the `.env` file
+- The example sends the buyer to a Stripe-hosted Checkout page and back to `BASE_URL`, so make sure `BASE_URL` is the address people use to reach your app
 
 <hr>
 
@@ -674,7 +675,6 @@ Required to run the project before your modifications
 | pug                                     | Template engine for Express.                                          |
 | qr                                      | Generate and decode QR codes                                          |
 | sass                                    | Sass compiler to generate CSS with superpowers.                       |
-| stripe                                  | Official Stripe API library.                                          |
 | twilio                                  | Twilio API library.                                                   |
 | twitch-passport                         | Sign-in with Twitch plugin.                                           |
 | validator                               | A library of string validators and sanitizers.                        |
