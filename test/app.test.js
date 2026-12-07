@@ -92,6 +92,16 @@ describe('GET /random-url', () => {
   });
 });
 
+describe('QuickBooks link routes require login', () => {
+  ['/auth/quickbooks', '/auth/quickbooks/callback'].forEach((route) => {
+    it(`GET ${route} redirects to /login`, async () => {
+      const res = await realFetch(`${baseUrl}${route}`, { redirect: 'manual' });
+      assert.equal(res.status, 302);
+      assert.equal(res.headers.get('location'), '/login');
+    });
+  });
+});
+
 describe('Other core GET routes do not cause errors', () => {
   const routes = ['/logout', '/login/2fa', '/login/2fa/totp', '/login/webauthn-start', '/login/verify/testtoken', '/reset/testtoken', '/account', '/account/verify', '/account/verify/testtoken', '/account/2fa/totp/setup', '/account/webauthn/register', '/auth/failure'];
 

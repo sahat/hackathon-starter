@@ -408,8 +408,8 @@ app.get('/auth/steam', passport.authorize('steam-openid'));
 app.get('/auth/steam/callback', passport.authorize('steam-openid', { failureRedirect: '/auth/failure' }), (req, res) => {
   res.redirect(req.session.returnTo || '/');
 });
-app.get('/auth/quickbooks', passport.authorize('quickbooks'));
-app.get('/auth/quickbooks/callback', passport.authorize('quickbooks', { failureRedirect: '/auth/failure' }), (req, res) => {
+app.get('/auth/quickbooks', passportConfig.isAuthenticated, passport.authorize('quickbooks'));
+app.get('/auth/quickbooks/callback', passportConfig.isAuthenticated, passport.authorize('quickbooks', { failureRedirect: '/auth/failure' }), (req, res) => {
   res.redirect(req.session.returnTo || '/');
 });
 
