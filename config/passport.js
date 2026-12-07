@@ -60,7 +60,7 @@ passport.use(
  *     - Else link new OAuth account with currently logged-in user.
  * - User is not logged in.
  *   - Check if it's a returning user.
- *     - If returning user, sign in and we are done.
+ *     - If returning user, store the new tokens and sign in.
  *     - Else check if there is an existing account with user's email.
  *       - If there is, return an error message.
  *       - Else create a new account.
@@ -112,6 +112,12 @@ async function handleAuthLogin(req, accessToken, refreshToken, providerName, par
   // User is not logged in:
   const existingUser = await User.findOne({ [providerName]: { $eq: providerProfile.id } });
   if (existingUser) {
+    // Store this sign-in's tokens. The stored ones may be expired or revoked.
+    if (oauth2provider) {
+      return saveOAuth2UserTokens({ user: existingUser }, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
+    }
+    existingUser.tokens = [...existingUser.tokens.filter((token) => token.kind !== providerName), { kind: providerName, accessToken, ...(tokenSecret && { tokenSecret }) }];
+    await existingUser.save();
     return existingUser;
   }
   const normalizedEmail = providerProfile.email ? validator.normalizeEmail(providerProfile.email, { gmail_remove_dots: false }) : undefined;
