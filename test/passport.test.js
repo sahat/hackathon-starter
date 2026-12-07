@@ -193,6 +193,7 @@ describe('Passport Config', () => {
         path: '/auth/test_provider',
         user: {
           tokens: [],
+          markModified: sinon.spy(),
           save: sinon.stub().resolves(),
         },
       };
@@ -273,6 +274,10 @@ describe('Passport Config', () => {
         .then(() => {
           assert.equal(refreshStub.calledOnce, true);
           assert.equal(refreshStub.calledWith('test_provider', 'valid-refresh-token'), true);
+          assert.equal(req.user.tokens[0].accessToken, newAccessToken);
+          assert.equal(req.user.tokens[0].refreshToken, 'valid-refresh-token');
+          assert.equal(req.user.markModified.calledWith('tokens'), true);
+          assert.equal(req.user.save.calledOnce, true);
           assert.equal(next.calledOnce, true);
           assert.equal(res.redirect.called, false);
           done();
@@ -339,12 +344,115 @@ describe('Passport Config', () => {
       isAuthorized(req, res, next)
         .then(() => {
           assert.equal(refreshStub.calledOnce, true);
+          assert.equal(req.user.tokens[0].refreshToken, 'invalid-refresh-token');
+          assert.equal(req.user.save.called, false);
           assert.equal(res.redirect.calledOnce, true);
           assert.equal(res.redirect.calledWith('/auth/test_provider'), true);
           assert.equal(next.called, false);
           done();
         })
         .catch(done);
+    });
+
+    it('Scenario 8: should store a new refresh token when the refresh response includes one', async () => {
+      refreshStub.callsFake((provider, refreshToken, callback) => {
+        callback(null, 'new-access-token', 'new-refresh-token', { expires_in: 3600 });
+      });
+      req.user.tokens.push({
+        kind: 'test_provider',
+        accessToken: 'expired-token',
+        refreshToken: 'old-refresh-token',
+        refreshTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        accessTokenExpires: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+      });
+
+      await isAuthorized(req, res, next);
+      assert.equal(req.user.tokens[0].accessToken, 'new-access-token');
+      assert.equal(req.user.tokens[0].refreshToken, 'new-refresh-token');
+      assert.equal(req.user.tokens[0].refreshTokenExpires, undefined);
+      assert.equal(next.calledOnce, true);
+    });
+
+    it('Scenario 9: should mark refreshed tokens as modified on a user loaded from the database', async () => {
+      refreshStub.callsFake((provider, refreshToken, callback) => {
+        callback(null, 'new-access-token', null, { expires_in: 3600 });
+      });
+      const user = User.hydrate({
+        _id: new mongoose.Types.ObjectId(),
+        email: 'test@example.com',
+        tokens: [
+          {
+            kind: 'test_provider',
+            accessToken: 'expired-token',
+            refreshToken: 'valid-refresh-token',
+            accessTokenExpires: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+          },
+        ],
+      });
+      const saveStub = sinon.stub(user, 'save').resolves(user);
+      req.user = user;
+
+      await isAuthorized(req, res, next);
+      assert.equal(saveStub.calledOnce, true);
+      assert.equal(user.isModified('tokens'), true);
+      assert.equal(user.tokens[0].accessToken, 'new-access-token');
+      assert.equal(next.calledOnce, true);
+    });
+
+    it('Scenario 10: should drop the refresh token when the provider rejects it', async () => {
+      refreshStub.callsFake((provider, refreshToken, callback) => {
+        callback({ statusCode: 400, data: '{"error":"invalid_grant"}' });
+      });
+      req.user.tokens.push({
+        kind: 'test_provider',
+        accessToken: 'expired-token',
+        refreshToken: 'revoked-refresh-token',
+        refreshTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        accessTokenExpires: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+      });
+
+      await isAuthorized(req, res, next);
+      assert.equal(req.user.tokens[0].refreshToken, undefined);
+      assert.equal(req.user.tokens[0].refreshTokenExpires, undefined);
+      assert.equal(req.user.markModified.calledWith('tokens'), true);
+      assert.equal(req.user.save.calledOnce, true);
+      assert.equal(res.redirect.calledWith('/auth/test_provider'), true);
+      assert.equal(next.called, false);
+    });
+
+    it('Scenario 11: should set the refresh token expiry when the refresh response includes one', async () => {
+      refreshStub.callsFake((provider, refreshToken, callback) => {
+        callback(null, 'new-access-token', 'new-refresh-token', { expires_in: 3600, x_refresh_token_expires_in: 8640000 });
+      });
+      req.user.tokens.push({
+        kind: 'test_provider',
+        accessToken: 'expired-token',
+        refreshToken: 'old-refresh-token',
+        refreshTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        accessTokenExpires: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+      });
+
+      await isAuthorized(req, res, next);
+      const expiresInMs = new Date(req.user.tokens[0].refreshTokenExpires).getTime() - Date.now();
+      assert.ok(expiresInMs > 99 * 24 * 60 * 60 * 1000);
+      assert.equal(next.calledOnce, true);
+    });
+
+    it('Scenario 12: should drop the access token expiry when the refresh response has none', async () => {
+      refreshStub.callsFake((provider, refreshToken, callback) => {
+        callback(null, 'new-access-token', null, {});
+      });
+      req.user.tokens.push({
+        kind: 'test_provider',
+        accessToken: 'expired-token',
+        refreshToken: 'valid-refresh-token',
+        accessTokenExpires: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
+      });
+
+      await isAuthorized(req, res, next);
+      assert.equal(req.user.tokens[0].accessToken, 'new-access-token');
+      assert.equal(req.user.tokens[0].accessTokenExpires, undefined);
+      assert.equal(next.calledOnce, true);
     });
   });
 

@@ -957,14 +957,36 @@ exports.isAuthorized = async (req, res, next) => {
           req.user.tokens.forEach((tokenObject) => {
             if (tokenObject.kind === provider) {
               tokenObject.accessToken = newTokens.accessToken;
-              if (newTokens.params.expires_in) tokenObject.accessTokenExpires = new Date(Date.now() + newTokens.params.expires_in * 1000).toISOString();
+              if (newTokens.params.expires_in) {
+                tokenObject.accessTokenExpires = new Date(Date.now() + newTokens.params.expires_in * 1000).toISOString();
+              } else {
+                delete tokenObject.accessTokenExpires;
+              }
+              if (newTokens.refreshToken) {
+                tokenObject.refreshToken = newTokens.refreshToken;
+                const refreshTokenExpiresIn = newTokens.params.x_refresh_token_expires_in || newTokens.params.refresh_token_expires_in;
+                if (refreshTokenExpiresIn) {
+                  tokenObject.refreshTokenExpires = new Date(Date.now() + refreshTokenExpiresIn * 1000).toISOString();
+                } else {
+                  delete tokenObject.refreshTokenExpires;
+                }
+              }
             }
           });
 
+          // tokens is a plain Array, so Mongoose does not see in-place changes.
+          req.user.markModified('tokens');
           await req.user.save();
           return next();
         } catch (err) {
           console.log(err);
+          // The provider rejected the refresh token, so stop using it.
+          if (err.statusCode === 400 || err.statusCode === 401) {
+            delete token.refreshToken;
+            delete token.refreshTokenExpires;
+            req.user.markModified('tokens');
+            await req.user.save().catch((saveErr) => console.log(saveErr));
+          }
           return res.redirect(`/auth/${provider}`);
         }
       } else {
