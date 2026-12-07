@@ -4,7 +4,6 @@ const cheerio = require('cheerio');
 const multer = require('multer');
 const { OAuth } = require('oauth');
 const validator = require('validator');
-const { Configuration: LobConfiguration, LetterEditable, LettersApi, ZipEditable, ZipLookupsApi } = require('@lob/lob-typescript-sdk');
 
 /**
  * GET /api
@@ -1108,9 +1107,23 @@ exports.getPayPalCancel = (req, res) => {
  * Lob API example.
  */
 exports.getLob = async (req, res, next) => {
-  const config = new LobConfiguration({
-    username: process.env.LOB_KEY,
-  });
+  // Lob uses the API key as the Basic auth username with an empty password.
+  const auth = Buffer.from(`${process.env.LOB_KEY}:`).toString('base64');
+  const lobRequest = async (path, body) => {
+    const response = await fetch(`https://api.lob.com/v1${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        ...(body && { 'Content-Type': 'application/json' }),
+      },
+      body: body && JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error?.message || `Lob API error ${response.status}`);
+    }
+    return data;
+  };
 
   let recipientName;
   if (req.user) {
@@ -1134,11 +1147,11 @@ exports.getLob = async (req, res, next) => {
     address_country: 'US',
   };
 
-  const zipData = new ZipEditable({
+  const zipData = {
     zip_code: addressTo.address_zip,
-  });
+  };
 
-  const letterData = new LetterEditable({
+  const letterData = {
     use_type: 'operational',
     to: addressTo,
     from: addressFrom,
@@ -1148,24 +1161,22 @@ exports.getLob = async (req, res, next) => {
           Hello ${addressTo.name}, <p> We would like to welcome you to the community! Thanks for being a part of the team! <p><p> Cheer,<br>${addressFrom.name}
           </div></div></div></body></html>`,
     color: false,
-  });
+  };
 
   try {
-    const lettersApi = new LettersApi(config);
-    const zipDetails = await new ZipLookupsApi(config).lookup(zipData);
-    const uspsLetter = await lettersApi.create(letterData);
+    const zipDetails = await lobRequest('/us_zip_lookups', zipData);
+    const uspsLetter = await lobRequest('/letters', letterData);
     await new Promise((resolve) => setTimeout(resolve, 3100)); // wait for the PDF letter to be generated
 
     // Sometimes Lob's letter URL is invalid, takes longer and we need to retry
     let attempts = 0;
     while (attempts < 3) {
-      const urlToCheck = uspsLetter.url || uspsLetter._url;
-      const res = await fetch(urlToCheck, { method: 'GET' });
+      const res = await fetch(uspsLetter.url, { method: 'GET' });
       if (res.ok) break; // URL is reachable
       console.log(`Lob letter URL not valid, requesting again ... (${attempts + 1}/3)`);
       attempts += 1;
       await new Promise((resolve) => setTimeout(resolve, 5000)); //wait for 5 seconds before retry
-      const fresh = await lettersApi.get(uspsLetter.id);
+      const fresh = await lobRequest(`/letters/${encodeURIComponent(uspsLetter.id)}`);
       Object.assign(uspsLetter, fresh);
     }
 

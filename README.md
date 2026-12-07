@@ -629,7 +629,6 @@ Required to run the project before your modifications
 | @langchain/langgraph-checkpoint-mongodb | MongoDB-backed session/checkpoint persistence for the AI Agent        |
 | @langchain/mongodb                      | MongoDB integrations for LangChain                                    |
 | @langchain/textsplitters                | LangChain text splitters for RAG pipelines                            |
-| @lob/lob-typescript-sdk                 | Lob (USPS mailing / physical mailing service) library.                |
 | @node-rs/bcrypt                         | Library for hashing and salting user passwords.                       |
 | @passport-js/passport-twitter           | X (Twitter) login support (OAuth 2).                                  |
 | @popperjs/core                          | Frontend js library for poppers and tooltips.                         |

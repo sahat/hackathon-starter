@@ -6,12 +6,15 @@ block content
       i.far.fa-envelope.fa-sm.me-2
       | Lob API
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://lob.com/docs', target='_blank')
+    a.btn.btn-primary.w-100(href='https://docs.lob.com/#tag/Authentication', target='_blank')
       i.far.fa-check-square.fa-sm.me-2
-      | API Documentation
-    a.btn.btn-primary.w-100(href='https://github.com/lob/lob-node', target='_blank')
+      | Authentication
+    a.btn.btn-primary.w-100(href='https://docs.lob.com/#tag/Zip-Lookups/operation/zip_lookup', target='_blank')
       i.fas.fa-code.fa-sm.me-2
-      | Lob Node Docs
+      | ZIP Lookup API
+    a.btn.btn-primary.w-100(href='https://docs.lob.com/#tag/Letters/operation/letter_create', target='_blank')
+      i.fas.fa-code.fa-sm.me-2
+      | Letters API
     a.btn.btn-primary.w-100(href='https://dashboard.lob.com/register', target='_blank')
       i.fas.fa-cog.fa-sm.me-2
       | Create API Account
@@ -19,7 +22,7 @@ block content
   h3 Details of zip code: #{ zipDetails.zip_code }
   br
   p Note that Lob.com's test API key does not perform any verification, automatic correction, or standardization for addresses. The responses from their test API will always be the response for
-    a(href='https://lob.com/docs#us-verification-test-environment', target='_blank')
+    a(href='https://docs.lob.com/#section/US-Verifications-Test-Env', target='_blank')
       |
       | PO BOX 720114, San Francisco, CA 94172-0114
   br
