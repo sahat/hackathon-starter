@@ -621,8 +621,6 @@ Required to run the project before your modifications
 | Package                                 | Description                                                           |
 | --------------------------------------- | --------------------------------------------------------------------- |
 | @fortawesome/fontawesome-free           | Symbol and Icon library.                                              |
-| @googleapis/drive                       | Google Drive API integration library.                                 |
-| @googleapis/sheets                      | Google Sheets API integration library.                                |
 | @huggingface/inference                  | Client library for Hugging Face Inference providers                   |
 | @keyv/mongo                             | MongoDB storage adapter for Keyv                                      |
 | @langchain/core                         | Base LangChain abstractions and Expression Language                   |

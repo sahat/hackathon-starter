@@ -5,8 +5,6 @@ const multer = require('multer');
 const { OAuth } = require('oauth');
 const { Octokit } = require('@octokit/rest');
 const twilioClient = require('twilio')(process.env.TWILIO_SID, process.env.TWILIO_TOKEN);
-const googledrive = require('@googleapis/drive');
-const googlesheets = require('@googleapis/sheets');
 const validator = require('validator');
 const { Configuration: LobConfiguration, LetterEditable, LettersApi, ZipEditable, ZipLookupsApi } = require('@lob/lob-typescript-sdk');
 
@@ -1228,67 +1226,54 @@ exports.getGoogleMaps = (req, res) => {
   });
 };
 
-exports.getGoogleDrive = (req, res) => {
+exports.getGoogleDrive = async (req, res) => {
   const token = req.user.tokens.find((token) => token.kind === 'google');
-  const authObj = new googledrive.auth.OAuth2({
-    access_type: 'offline',
-  });
-  authObj.setCredentials({
-    access_token: token.accessToken,
-  });
-  const drive = googledrive.drive({
-    version: 'v3',
-    auth: authObj,
-  });
-
   const errorMsgPermission = 'Missing Google Drive access permission. Please unlink and relink your Google account with sufficient permissions under your account settings.';
   const errorMsgGeneric = 'There was an error while fetching Google Drive data.';
-  drive.files.list({ fields: 'files(iconLink, webViewLink, name)' }, (err, response) => {
-    if (err) {
-      console.error('Google Drive API Error:', err);
-      const msg = err.message === 'Insufficient Permission' ? errorMsgPermission : errorMsgGeneric;
-      req.flash('errors', { msg });
-      return res.redirect('/api');
-    }
+  try {
+    const response = await fetch('https://www.googleapis.com/drive/v3/files?fields=files(iconLink,webViewLink,name)', {
+      headers: { Authorization: `Bearer ${token.accessToken}` },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
     res.render('api/google-drive', {
       title: 'Google Drive API',
-      files: response.data.files,
+      files: data.files,
     });
-  });
+  } catch (err) {
+    console.error('Google Drive API Error:', err);
+    const msg = err.message === 'Insufficient Permission' ? errorMsgPermission : errorMsgGeneric;
+    req.flash('errors', { msg });
+    res.redirect('/api');
+  }
 };
 
-exports.getGoogleSheets = (req, res) => {
+exports.getGoogleSheets = async (req, res) => {
   const token = req.user.tokens.find((token) => token.kind === 'google');
-  const authObj = new googlesheets.auth.OAuth2({
-    access_type: 'offline',
-  });
-  authObj.setCredentials({
-    access_token: token.accessToken,
-  });
-
-  const sheets = googlesheets.sheets({
-    version: 'v4',
-    auth: authObj,
-  });
 
   const url = 'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0';
   const re = /spreadsheets\/d\/([a-zA-Z0-9-_]+)/;
   const id = url.match(re)[1];
+  const range = encodeURIComponent('Class Data!A1:F');
 
   const errorMsgPermission = 'Missing Google sheets access permission. Please unlink and relink your Google account with sufficient permissions under your account settings.';
   const errorMsgGeneric = 'There was an error while fetching Google Sheets data.';
-  sheets.spreadsheets.values.get({ spreadsheetId: id, range: 'Class Data!A1:F' }, (err, response) => {
-    if (err) {
-      console.error('Google Sheets API Error:', err);
-      const msg = err.message === 'Insufficient Permission' ? errorMsgPermission : errorMsgGeneric;
-      req.flash('errors', { msg });
-      return res.redirect('/api');
-    }
+  try {
+    const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${range}`, {
+      headers: { Authorization: `Bearer ${token.accessToken}` },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
     res.render('api/google-sheets', {
       title: 'Google Sheets API',
-      values: response.data.values,
+      values: data.values,
     });
-  });
+  } catch (err) {
+    console.error('Google Sheets API Error:', err);
+    const msg = err.message === 'Insufficient Permission' ? errorMsgPermission : errorMsgGeneric;
+    req.flash('errors', { msg });
+    res.redirect('/api');
+  }
 };
 
 /**
