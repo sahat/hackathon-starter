@@ -79,11 +79,10 @@ async function handleAuthLogin(req, accessToken, refreshToken, providerName, par
     if (existingUser && existingUser.id !== req.user.id) {
       throw new Error('PROVIDER_COLLISION');
     }
-    let user;
+    const user = await User.findById(req.user.id);
     if (oauth2provider) {
-      user = await saveOAuth2UserTokens(req, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
+      await saveOAuth2UserTokens(user, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
     } else {
-      user = await User.findById(req.user.id);
       user.tokens.push({ kind: providerName, accessToken, ...(tokenSecret && { tokenSecret }) });
     }
     user[providerName] = providerProfile.id;
@@ -114,7 +113,7 @@ async function handleAuthLogin(req, accessToken, refreshToken, providerName, par
   if (existingUser) {
     // Store this sign-in's tokens. The stored ones may be expired or revoked.
     if (oauth2provider) {
-      return saveOAuth2UserTokens({ user: existingUser }, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
+      return saveOAuth2UserTokens(existingUser, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
     }
     existingUser.tokens = [...existingUser.tokens.filter((token) => token.kind !== providerName), { kind: providerName, accessToken, ...(tokenSecret && { tokenSecret }) }];
     await existingUser.save();
@@ -135,7 +134,7 @@ async function handleAuthLogin(req, accessToken, refreshToken, providerName, par
   user[providerName] = providerProfile.id;
   req.user = user;
   if (oauth2provider) {
-    await saveOAuth2UserTokens(req, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
+    await saveOAuth2UserTokens(user, accessToken, refreshToken, params.expires_in, refreshTokenExpiration, providerName, tokenConfig);
   } else {
     user.tokens.push({ kind: providerName, accessToken, ...(tokenSecret && { tokenSecret }) });
   }
@@ -195,13 +194,8 @@ function authError2Flash(err, req, done, providerDisplayName) {
  * If no tokens exists:
  *    - Creates new token entry with provided tokens and expirations
  */
-async function saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig = {}) {
+async function saveOAuth2UserTokens(user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig = {}) {
   try {
-    let user = await User.findById(req.user._id);
-    if (!user) {
-      // If user is not found in DB, use the one from the request because we are creating a new user
-      ({ user } = req);
-    }
     const providerToken = user.tokens.find((token) => token.kind === providerName);
     if (providerToken) {
       providerToken.accessToken = accessToken;
@@ -796,7 +790,8 @@ const quickbooksStrategyConfig = new OAuth2Strategy(
   },
   async (req, accessToken, refreshToken, params, profile, done) => {
     try {
-      const user = await saveOAuth2UserTokens(req, accessToken, refreshToken, params.expires_in, params.x_refresh_token_expires_in, 'quickbooks', { quickbooks: req.query.realmId });
+      const user = await User.findById(req.user.id);
+      await saveOAuth2UserTokens(user, accessToken, refreshToken, params.expires_in, params.x_refresh_token_expires_in, 'quickbooks', { quickbooks: req.query.realmId });
       req.flash('info', { msg: 'Quickbooks account has been linked.' });
       return done(null, user);
     } catch (err) {

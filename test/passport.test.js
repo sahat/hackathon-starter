@@ -383,7 +383,7 @@ describe('Passport Config', () => {
       const providerName = 'quickbooks';
       const tokenConfig = { quickbooks: 'some-realm-id' };
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
           assert.equal(req.user.tokens.length, 1);
           assert.partialDeepStrictEqual(req.user.tokens[0], {
@@ -412,7 +412,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = null;
       const providerName = 'google';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens.length, 1);
           assert.equal(req.user.tokens[0].accessToken, 'new-access-token');
@@ -429,7 +429,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = 31536000;
       const providerName = 'quickbooks';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens[0].refreshToken, 'refresh-token');
           {
@@ -455,7 +455,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = null;
       const providerName = 'google';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens[0].refreshToken, 'existing-refresh-token');
           done();
@@ -470,7 +470,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = 8726400;
       const providerName = 'quickbooks';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           const expectedAccessExpiration = new Date(Date.now() + accessTokenExpiration * 1000).toISOString();
           const expectedRefreshExpiration = new Date(Date.now() + refreshTokenExpiration * 1000).toISOString();
@@ -492,7 +492,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = null;
       const providerName = 'test_provider';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens[0].accessToken, 'access-token');
           assert.equal(req.user.tokens[0].accessTokenExpires, undefined);
@@ -508,7 +508,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = null;
       const providerName = 'test_provider';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens[0].refreshToken, 'refresh-token');
           assert.equal(req.user.tokens[0].refreshTokenExpires, undefined);
@@ -531,7 +531,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = null;
       const providerName = 'test_provider';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens[0].accessTokenExpires, undefined);
           done();
@@ -554,7 +554,7 @@ describe('Passport Config', () => {
       const refreshTokenExpiration = null;
       const providerName = 'test_provider';
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName)
         .then(() => {
           assert.equal(req.user.tokens[0].refreshTokenExpires, undefined);
           assert.notEqual(req.user.tokens[0].accessTokenExpires, undefined);
@@ -571,7 +571,7 @@ describe('Passport Config', () => {
       const providerName = 'quickbooks';
       const tokenConfig = { quickbooks: 'some-realm-id' };
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
           assert.equal(req.user.tokens[0].kind, 'quickbooks');
           assert.equal(req.user.quickbooks, 'some-realm-id');
@@ -589,10 +589,9 @@ describe('Passport Config', () => {
       const providerName = 'quickbooks';
       const tokenConfig = { quickbooks: 'some-realm-id' };
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
-          // Verify that findById was called with the correct user ID
-          assert.equal(userStub.calledWith(req.user._id), true);
+          assert.equal(userStub.called, false);
 
           // Verify that the token was saved to the correct user
           assert.partialDeepStrictEqual(req.user.tokens[0], {
@@ -632,7 +631,7 @@ describe('Passport Config', () => {
       const providerName = 'google';
       const tokenConfig = {};
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
           assert.equal(req.user.tokens.length, 3);
           assert.equal(req.user.tokens.find((t) => t.kind === 'facebook').accessToken, 'facebook-token');
@@ -651,7 +650,7 @@ describe('Passport Config', () => {
       const providerName = 'quickbooks';
       const tokenConfig = {};
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then(() => {
           const token = req.user.tokens[0];
 
@@ -689,10 +688,6 @@ describe('Passport Config', () => {
       newUser.save = sinon.stub().resolves();
       newUser.markModified = sinon.spy();
 
-      // Simulate the case where findById returns null (user not in database yet)
-      userStub.restore(); // Remove the previous stub
-      userStub = sinon.stub(User, 'findById').resolves(null);
-
       req.user = newUser;
 
       const accessToken = 'new-google-token';
@@ -702,7 +697,7 @@ describe('Passport Config', () => {
       const providerName = 'google';
       const tokenConfig = {};
 
-      _saveOAuth2UserTokens(req, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
+      _saveOAuth2UserTokens(req.user, accessToken, refreshToken, accessTokenExpiration, refreshTokenExpiration, providerName, tokenConfig)
         .then((savedUser) => {
           assert.ok(Array.isArray(savedUser.tokens));
           assert.equal(savedUser.tokens.length, 1);
@@ -785,8 +780,6 @@ describe('Passport Config', () => {
 
       // No existing user with this provider ID (collision check passes)
       userFindOneStub.resolves(null);
-
-      // findById returns the existing user for saveOAuth2UserTokens
       userFindByIdStub.resolves(existingUser);
 
       _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, true, null, true)
@@ -795,7 +788,7 @@ describe('Passport Config', () => {
           assert.deepEqual(userFindOneStub.firstCall.args[0], {
             google: { $eq: 'google-provider-id-123' },
           });
-          assert.equal(userFindByIdStub.calledOnce, true);
+          assert.equal(userFindByIdStub.calledOnceWith(existingUser.id), true);
           assert.equal(result.google, 'google-provider-id-123');
           assert.equal(result.profile.name, 'Old Name'); // Fallback keeps existing
           assert.equal(result.profile.gender, 'male'); // Fallback assigns new
@@ -862,11 +855,10 @@ describe('Passport Config', () => {
       existingUser.save = sinon.stub().resolves();
       existingUser.markModified = sinon.spy();
       userFindOneStub.resolves(existingUser);
-      userFindByIdStub.resolves(existingUser);
 
       const result = await _handleAuthLogin(req, 'new-access-token', 'new-refresh-token', 'oauth2-provider', { expires_in: 3600 }, { id: 'provider-user-id' }, false, null, true, {}, 86400);
       assert.deepEqual(userFindOneStub.firstCall.args[0], { 'oauth2-provider': { $eq: 'provider-user-id' } });
-      assert.equal(userFindByIdStub.calledOnceWith(existingUser._id), true);
+      assert.equal(userFindByIdStub.called, false);
       assert.equal(result, existingUser);
       assert.equal(existingUser.save.calledOnce, true);
       const tokens = result.tokens.filter((token) => token.kind === 'oauth2-provider');
@@ -887,7 +879,6 @@ describe('Passport Config', () => {
       existingUser.save = sinon.stub().resolves();
       existingUser.markModified = sinon.spy();
       userFindOneStub.resolves(existingUser);
-      userFindByIdStub.resolves(existingUser);
 
       const result = await _handleAuthLogin(req, 'new-access-token', undefined, 'oauth2-provider', { expires_in: 3600 }, { id: 'provider-user-id' }, false, null, true);
       const token = result.tokens.find((t) => t.kind === 'oauth2-provider');
@@ -928,7 +919,6 @@ describe('Passport Config', () => {
       existingUser.save = sinon.stub().rejects(new Error('save failed'));
       existingUser.markModified = sinon.spy();
       userFindOneStub.resolves(existingUser);
-      userFindByIdStub.resolves(existingUser);
 
       await assert.rejects(_handleAuthLogin(req, 'new-access-token', null, 'oauth2-provider', { expires_in: 3600 }, { id: 'provider-user-id' }, false, null, true), /save failed/);
       assert.equal(req.user, null);
@@ -1017,9 +1007,6 @@ describe('Passport Config', () => {
       userFindOneStub.resolves(null);
       validatorStub.returns('jane@example.com');
 
-      // findById returns null (new user not yet in DB)
-      userFindByIdStub.resolves(null);
-
       // Stub User.prototype.save and markModified
       UserSaveStub = sinon.stub(User.prototype, 'save').resolves();
       UserMarkModifiedStub = sinon.stub(User.prototype, 'markModified');
@@ -1034,7 +1021,7 @@ describe('Passport Config', () => {
             email: { $eq: 'jane@example.com' },
           });
           assert.equal(validatorStub.calledOnce, true);
-          assert.equal(userFindByIdStub.calledOnce, true);
+          assert.equal(userFindByIdStub.called, false);
           assert.ok(req.user instanceof User);
           assert.equal(req.user.email, 'jane@example.com');
           assert.equal(req.user.google, 'google-provider-id-456');
@@ -1066,7 +1053,6 @@ describe('Passport Config', () => {
       // No user found by provider ID, no user found by normalized email
       userFindOneStub.resolves(null);
       validatorStub.returns('bob.johnson+test@gmail.com');
-      userFindByIdStub.resolves(null);
 
       UserSaveStub = sinon.stub(User.prototype, 'save').resolves();
       UserMarkModifiedStub = sinon.stub(User.prototype, 'markModified');
@@ -1080,7 +1066,7 @@ describe('Passport Config', () => {
           assert.deepEqual(userFindOneStub.secondCall.args[0], {
             email: { $eq: 'bob.johnson+test@gmail.com' },
           });
-          assert.equal(userFindByIdStub.calledOnce, true);
+          assert.equal(userFindByIdStub.called, false);
           assert.equal(req.user.email, 'bob.johnson+test@gmail.com');
           assert.equal(result, req.user);
           done();
@@ -1147,7 +1133,7 @@ describe('Passport Config', () => {
 
       // No collision with existing user
       userFindOneStub.resolves(null);
-      userFindByIdStub.resolves(null);
+      userFindByIdStub.resolves(existingUser);
 
       UserSaveStub = sinon.stub(User.prototype, 'save').resolves();
       UserMarkModifiedStub = sinon.stub(User.prototype, 'markModified');
