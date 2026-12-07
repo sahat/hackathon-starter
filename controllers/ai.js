@@ -7,7 +7,6 @@ const { MongoDBAtlasVectorSearch, MongoDBAtlasSemanticCache } = require('@langch
 const { ChatGroq } = require('@langchain/groq');
 const { HumanMessage } = require('@langchain/core/messages');
 const { Document } = require('@langchain/core/documents');
-const { HfInference, InferenceClientProviderApiError } = require('@huggingface/inference');
 const { MongoClient } = require('mongodb');
 const Keyv = require('keyv').default;
 const KeyvMongo = require('@keyv/mongo').default;
@@ -73,7 +72,7 @@ async function loadPdfDocuments(filePath) {
 const RETRY_STATUS_NO_RETRY = [400, 401, 402, 403, 404, 405, 406, 407, 409];
 
 /**
- * Decide whether an error from the HF client should short-circuit retries.
+ * Decide whether an embeddings error should stop the retries.
  * Mirrors the rules in @langchain/core's defaultFailedAttemptHandler
  */
 function isNonRetryableError(err) {
@@ -84,10 +83,9 @@ function isNonRetryableError(err) {
   if (typeof err.name === 'string' && err.name === 'AbortError') return true;
   if (err.code === 'ECONNABORTED') return true;
   if (err?.error?.code === 'insufficient_quota') return true;
-  if (err instanceof InferenceClientProviderApiError) {
-    const status = err.httpResponse?.status;
-    if (typeof status === 'number' && RETRY_STATUS_NO_RETRY.includes(status)) return true;
-  }
+  // Workers AI daily free allowance used up. Retries fail until the 00:00 UTC reset.
+  if (err.cfErrorCode === 3036) return true;
+  if (typeof err.status === 'number' && RETRY_STATUS_NO_RETRY.includes(err.status)) return true;
   return false;
 }
 
@@ -104,9 +102,8 @@ async function withRetry(fn, { maxRetries = 6, minTimeoutMs = 1000, factor = 2 }
       if (isNonRetryableError(err) || attempt >= maxRetries) throw err;
       const delay = Math.round(minTimeoutMs * factor ** attempt);
       const totalTries = maxRetries + 1;
-      const status = err instanceof InferenceClientProviderApiError ? err.httpResponse?.status : null;
-      const statusLabel = status ? `HTTP ${status}` : err.name && err.name !== 'Error' ? err.name : 'transient error';
-      console.warn(`[HuggingFaceEmbeddings] ${statusLabel} from Hugging Face; retrying in ${delay}ms (attempt ${attempt + 2}/${totalTries}).`);
+      const statusLabel = err.status ? `HTTP ${err.status}` : err.name && err.name !== 'Error' ? err.name : 'transient error';
+      console.warn(`[CloudflareEmbeddings] ${statusLabel} from Cloudflare Workers AI; retrying in ${delay}ms (attempt ${attempt + 2}/${totalTries}).`);
       await new Promise((r) => setTimeout(r, delay));
       attempt += 1;
     }
@@ -114,20 +111,38 @@ async function withRetry(fn, { maxRetries = 6, minTimeoutMs = 1000, factor = 2 }
 }
 
 /**
- * Minimal replacement for @langchain/community's HuggingFaceInferenceEmbeddings.
- *
- * Returns an object with embedDocuments(texts) and embedQuery(text) that
- * MongoDBAtlasVectorSearch and our createCachedEmbeddings wrapper consume.
- * Uses @huggingface/inference directly so we don't need the @langchain/community
- * package. Behavior matches @langchain/community's implementation.
+ * Embeddings client for the Cloudflare Workers AI REST API.
+ * Returns embedDocuments(texts) and embedQuery(text) for MongoDBAtlasVectorSearch and createCachedEmbeddings.
  */
-function createHuggingFaceEmbeddings({ apiKey, model, provider }) {
-  const hf = new HfInference(apiKey);
+function createCloudflareEmbeddings({ accountId, apiToken, model }) {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
   const clean = (texts) => texts.map((t) => t.replace(/\n/g, ' '));
-  const callFeatureExtraction = (inputs) => withRetry(() => hf.featureExtraction({ model, inputs, provider }));
+  const callEmbeddingModel = (texts) =>
+    withRetry(async () => {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiToken}`,
+        },
+        // cls pooling gives more accurate BGE embeddings than the default mean pooling.
+        // Other models ignore this option.
+        body: JSON.stringify({ text: texts, pooling: 'cls' }),
+        signal: AbortSignal.timeout(60000),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        const cfError = data.errors?.[0];
+        const err = new Error(cfError?.message || `Workers AI API Error: ${response.status}`);
+        err.status = response.status;
+        err.cfErrorCode = cfError?.code;
+        throw err;
+      }
+      return data.result.data;
+    });
   return {
-    embedQuery: (text) => callFeatureExtraction(clean([text])).then((res) => res[0]),
-    embedDocuments: (texts) => callFeatureExtraction(clean(texts)),
+    embedQuery: (text) => callEmbeddingModel(clean([text])).then((res) => res[0]),
+    embedDocuments: (texts) => callEmbeddingModel(clean(texts)),
   };
 }
 
@@ -460,20 +475,20 @@ exports.postRagIngest = async (req, res) => {
         }));
 
         // Create embeddings and store them in MongoDB
-        // Use @huggingface/inference via the createHuggingFaceEmbeddings helper
+        // Use Cloudflare Workers AI via the createCloudflareEmbeddings helper
         // as the hosted embedding model provider. You can swap to a different
-        // provider by replacing createHuggingFaceEmbeddings (e.g. with one backed
+        // provider by replacing createCloudflareEmbeddings (e.g. with one backed
         // by OpenAIEmbeddings or another LangChain embeddings class).
         // If you change your embedding model, you would need to reprocess all your
         // files and recreate the vector index if the embedding dimensions are different.
-        const embeddings = createHuggingFaceEmbeddings({
-          apiKey: process.env.HUGGINGFACE_KEY,
-          model: process.env.HUGGINGFACE_EMBEDDING_MODEL,
-          provider: process.env.HUGGINGFACE_PROVIDER,
+        const embeddings = createCloudflareEmbeddings({
+          accountId: process.env.CF_ACCOUNT_ID,
+          apiToken: process.env.CF_AUTH_TOKEN,
+          model: process.env.CLOUDFLARE_EMBEDDING_MODEL,
         });
 
         // Wrap embeddings with per-document caching layer
-        const cachedEmbeddings = createCachedEmbeddings(embeddings, process.env.HUGGINGFACE_EMBEDDING_MODEL);
+        const cachedEmbeddings = createCachedEmbeddings(embeddings, process.env.CLOUDFLARE_EMBEDDING_MODEL);
 
         // Create embeddings and add them to MongoDB
         await MongoDBAtlasVectorSearch.fromDocuments(chunksWithMetadata, cachedEmbeddings, {
@@ -580,14 +595,14 @@ exports.postRagAsk = async (req, res) => {
     // an embedding, which is then passed to MongoDBAtlasVectorSearch. This enables
     // the system to perform a similarity search against stored document embeddings,
     // retrieving the most relevant chunks based on meaning rather than exact keywords.
-    const embeddings = createHuggingFaceEmbeddings({
-      apiKey: process.env.HUGGINGFACE_KEY,
-      model: process.env.HUGGINGFACE_EMBEDDING_MODEL,
-      provider: process.env.HUGGINGFACE_PROVIDER,
+    const embeddings = createCloudflareEmbeddings({
+      accountId: process.env.CF_ACCOUNT_ID,
+      apiToken: process.env.CF_AUTH_TOKEN,
+      model: process.env.CLOUDFLARE_EMBEDDING_MODEL,
     });
 
     // Wrap embeddings with per-document caching layer
-    const cachedEmbeddings = createCachedEmbeddings(embeddings, process.env.HUGGINGFACE_EMBEDDING_MODEL);
+    const cachedEmbeddings = createCachedEmbeddings(embeddings, process.env.CLOUDFLARE_EMBEDDING_MODEL);
 
     const vectorStore = new MongoDBAtlasVectorSearch(cachedEmbeddings, {
       collection,

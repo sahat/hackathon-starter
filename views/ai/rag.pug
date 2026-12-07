@@ -10,9 +10,9 @@ block content
     a.btn.btn-primary.w-100(href='https://groq.com/', target='_blank')
       i.fas.fa-hexagon-nodes.fa-sm.me-2
       | Groq (Serverless LLM) Inference API
-    a.btn.btn-primary.w-100(href='https://huggingface.co/docs/api-inference/index', target='_blank')
+    a.btn.btn-primary.w-100(href='https://developers.cloudflare.com/workers-ai/', target='_blank')
       i.fas.fa-arrow-up-1-9.fa-sm.me-2
-      | Hugging Face Inference API
+      | Cloudflare Workers AI API
     a.btn.btn-primary.w-100(href='https://www.mongodb.com/docs/atlas/atlas-vector-search/', target='_blank')
       i.fas.fa-database.fa-sm.me-2
       | MongoDB Vector Search
@@ -114,7 +114,7 @@ block content
               | You can start with this base RAG implementation and extend it for your project, allowing you to focus on your business logic rather than boilerplate code. For this implementation, we are using:
               ul
                 li LangChain.js 🦜️🔗 for the pipeline and integrations
-                li BAAI/bge-small-en-v1.5 embedding model through the Hugging Face 🤗 Inference API
+                li BAAI/bge-small-en-v1.5 embedding model through the Cloudflare Workers AI API
                 li openai/gpt-oss-120b hosted by Groq as the LLM
                 li PDF.js for extracting text from PDF files
                 li MongoDB Atlas Vector Search as the vector DB for RAG document storage and LLM caching
@@ -124,7 +124,7 @@ block content
             p
               | The commented source code, including helper functions, is in controllers/ai.js
           .col-md-7.text-center
-            img.img-fluid.w-100.rounded.mx-auto.d-block(src='https://i.imgur.com/o8xb3JM.png', alt='RAG Demo Block Diagram')
+            img.img-fluid.w-100.rounded.mx-auto.d-block(src='https://i.imgur.com/YT8iMZf.png', alt='RAG Demo Block Diagram')
     hr.border-primary.my-4
     style.
       .response-box {

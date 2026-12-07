@@ -67,7 +67,7 @@ const SENSITIVE_FIELDS = new Set([
 const INCLUDE_ENV_VAR = ['discordBotToken'];
 
 // Add name of env variables that are in .env.example that would never contain a secret value
-const IGNORE_ENV_EXAMPLE_KEYS = ['BASE_URL', 'SITE_CONTACT_EMAIL', 'TRANSACTION_EMAIL', 'TWILIO_FROM_NUMBER', 'GROQ_MODEL', 'GROQ_VISION', 'GROQ_MODEL_PROMPT_GUARD', 'HUGGINGFACE_EMBEDDING_MODEL', 'HUGGINGFACE_PROVIDER'];
+const IGNORE_ENV_EXAMPLE_KEYS = ['BASE_URL', 'SITE_CONTACT_EMAIL', 'TRANSACTION_EMAIL', 'TWILIO_FROM_NUMBER', 'GROQ_MODEL', 'GROQ_VISION', 'GROQ_MODEL_PROMPT_GUARD', 'CLOUDFLARE_EMBEDDING_MODEL'];
 
 // Add strings that are placeholders in .env.example or not a secret
 // You don't need to include strings that are in IGNORE_ENV_EXAMPLE_KEYS
@@ -84,8 +84,7 @@ const IGNORE_ENV_EXAMPLE_VALUES = [
   'openai/gpt-oss-120b',
   'qwen/qwen3.8-27b',
   'openai/gpt-oss-safeguard-20b',
-  'BAAI/bge-small-en-v1.5',
-  'hf-inference',
+  '@cf/baai/bge-small-en-v1.5',
   'hackathon-starter',
 ];
 

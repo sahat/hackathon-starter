@@ -4,9 +4,9 @@ const path = require('path');
 const { MongoClient } = require('mongodb');
 
 // The RAG e2e test depends on MongoDB Atlas vector-search indexing + live
-// Groq / HuggingFace APIs and waits up to 60s for the vector index to
+// Groq / Cloudflare Workers AI APIs and waits up to 60s for the vector index to
 // become ready before asking a question. nock CAN intercept the underlying
-// fetch + Groq + HuggingFace HTTP calls, but the test's index-readiness
+// fetch + Groq + Workers AI HTTP calls, but the test's index-readiness
 // wait + multi-stage pipeline doesn't translate well to static recorded
 // fixtures. The skip is about pipeline complexity, not capability.
 if (process.env.API_MODE) {

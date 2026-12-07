@@ -91,7 +91,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
   - AI Agent ReAct (Reasoning + Acting) with tool calling, MongoDB session persistence, and input guardrails
   - RAG with semantic and embedding caching
   - Text and Image LLMs - GPT-OSS, Qwen3.8
-  - Support for a range of foundational and embedding models (Qwen, DeepSeek, Kimi, MiniMax, OpenAI OSS, Mistral, Sentence Transformers, etc.) via LangChain, Groq, and Hugging Face
+  - Support for a range of foundational and embedding models (Qwen, DeepSeek, Kimi, MiniMax, OpenAI OSS, Mistral, Sentence Transformers, etc.) via LangChain, Groq, and Cloudflare Workers AI
 - **API Examples**
   - **Backoffice:** Lob (USPS Mail), Paypal, Quickbooks, Stripe, Twilio (text messaging)
   - **Data, Media & Entertainment:** Alpha Vantage (stocks and finance info) with ChartJS, Github, Foursquare, iTunes Search (music), Open Library (books), PubChem (chemical information), TVmaze (TV shows), Twitch, Tumblr (OAuth 1.0a example), Steam (OpenID), Web Scraping, GIPHY, Wikipedia
@@ -373,13 +373,15 @@ Next, create API keys for the services you enabled:
 
 <hr>
 
-<img src="https://i.imgur.com/OEVF7HK.png" height="75">
+<img src="https://i.imgur.com/G1GIiAy.png" height="50">
 
-**Hugging Face**
+**Cloudflare Workers AI**
 
-- Go to <a href="https://huggingface.co" target="_blank">https://huggingface.co</a> and create an account.
-- Go to your Account Settings and create a new Access Token. Make sure you have granted the **"Make calls to Inference Provider"** permission to your token.
-- Add your token as `HUGGINGFACE_KEY` to your `.env` file or as an environment variable.
+- Go to <a href="https://dash.cloudflare.com/sign-up" target="_blank">https://dash.cloudflare.com/sign-up</a> and create a free account.
+- In the Cloudflare dashboard, go to the **Workers AI** page and select **Use REST API**.
+- Select **Create a Workers AI API Token** and create the token with the prefilled permissions. A custom token needs the **Account** > **Workers AI** > **Read** permission.
+- Add the token as `CF_AUTH_TOKEN` to your `.env` file or as an environment variable.
+- Copy the **Account ID** from the same page and add it as `CF_ACCOUNT_ID`.
 
 <hr>
 
@@ -621,7 +623,6 @@ Required to run the project before your modifications
 | Package                                 | Description                                                           |
 | --------------------------------------- | --------------------------------------------------------------------- |
 | @fortawesome/fontawesome-free           | Symbol and Icon library.                                              |
-| @huggingface/inference                  | Client library for Hugging Face Inference providers                   |
 | @keyv/mongo                             | MongoDB storage adapter for Keyv                                      |
 | @langchain/core                         | Base LangChain abstractions and Expression Language                   |
 | @langchain/groq                         | Groq chat model integration for LangChain                             |
