@@ -3,7 +3,6 @@ const path = require('node:path');
 const cheerio = require('cheerio');
 const multer = require('multer');
 const { OAuth } = require('oauth');
-const twilioClient = require('twilio')(process.env.TWILIO_SID, process.env.TWILIO_TOKEN);
 const validator = require('validator');
 const { Configuration: LobConfiguration, LetterEditable, LettersApi, ZipEditable, ZipLookupsApi } = require('@lob/lob-typescript-sdk');
 
@@ -597,16 +596,33 @@ exports.postTwilio = async (req, res) => {
   }
 
   const message = {
-    to: req.body.number,
-    from: process.env.TWILIO_FROM_NUMBER,
-    body: req.body.message,
+    To: req.body.number,
+    From: process.env.TWILIO_FROM_NUMBER,
+    Body: req.body.message,
   };
+  // Spaces are sent as %20, not +, to match the recorded test fixtures.
+  const formBody = Object.entries(message)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+  const auth = Buffer.from(`${process.env.TWILIO_SID}:${process.env.TWILIO_TOKEN}`).toString('base64');
 
   try {
-    // Attempt to send the SMS using Twilio
-    const sentMessage = await twilioClient.messages.create(message);
+    const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(process.env.TWILIO_SID)}/Messages.json`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: formBody,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      const apiError = new Error(data.message || `Twilio API error ${response.status}`);
+      apiError.code = data.code;
+      throw apiError;
+    }
     req.flash('success', {
-      msg: `Text sent successfully to ${sentMessage.to}`,
+      msg: `Text sent successfully to ${data.to}`,
     });
     return res.redirect('/api/twilio');
   } catch (error) {

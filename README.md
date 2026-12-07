@@ -672,7 +672,6 @@ Required to run the project before your modifications
 | pug                                     | Template engine for Express.                                          |
 | qr                                      | Generate and decode QR codes                                          |
 | sass                                    | Sass compiler to generate CSS with superpowers.                       |
-| twilio                                  | Twilio API library.                                                   |
 | twitch-passport                         | Sign-in with Twitch plugin.                                           |
 | validator                               | A library of string validators and sanitizers.                        |
 | vanilla-cookieconsent                   | GDPR/CCPA-compliant cookie consent banner                             |

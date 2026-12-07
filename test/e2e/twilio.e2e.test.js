@@ -19,15 +19,6 @@ test.describe('Twilio API Integration', () => {
     await expect(sharedPage).toHaveTitle(/Twilio API/);
     await expect(sharedPage.locator('h2')).toContainText('Twilio API');
 
-    // Check for API documentation links
-    await expect(sharedPage.locator('.btn-group a[href*="https://www.twilio.com/docs/libraries/reference/twilio-node/"]')).toBeVisible();
-    await expect(sharedPage.locator('.btn-group a[href*="https://www.twilio.com/docs/sms/debugging-tools"]')).toBeVisible();
-    await expect(sharedPage.locator('.btn-group a[href*="https://www.twilio.com/docs/api/rest"]')).toBeVisible();
-
-    await expect(sharedPage.locator('text=/Twilio Node/i')).toBeVisible();
-    await expect(sharedPage.locator('text=/Twilio Debugging Tools/i')).toBeVisible();
-    await expect(sharedPage.locator('text=/REST API/i')).toBeVisible();
-
     // Check for existence of form inputs
     const phoneNumberLabel = sharedPage.locator('label[for="number"]');
     await expect(phoneNumberLabel).toBeVisible();

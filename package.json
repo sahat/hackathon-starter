@@ -81,7 +81,6 @@
     "pug": "^3.0.4",
     "qr": "^0.7.2",
     "sass": "^1.108.2",
-    "twilio": "^6.4.0",
     "twitch-passport": "^1.0.6",
     "validator": "^13.15.35",
     "vanilla-cookieconsent": "^3.3.0"
