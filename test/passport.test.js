@@ -853,51 +853,98 @@ describe('Passport Config', () => {
         .catch(done);
     });
 
-    it('Scenario 3: Login flow - returning user by provider ID', (t, done) => {
+    it('Scenario 3: Login flow - returning user stores the new OAuth 2.0 tokens', async () => {
       const existingUser = new User({
         _id: new mongoose.Types.ObjectId(),
         email: 'existing@example.com',
-        google: 'google-provider-id-123',
-        profile: {
-          name: 'John Doe',
-          gender: 'male',
-          picture: 'https://example.com/photo.jpg',
-        },
-        tokens: [],
+        tokens: [{ kind: 'oauth2-provider', accessToken: 'old-access-token', accessTokenExpires: new Date(Date.now() - 60 * 60 * 1000).toISOString(), refreshToken: 'old-refresh-token' }],
       });
       existingUser.save = sinon.stub().resolves();
       existingUser.markModified = sinon.spy();
+      userFindOneStub.resolves(existingUser);
+      userFindByIdStub.resolves(existingUser);
 
-      // No logged-in user (login flow)
-      req.user = null;
+      const result = await _handleAuthLogin(req, 'new-access-token', 'new-refresh-token', 'oauth2-provider', { expires_in: 3600 }, { id: 'provider-user-id' }, false, null, true, {}, 86400);
+      assert.deepEqual(userFindOneStub.firstCall.args[0], { 'oauth2-provider': { $eq: 'provider-user-id' } });
+      assert.equal(userFindByIdStub.calledOnceWith(existingUser._id), true);
+      assert.equal(result, existingUser);
+      assert.equal(existingUser.save.calledOnce, true);
+      const tokens = result.tokens.filter((token) => token.kind === 'oauth2-provider');
+      assert.equal(tokens.length, 1);
+      assert.equal(tokens[0].accessToken, 'new-access-token');
+      assert.equal(tokens[0].refreshToken, 'new-refresh-token');
+      assert.ok(new Date(tokens[0].accessTokenExpires).getTime() > Date.now());
+      assert.ok(new Date(tokens[0].refreshTokenExpires).getTime() > Date.now() + 60 * 60 * 1000);
+      assert.equal(req.user, null);
+    });
 
-      const accessToken = 'google-access-token';
-      const refreshToken = 'google-refresh-token';
-      const params = { expires_in: 3600 };
-      const providerProfile = {
-        id: 'google-provider-id-123',
-        name: 'John Doe',
-        gender: 'male',
-        picture: 'https://example.com/photo.jpg',
+    it('Scenario 3b: Login flow - returning user keeps the stored refresh token when none is returned', async () => {
+      const existingUser = new User({
+        _id: new mongoose.Types.ObjectId(),
         email: 'existing@example.com',
-      };
+        tokens: [{ kind: 'oauth2-provider', accessToken: 'old-access-token', refreshToken: 'old-refresh-token' }],
+      });
+      existingUser.save = sinon.stub().resolves();
+      existingUser.markModified = sinon.spy();
+      userFindOneStub.resolves(existingUser);
+      userFindByIdStub.resolves(existingUser);
 
-      // User found by provider ID
+      const result = await _handleAuthLogin(req, 'new-access-token', undefined, 'oauth2-provider', { expires_in: 3600 }, { id: 'provider-user-id' }, false, null, true);
+      const token = result.tokens.find((t) => t.kind === 'oauth2-provider');
+      assert.equal(token.accessToken, 'new-access-token');
+      assert.equal(token.refreshToken, 'old-refresh-token');
+    });
+
+    it('Scenario 3c: Login flow - returning user replaces the stored OAuth 1.0a token', async () => {
+      const existingUser = new User({
+        _id: new mongoose.Types.ObjectId(),
+        email: 'existing@example.com',
+        tokens: [
+          { kind: 'oauth1-provider', accessToken: 'old-token', tokenSecret: 'old-secret' },
+          { kind: 'other-provider', accessToken: 'other-token' },
+        ],
+      });
+      existingUser.save = sinon.stub().resolves();
       userFindOneStub.resolves(existingUser);
 
-      _handleAuthLogin(req, accessToken, refreshToken, 'google', params, providerProfile, false, null, true)
-        .then((result) => {
-          assert.equal(userFindOneStub.calledOnce, true);
-          assert.deepEqual(userFindOneStub.firstCall.args[0], {
-            google: { $eq: 'google-provider-id-123' },
-          });
-          assert.equal(result, existingUser);
-          assert.equal(userFindByIdStub.called, false);
-          assert.equal(existingUser.save.called, false);
-          assert.equal(existingUser.markModified.called, false);
-          done();
-        })
-        .catch(done);
+      const result = await _handleAuthLogin(req, 'new-token', null, 'oauth1-provider', {}, { id: 'provider-user-id' }, false, 'new-secret', false);
+      assert.equal(result, existingUser);
+      assert.equal(existingUser.save.calledOnce, true);
+      assert.equal(userFindByIdStub.called, false);
+      assert.deepEqual(
+        result.tokens.filter((token) => token.kind === 'oauth1-provider'),
+        [{ kind: 'oauth1-provider', accessToken: 'new-token', tokenSecret: 'new-secret' }],
+      );
+      assert.equal(result.tokens.find((token) => token.kind === 'other-provider').accessToken, 'other-token');
+      assert.equal(req.user, null);
+    });
+
+    it('Scenario 3d: Login flow - returning user sign-in fails when the OAuth 2.0 token save fails', async () => {
+      const existingUser = new User({
+        _id: new mongoose.Types.ObjectId(),
+        email: 'existing@example.com',
+        tokens: [{ kind: 'oauth2-provider', accessToken: 'old-access-token' }],
+      });
+      existingUser.save = sinon.stub().rejects(new Error('save failed'));
+      existingUser.markModified = sinon.spy();
+      userFindOneStub.resolves(existingUser);
+      userFindByIdStub.resolves(existingUser);
+
+      await assert.rejects(_handleAuthLogin(req, 'new-access-token', null, 'oauth2-provider', { expires_in: 3600 }, { id: 'provider-user-id' }, false, null, true), /save failed/);
+      assert.equal(req.user, null);
+    });
+
+    it('Scenario 3e: Login flow - returning user sign-in fails when the OAuth 1.0a token save fails', async () => {
+      const existingUser = new User({
+        _id: new mongoose.Types.ObjectId(),
+        email: 'existing@example.com',
+        tokens: [{ kind: 'oauth1-provider', accessToken: 'old-token', tokenSecret: 'old-secret' }],
+      });
+      existingUser.save = sinon.stub().rejects(new Error('save failed'));
+      userFindOneStub.resolves(existingUser);
+
+      await assert.rejects(_handleAuthLogin(req, 'new-token', null, 'oauth1-provider', {}, { id: 'provider-user-id' }, false, 'new-secret', false), /save failed/);
+      assert.equal(req.user, null);
     });
 
     it('Scenario 4: Login flow - email collision', (t, done) => {
