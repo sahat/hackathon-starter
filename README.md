@@ -664,10 +664,10 @@ Required to run the project before your modifications
 | passport-oauth2-refresh                 | A library to refresh OAuth 2.0 access tokens using refresh tokens.    |
 | passport-steam-openid                   | OpenID 2.0 Steam plugin.                                              |
 | patch-package                           | Fix broken node modules ahead of fixes by maintainers.                |
-| pdfjs-dist                              | PDF parser                                                            |
 | pug                                     | Template engine for Express.                                          |
 | qr                                      | Generate and decode QR codes                                          |
 | sass                                    | Sass compiler to generate CSS with superpowers.                       |
+| unpdf                                   | PDF text and metadata extraction.                                     |
 | validator                               | A library of string validators and sanitizers.                        |
 | vanilla-cookieconsent                   | GDPR/CCPA-compliant cookie consent banner                             |
 

@@ -10,58 +10,42 @@ const { Document } = require('@langchain/core/documents');
 const { MongoClient } = require('mongodb');
 const Keyv = require('keyv').default;
 const KeyvMongo = require('@keyv/mongo').default;
-const pdfjsLib = require('pdfjs-dist/legacy/build/pdf.mjs');
+const { getDocumentProxy, getResolvedPDFJS, extractText, getMeta } = require('unpdf');
 
 /**
- * Load a PDF file and return one Document per page using pdfjs-dist directly.
+ * Load PDF data and return one Document per page using unpdf.
  *
- * Replaces @langchain/community's PDFLoader, which is a thin wrapper around
- * pdfjs-dist. Pages with no extractable text are skipped, matching PDFLoader's
- * behavior. The metadata shape matches what RecursiveCharacterTextSplitter and
- * the rest of the LangChain pipeline expect.
+ * Pages with no extractable text are skipped. The metadata shape matches what
+ * RecursiveCharacterTextSplitter and the rest of the LangChain pipeline expect.
  */
-async function loadPdfDocuments(filePath) {
-  const data = new Uint8Array(fs.readFileSync(filePath));
-  const pdf = await pdfjsLib.getDocument({
-    data,
-    useWorkerFetch: false,
-    isEvalSupported: false,
-    useSystemFonts: true,
-  }).promise;
-  const meta = await pdf.getMetadata().catch(() => null);
-  const documents = [];
-  for (let i = 1; i <= pdf.numPages; i += 1) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    if (content.items.length === 0) continue;
-    let lastY;
-    const textItems = [];
-    for (const item of content.items) {
-      if (!('str' in item)) continue;
-      // Preserve line breaks by detecting vertical position changes.
-      // Use an explicit undefined check rather than a falsy check, since
-      // lastY === 0 is a valid PDF coordinate (e.g. text at the very bottom
-      // of a page, or pages with a top-left origin where baselines land near 0).
-      if (lastY === undefined || lastY === item.transform[5]) textItems.push(item.str);
-      else textItems.push(`\n${item.str}`);
-      lastY = item.transform[5];
-    }
-    documents.push(
-      new Document({
-        pageContent: textItems.join(''),
-        metadata: {
-          pdf: {
-            version: pdfjsLib.version,
-            info: meta?.info,
-            metadata: meta?.metadata,
-            totalPages: pdf.numPages,
+async function loadPdfDocuments(data) {
+  const pdf = await getDocumentProxy(data, { isEvalSupported: false });
+  try {
+    const { version } = await getResolvedPDFJS();
+    const meta = await getMeta(pdf).catch(() => null);
+    const { totalPages, text } = await extractText(pdf);
+    const documents = [];
+    text.forEach((pageText, index) => {
+      if (!pageText.trim()) return;
+      documents.push(
+        new Document({
+          pageContent: pageText,
+          metadata: {
+            pdf: {
+              version,
+              info: meta?.info,
+              metadata: meta?.metadata,
+              totalPages,
+            },
+            loc: { pageNumber: index + 1 },
           },
-          loc: { pageNumber: i },
-        },
-      }),
-    );
+        }),
+      );
+    });
+    return documents;
+  } finally {
+    await pdf.loadingTask.destroy();
   }
-  return documents;
 }
 
 /**
@@ -425,6 +409,7 @@ exports.postRagIngest = async (req, res) => {
 
   const skipped = [];
   const processed = [];
+  const noText = [];
   const client = new MongoClient(process.env.MONGODB_URI);
   try {
     await client.connect();
@@ -457,7 +442,7 @@ exports.postRagIngest = async (req, res) => {
 
       // Process the PDF file
       try {
-        const docs = await loadPdfDocuments(filePath);
+        const docs = await loadPdfDocuments(fileBuffer);
         // Split the document into chunks
         // Use RecursiveCharacterTextSplitter to split the documents into smaller chunks
         // When querying the model later, the vector search finds the most relevant chunks
@@ -465,6 +450,12 @@ exports.postRagIngest = async (req, res) => {
         // and overlap can be adjusted for performance.
         const splitter = new RecursiveCharacterTextSplitter({ chunkSize: 1000, chunkOverlap: 200 });
         const chunks = await splitter.splitDocuments(docs);
+        // Scanned or image-only PDFs have no text to embed. Leave them in rag_input.
+        if (chunks.length === 0) {
+          console.warn(`File ${file} has no extractable text.`);
+          noText.push(file);
+          return promise;
+        }
         const chunksWithMetadata = chunks.map((chunk) => ({
           ...chunk,
           metadata: {
@@ -525,6 +516,11 @@ exports.postRagIngest = async (req, res) => {
     } else if (skipped.length > 0) {
       req.flash('info', {
         msg: `No new files to ingest. ${skipped.length} file(s) have already been processed: ${skipped.join(', ')}`,
+      });
+    }
+    if (noText.length > 0) {
+      req.flash('errors', {
+        msg: `Could not ingest ${noText.length} file(s) with no extractable text: ${noText.join(', ')}. Scanned or image-only PDFs need OCR first.`,
       });
     }
   } catch (err) {
