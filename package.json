@@ -50,7 +50,7 @@
     "connect-mongo": "^6.0.0",
     "errorhandler": "^1.5.2",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "jquery": "^4.1.0",
     "keyv": "^6.2.0",
@@ -80,7 +80,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@prettier/plugin-pug": "^3.6.0",
     "@zapier/secret-scrubber": "^1.4.0",
     "eslint": "^10.16.0",
