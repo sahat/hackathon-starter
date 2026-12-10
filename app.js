@@ -11,7 +11,7 @@ const lusca = require('lusca');
 const { MongoStore } = require('connect-mongo');
 const mongoose = require('mongoose');
 const passport = require('passport');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const { flash } = require('./config/flash');
 const { getFileHash } = require('./config/cacheBust');
 
