@@ -473,8 +473,8 @@ exports.postRagIngest = async (req, res) => {
         // If you change your embedding model, you would need to reprocess all your
         // files and recreate the vector index if the embedding dimensions are different.
         const embeddings = createCloudflareEmbeddings({
-          accountId: process.env.CF_ACCOUNT_ID,
-          apiToken: process.env.CF_AUTH_TOKEN,
+          accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+          apiToken: process.env.CLOUDFLARE_API_TOKEN,
           model: process.env.CLOUDFLARE_EMBEDDING_MODEL,
         });
 
@@ -592,8 +592,8 @@ exports.postRagAsk = async (req, res) => {
     // the system to perform a similarity search against stored document embeddings,
     // retrieving the most relevant chunks based on meaning rather than exact keywords.
     const embeddings = createCloudflareEmbeddings({
-      accountId: process.env.CF_ACCOUNT_ID,
-      apiToken: process.env.CF_AUTH_TOKEN,
+      accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+      apiToken: process.env.CLOUDFLARE_API_TOKEN,
       model: process.env.CLOUDFLARE_EMBEDDING_MODEL,
     });
 

@@ -380,8 +380,8 @@ Next, create API keys for the services you enabled:
 - Go to <a href="https://dash.cloudflare.com/sign-up" target="_blank">https://dash.cloudflare.com/sign-up</a> and create a free account.
 - In the Cloudflare dashboard, go to the **Workers AI** page and select **Use REST API**.
 - Select **Create a Workers AI API Token** and create the token with the prefilled permissions. A custom token needs the **Account** > **Workers AI** > **Read** permission.
-- Add the token as `CF_AUTH_TOKEN` to your `.env` file or as an environment variable.
-- Copy the **Account ID** from the same page and add it as `CF_ACCOUNT_ID`.
+- Add the token as `CLOUDFLARE_API_TOKEN` to your `.env` file or as an environment variable.
+- Copy the **Account ID** from the same page and add it as `CLOUDFLARE_ACCOUNT_ID`.
 
 <hr>
 
