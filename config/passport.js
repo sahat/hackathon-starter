@@ -562,7 +562,7 @@ const microsoftStrategyConfig = new OAuth2Strategy(
     callbackURL: `${process.env.BASE_URL}/auth/microsoft/callback`,
     // Note: To get a refresh token, add 'offline_access' to the scope list.
     // Trade-off: Users will see a permission approval screen every time they login with 'offline_access' in scope.
-    scope: ['openid', 'profile', 'email', 'User.Read'].join(' '),
+    scope: ['openid', 'profile', 'email', 'User.Read', 'Files.Read'].join(' '),
     state: true,
     passReqToCallback: true,
   },

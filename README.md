@@ -96,7 +96,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
   - **Backoffice:** Lob (USPS Mail), Paypal, Quickbooks, Stripe, Twilio (text messaging)
   - **Data, Media & Entertainment:** Alpha Vantage (stocks and finance info) with ChartJS, Github, Foursquare, iTunes Search (music), Open Library (books), PubChem (chemical information), TVmaze (TV shows), Twitch, Tumblr (OAuth 1.0a example), Steam (OpenID), Web Scraping, GIPHY, Wikipedia
   - **Maps and Location:** Google Maps, HERE Maps
-  - **Productivity:** Google Drive, Google Sheets
+  - **Productivity:** Google Drive, Google Sheets, Microsoft OneDrive (Microsoft Graph)
 
 - Flash notifications
 - Dark mode toggle (defaults to OS-preference)
@@ -427,6 +427,7 @@ Next, create API keys for the services you enabled:
 - Click **Register**, then copy the **Application (client) ID** to `.env` as `MICROSOFT_CLIENT_ID`
 - Go to **Certificates & secrets** > **+ New client secret**, add a description and expiration, then click **Add**
 - Copy the secret **Value** immediately to `.env` as `MICROSOFT_CLIENT_SECRET` (won't be visible again)
+- The Microsoft OneDrive example (`/api/microsoft/onedrive`) uses the Microsoft Graph API with the delegated `Files.Read` scope, which is requested when you sign in with Microsoft. No extra app registration configuration is needed.
 
 <hr>
 

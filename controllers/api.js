@@ -1300,6 +1300,36 @@ exports.getGoogleSheets = async (req, res) => {
 };
 
 /**
+ * GET /api/microsoft/onedrive
+ * Microsoft Graph API example - list the files at the root of the user's OneDrive.
+ */
+exports.getMicrosoftOneDrive = async (req, res) => {
+  const token = req.user.tokens.find((token) => token.kind === 'microsoft');
+  const errorMsgPermission = 'Missing Microsoft OneDrive access permission. Please unlink and relink your Microsoft account with sufficient permissions under your account settings.';
+  const errorMsgGeneric = 'There was an error while fetching Microsoft OneDrive data.';
+  try {
+    const response = await fetch('https://graph.microsoft.com/v1.0/me/drive/root/children?$select=name,webUrl,folder,file,size,lastModifiedDateTime&$top=50', {
+      headers: { Authorization: `Bearer ${token.accessToken}` },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      const err = new Error(data.error?.message || `HTTP ${response.status}`);
+      err.status = response.status;
+      throw err;
+    }
+    res.render('api/microsoft-onedrive', {
+      title: 'Microsoft OneDrive API',
+      files: data.value || [],
+    });
+  } catch (err) {
+    console.error('Microsoft OneDrive API Error:', err);
+    const msg = err.status === 401 || err.status === 403 ? errorMsgPermission : errorMsgGeneric;
+    req.flash('errors', { msg });
+    res.redirect('/api');
+  }
+};
+
+/**
  * GET /api/tvmaze
  * TVmaze API example - Breaking Bad details and popular shows airing today in the US.
  */

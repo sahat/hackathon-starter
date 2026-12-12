@@ -1,0 +1,34 @@
+extends ../layout
+
+block content
+  .pb-2.mt-2.mb-4.border-bottom
+    h2
+      i.fab.fa-microsoft.fa-sm.me-2
+      | Microsoft OneDrive API
+
+  .btn-group.d-flex(role='group')
+    a.btn.btn-primary.w-100(href='https://learn.microsoft.com/en-us/graph/overview', target='_blank')
+      i.far.fa-check-square.fa-sm.me-2
+      | Getting Started
+    a.btn.btn-primary.w-100(href='https://learn.microsoft.com/en-us/graph/api/driveitem-list-children', target='_blank')
+      i.fas.fa-code.fa-sm.me-2
+      | API Reference
+    a.btn.btn-primary.w-100(href='https://developer.microsoft.com/en-us/graph/graph-explorer', target='_blank')
+      i.fas.fa-laptop.fa-sm.me-2
+      | Graph Explorer
+
+  br
+  .pb-2.mt-2.mb-4.border-bottom
+    h4
+      | The list of files at the root of your OneDrive
+    ul.list-unstyled
+      each file in files
+        li.mb-2
+          if file.folder
+            i.fas.fa-folder.me-2
+          else
+            i.fas.fa-file.me-2
+          a(href=file.webUrl, target='_blank')
+            = file.name
+          if file.lastModifiedDateTime
+            small.text-muted.ms-2= new Date(file.lastModifiedDateTime).toLocaleDateString()
