@@ -30,6 +30,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+          check-latest: true
           cache: 'npm'
       - run: npm install
       - run: npm run lint-check

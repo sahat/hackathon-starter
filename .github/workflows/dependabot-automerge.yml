@@ -50,6 +50,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
+          check-latest: true
           cache: 'npm'
 
       - name: Rename patch-package files to match current versions
