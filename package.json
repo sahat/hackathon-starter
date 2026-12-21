@@ -73,7 +73,7 @@
     "patch-package": "^8.0.1",
     "pug": "^3.0.4",
     "qr": "^0.7.2",
-    "sass": "^1.109.0",
+    "sass": "^2.1.0",
     "unpdf": "^3.1.0",
     "validator": "^13.15.35",
     "vanilla-cookieconsent": "^3.3.1"
