@@ -7,93 +7,96 @@ block content
       | Twilio API
 
   .btn-group.mb-4.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://www.twilio.com/docs/usage/requests-to-twilio', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://www.twilio.com/docs/usage/requests-to-twilio', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Getting Started
-    a.btn.btn-primary.w-100(href='https://www.twilio.com/docs/messaging/api/message-resource#create-a-message-resource', target='_blank')
-      i.fas.fa-code.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://www.twilio.com/docs/messaging/api/message-resource#create-a-message-resource', target='_blank')
+      i.fas.fa-code.fa-sm
       | API Reference
-    a.btn.btn-primary.w-100(href='https://www.twilio.com/docs/messaging/guides/debugging-tools', target='_blank')
-      i.fas.fa-laptop.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://www.twilio.com/docs/messaging/guides/debugging-tools', target='_blank')
+      i.fas.fa-laptop.fa-sm
       | Twilio Debugging Tools
 
   if isSandbox
-    .alert.alert-warning(role='alert')
-      strong Warning:
-      |
-      | The instance is configured to send SMS from a Twillio sandbox phone number:
-      b= ` ${fromNumber}`
-      | . No actual SMS will be sent.
-      p
-      i.fas.fa-hand-point-right.fa-sm.me-2
-      |
-      | Tip: Ensure you are using Test credentials instead of Live credentials during development to avoid charges for using sandbox numbers as they are invalid for production use. See
-      a(href='https://console.twilio.com/us1/account/keys-credentials/api-keys', target='_blank') Auth Tokens page of your Console
-      |
-      | for both your Test and Live credentials.
+    .alert.theme-warning.mb-5(role='alert')
+      div
+        strong Warning:
+        |
+        | The instance is configured to send SMS from a Twillio sandbox phone number:
+        b= ` ${fromNumber}`
+        | . No actual SMS will be sent.
+        p
+        i.fas.fa-hand-point-right.fa-sm.me-2
+        |
+        | Tip: Ensure you are using Test credentials instead of Live credentials during development to avoid charges for using sandbox numbers as they are invalid for production use. See
+        a(href='https://console.twilio.com/us1/account/keys-credentials/api-keys', target='_blank') Auth Tokens page of your Console
+        |
+        | for both your Test and Live credentials.
     .mt-4
-      .alert.alert-secondary
-        h6 Example Numbers to Text
-        p.mb-0
-          | You can enter a valid phone number or use one of Twilio's
-          a(href='https://www.twilio.com/docs/iam/test-credentials#test-sms-capable-numbers', target='_blank') test phone numbers
-          |
-          | for simulating errors during development. For example:
-        ul.mb-0
-          li
+      .alert.theme-secondary.mb-5
+        div
+          h6 Example Numbers to Text
+          p.mb-0
+            | You can enter a valid phone number or use one of Twilio's
+            a(href='https://www.twilio.com/docs/iam/test-credentials#test-sms-capable-numbers', target='_blank') test phone numbers
             |
-            | To: (any valid sms capable US number - no text will be sent with a sandbox/test setup)
-          li
-            |
-            | To: +15005550006
-            |
-            | : This phone number is valid for testing.
-          li
-            |
-            | To: +15005550001
-            |
-            | : This phone number is invalid.
-          li
-            |
-            | To: +15005550002
-            |
-            | : Can not route SMS to this number.
-          li
-            |
-            | To: +15005550003
-            |
-            | : Your account doesn't have the international permissions necessary to call this number.
-          li
-            |
-            | To: +15005550004
-            |
-            | : This number is blocked for your account.
-          li
-            |
-            | To: +15005550009
-            |
-            | : This number is incapable of receiving SMS messages.
+            | for simulating errors during development. For example:
+          ul.mb-0
+            li
+              |
+              | To: (any valid sms capable US number - no text will be sent with a sandbox/test setup)
+            li
+              |
+              | To: +15005550006
+              |
+              | : This phone number is valid for testing.
+            li
+              |
+              | To: +15005550001
+              |
+              | : This phone number is invalid.
+            li
+              |
+              | To: +15005550002
+              |
+              | : Can not route SMS to this number.
+            li
+              |
+              | To: +15005550003
+              |
+              | : Your account doesn't have the international permissions necessary to call this number.
+            li
+              |
+              | To: +15005550004
+              |
+              | : This number is blocked for your account.
+            li
+              |
+              | To: +15005550009
+              |
+              | : This number is incapable of receiving SMS messages.
   else
-    .alert.alert-info(role='alert')
-      | Texts will be sent from the sender number
-      b= ` ${fromNumber}`
-      | . This is live mode, and actual SMS will be sent.
+    .alert.theme-info.mb-5(role='alert')
+      p
+        | Texts will be sent from the sender number
+        b= ` ${fromNumber}`
+        | . This is live mode, and actual SMS will be sent.
 
   .row
-    .col-sm-6.mb-4
+    .mb-4(class='sm:col-6')
       form(role='form', method='POST')
         input(type='hidden', name='_csrf', value=_csrf)
-        .form-group.row.mb-3
-          label.col-md-4.col-form-label.font-weight-bold(for='number') Phone Number to text:
-          .col-md-6
+        .row.mb-3
+          label.col-form-label(class='md:col-4', for='number') Phone Number to text:
+          div(class='md:col-6')
             input.form-control(type='text', name='number', placeholder='e.g., +1234567890')
-        .form-group.row.mb-3
-          label.col-md-4.col-form-label.font-weight-bold(for='message') Message:
-          .col-md-6
+        .row.mb-3
+          label.col-form-label(class='md:col-4', for='message') Message:
+          div(class='md:col-6')
             input.form-control(type='text', name='message', placeholder='Your message here')
-        .form-group.row
-          .col-md-4
-          .col-md-6
-            button.btn.btn-primary(type='submit')
-              i.fas.fa-location-arrow.fa-sm.me-2
+        .row
+          div(class='md:col-4')
+          div(class='md:col-6')
+            button.btn-solid.theme-primary(type='submit')
+              i.fas.fa-location-arrow.fa-sm
               | Send Message

@@ -3,7 +3,7 @@
  * Client-side dark mode toggle.
  *
  * The theme is a UI preference stored in localStorage and applied to <html> as
- * the `data-bs-theme` attribute (Bootstrap 5.3's data color mode). The
+ * the `data-bs-theme` attribute (Bootstrap's color mode). The
  * attribute is also kept in sync with the `cc--darkmode` class that
  * vanilla-cookieconsent uses for its dark stylesheet.
  *

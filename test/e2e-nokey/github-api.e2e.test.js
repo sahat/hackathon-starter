@@ -64,11 +64,11 @@ test.describe('GitHub API Integration', () => {
     await expect(sharedPage).toHaveTitle(/GitHub API/);
     await expect(sharedPage.locator('h2')).toContainText('GitHub API');
 
-    const repoSection = sharedPage.locator('.card.text-white.bg-primary');
+    const repoSection = sharedPage.locator('.card.theme-primary');
     await expect(repoSection).toBeVisible({ timeout: 10000 });
     await expect(sharedPage.locator('.card-header h6')).toContainText('Repository Lookup Example');
 
-    const repoContent = sharedPage.locator('.card-body.bg-body.text-body');
+    const repoContent = sharedPage.locator('.card-body');
     await expect(repoContent).toBeVisible();
 
     const repoLink = sharedPage.locator('a[href*="github.com"]');
@@ -79,7 +79,7 @@ test.describe('GitHub API Integration', () => {
     await gotoGithubWithRateLimitRetry(sharedPage, request);
 
     // Verify warning alert appears
-    const alertWarning = sharedPage.locator('.alert.alert-warning');
+    const alertWarning = sharedPage.locator('.alert.theme-warning');
     await expect(alertWarning).toBeVisible();
     await expect(alertWarning).toContainText(/log in|GitHub account/i);
   });

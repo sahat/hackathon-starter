@@ -66,10 +66,10 @@ test.describe('Foursquare Places API Integration', () => {
 
   test('should render Venue Details with name, category, and coordinates', async () => {
     // Section header
-    await expect(sharedPage.locator('h3.text-primary', { hasText: 'Venue Details' })).toBeVisible();
+    await expect(sharedPage.locator('h3.fg-primary', { hasText: 'Venue Details' })).toBeVisible();
 
     // The details paragraph contains <i><u>name</u></i>, optional category, and location + lat/long
-    const detailsPara = sharedPage.locator('h3.text-primary:has-text("Venue Details") + p');
+    const detailsPara = sharedPage.locator('h3.fg-primary:has-text("Venue Details") + p');
     await expect(detailsPara).toBeVisible();
 
     // Name element

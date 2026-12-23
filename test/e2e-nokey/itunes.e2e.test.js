@@ -30,7 +30,7 @@ test.describe('iTunes Search API Integration', () => {
     const albumImages = sharedPage.locator('img[alt^="Cover of "]');
     expect(await albumImages.count()).toBeGreaterThan(0);
     await expect(albumImages.first()).toHaveAttribute('src', /^https:\/\/.*300x300bb/);
-    await expect(sharedPage.locator('.small.text-muted').first()).toContainText(/^\d{4} · \d+ tracks/);
+    await expect(sharedPage.locator('.small.fg-3').first()).toContainText(/^\d{4} · \d+ tracks/);
   });
 
   test('should display songs with previews', async () => {
@@ -44,7 +44,7 @@ test.describe('iTunes Search API Integration', () => {
     const firstSong = songItems.first();
     await expect(firstSong.locator('a')).toHaveAttribute('href', /^https:\/\/music\.apple\.com\//);
     // Album · release year · length
-    await expect(firstSong.locator('.small.text-muted')).toHaveText(/^.+ · \d{4} · \d+:\d{2}$/);
+    await expect(firstSong.locator('.small.fg-3')).toHaveText(/^.+ · \d{4} · \d+:\d{2}$/);
     // Preview URLs can expire, so only check that the player is set up.
     await expect(firstSong.locator('audio')).toHaveAttribute('src', /^https:\/\//);
   });

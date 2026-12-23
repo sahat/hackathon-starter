@@ -5,18 +5,18 @@ block content
     h2
       i.far.fa-envelope.fa-sm.me-2
       | Lob API
-  .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://docs.lob.com/#tag/Authentication', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+  .btn-group.d-flex.flex-column(class='md:flex-row', role='group')
+    a.btn-solid.theme-primary.w-100(href='https://docs.lob.com/#tag/Authentication', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Authentication
-    a.btn.btn-primary.w-100(href='https://docs.lob.com/#tag/Zip-Lookups/operation/zip_lookup', target='_blank')
-      i.fas.fa-code.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://docs.lob.com/#tag/Zip-Lookups/operation/zip_lookup', target='_blank')
+      i.fas.fa-code.fa-sm
       | ZIP Lookup API
-    a.btn.btn-primary.w-100(href='https://docs.lob.com/#tag/Letters/operation/letter_create', target='_blank')
-      i.fas.fa-code.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://docs.lob.com/#tag/Letters/operation/letter_create', target='_blank')
+      i.fas.fa-code.fa-sm
       | Letters API
-    a.btn.btn-primary.w-100(href='https://dashboard.lob.com/register', target='_blank')
-      i.fas.fa-cog.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://dashboard.lob.com/register', target='_blank')
+      i.fas.fa-cog.fa-sm
       | Create API Account
   .pb-2.mt-2.mb-4.border-bottom
   h3 Details of zip code: #{ zipDetails.zip_code }

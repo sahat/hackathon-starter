@@ -7,14 +7,14 @@ block content
       | Tumblr API
 
   .btn-group.mb-4.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://www.tumblr.com/docs/en/api/v2', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://www.tumblr.com/docs/en/api/v2', target='_blank')
+      i.far.fa-check-square.fa-sm
       | API Docs
 
-  .card.text-white.bg-success.mb-4
+  .card.theme-success.mb-4
     .card-header
-      h6.panel-title.mb-0 Your Profile
-    .card-body.bg-body.text-body
+      h6.mb-0 Your Profile
+    .card-body.theme-reset
       .row
         .col-8
           h5 Name: #{ userInfo.name }
@@ -26,10 +26,10 @@ block content
               i.far.fa-heart.fa-sm.me-2
               | Likes: #{ userInfo.likes }
 
-  .card.text-white.bg-primary.mb-4
+  .card.theme-primary.mb-4
     .card-header
-      h6.panel-title.mb-0 Blog Lookup Example
-    .card-body.bg-body.text-body
+      h6.mb-0 Blog Lookup Example
+    .card-body.theme-reset
       .row
         .col-8
           if blog.avatar && blog.avatar.length > 0

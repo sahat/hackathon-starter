@@ -6,26 +6,26 @@ block content
     | PubChem API - Chemical Information
 
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Getting Started
-    a.btn.btn-primary.w-100(href='https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest-tutorial', target='_blank')
-      i.far.fa-file-alt.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest-tutorial', target='_blank')
+      i.far.fa-file-alt.fa-sm
       | Documentation
   br
 
   // Main Chemical Information Section
   if compound && compound.props
-    .card.text-white.bg-success.mb-4
+    .card.theme-success.mb-4
       .card-header
-        h6.panel-title.mb-0 Chemical Information - Aspirin
-      .card-body.bg-body.text-body
+        h6.mb-0 Chemical Information - Aspirin
+      .card-body.theme-reset
         .row
           .col-4
             if imageUrl
               img.img-fluid.border.rounded(src=imageUrl, alt='Aspirin 2D Structure', style='max-width: 100%; height: auto')
             else
-              .alert.alert-info 2D Structure image not available
+              .alert.theme-info 2D Structure image not available
           .col-8
             - var iupacName = compound.props.find((p) => p.urn && p.urn.label === 'IUPAC Name');
             h4 Aspirin
@@ -49,20 +49,20 @@ block content
           .row
             each synonym, index in synonyms
               if index < 10
-                .col-md-6.col-lg-4
-                  span.badge.bg-secondary.text-white.m-1= synonym
+                div(class='md:col-6 lg:col-4')
+                  span.badge.theme-secondary.m-1= synonym
         else
-          .alert.alert-warning
+          .alert.theme-warning
             | Synonyms data is not available from the PubChem API.
 
   // Chemical Properties Section
   if properties
-    .card.text-white.bg-info.mb-4
+    .card.theme-info.mb-4
       .card-header
-        h6.panel-title.mb-0 Chemical and Physical Properties
-      .card-body.bg-body.text-body
+        h6.mb-0 Chemical and Physical Properties
+      .card-body.theme-reset
         .row
-          .col-md-6
+          div(class='md:col-6')
             h6 Molecular Properties
             ul.list-unstyled
               if properties.Complexity
@@ -85,7 +85,7 @@ block content
                 li
                   strong 3D Volume:
                   | #{ properties.Volume3D } ų
-          .col-md-6
+          div(class='md:col-6')
             h6 Physicochemical Properties
             ul.list-unstyled
               if properties.TPSA
@@ -111,28 +111,28 @@ block content
 
   // Safety and Hazard Information
   if safetyInfo && Object.keys(safetyInfo).length > 0
-    .card.text-white.bg-warning.mb-4
+    .card.theme-warning.mb-4
       .card-header
-        h6.panel-title.mb-0 Safety and Hazard Information
-      .card-body.bg-body.text-body
+        h6.mb-0 Safety and Hazard Information
+      .card-body.theme-reset
         .row
           each info, category in safetyInfo
             if info && info.length > 0
-              .col-md-6.mb-3
+              .mb-3(class='md:col-6')
                 h6= category
                 ul.list-unstyled
                   each item in info.slice(0, 3)
                     li
-                      i.fas.fa-exclamation-triangle.fa-sm.text-warning.me-2
+                      i.fas.fa-exclamation-triangle.fa-sm.fg-warning.me-2
                       = item
 
   // Additional Information Section
-  .card.text-white.bg-dark.mb-4
+  .card.theme-inverse.mb-4
     .card-header
-      h6.panel-title.mb-0 Additional Information & Usage
-    .card-body.bg-body.text-body
+      h6.mb-0 Additional Information & Usage
+    .card-body.theme-reset
       .row
-        .col-md-6
+        div(class='md:col-6')
           h6 Medical Information
           if compound && compound.props
             // Display actual medical information if available
@@ -156,7 +156,7 @@ block content
               p Chemical compound information available from PubChem database.
             else
               p Limited information available from PubChem. Please check PubChem directly for more details.
-        .col-md-6
+        div(class='md:col-6')
           h6 Manufacturing Info
           if manufacturingInfo
             p= manufacturingInfo

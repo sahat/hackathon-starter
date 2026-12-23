@@ -50,7 +50,7 @@ test.describe('File Upload API Integration', () => {
       await sharedPage.waitForLoadState('networkidle');
 
       // Check for success message
-      const successAlert = sharedPage.locator('.alert.alert-success');
+      const successAlert = sharedPage.locator('.alert.theme-success');
       await expect(successAlert).toBeVisible({ timeout: 10000 });
       await expect(successAlert).toContainText(/uploaded successfully/i);
 
@@ -113,7 +113,7 @@ test.describe('File Upload API Integration', () => {
       await sharedPage.waitForLoadState('networkidle');
 
       // Check for error message about file size
-      const errorAlert = sharedPage.locator('.alert.alert-danger');
+      const errorAlert = sharedPage.locator('.alert.theme-danger');
       await expect(errorAlert).toBeVisible({ timeout: 10000 });
       await expect(errorAlert).toContainText(/file size.*too large.*1MB/i);
     } finally {
@@ -194,7 +194,7 @@ test.describe('File Upload API Integration', () => {
       await sharedPage.waitForLoadState('networkidle');
 
       // Check for success message (should work for files at the limit)
-      const successAlert = sharedPage.locator('.alert.alert-success');
+      const successAlert = sharedPage.locator('.alert.theme-success');
       await expect(successAlert).toBeVisible({ timeout: 10000 });
       await expect(successAlert).toContainText(/uploaded successfully/i);
 
@@ -298,7 +298,7 @@ test.describe('File Upload API Integration', () => {
         await sharedPage.waitForLoadState('networkidle');
 
         // Check for success message
-        const successAlert = sharedPage.locator('.alert.alert-success');
+        const successAlert = sharedPage.locator('.alert.theme-success');
         await expect(successAlert).toBeVisible({ timeout: 10000 });
         await expect(successAlert).toContainText(/uploaded successfully/i);
 

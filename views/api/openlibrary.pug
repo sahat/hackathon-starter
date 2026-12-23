@@ -7,11 +7,11 @@ block content
       | Open Library API
 
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://openlibrary.org/developers/api', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://openlibrary.org/developers/api', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Open Library Developer Center
-    a.btn.btn-primary.w-100(href='https://openlibrary.org/dev/docs/api/subjects', target='_blank')
-      i.fas.fa-code-branch.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://openlibrary.org/dev/docs/api/subjects', target='_blank')
+      i.fas.fa-code-branch.fa-sm
       | Subjects API Docs
 
   h4.mt-4 Popular Young Adult Fiction
@@ -22,8 +22,8 @@ block content
         th Cover
         th Title
         th Author
-        th.hidden-xs First Published
-        th.hidden-xs Editions
+        th First Published
+        th Editions
     tbody
       each book, index in books
         tr
@@ -34,5 +34,5 @@ block content
           td
             a(href=book.url, target='_blank')= book.title
           td= book.authors
-          td.hidden-xs= book.firstPublishYear
-          td.hidden-xs= book.editionCount
+          td= book.firstPublishYear
+          td= book.editionCount

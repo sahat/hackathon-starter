@@ -34,14 +34,14 @@ test.describe('PubChem API Integration', () => {
   test('should display chemical image or fallback message', async () => {
     // Check for either chemical structure image or fallback message
     const hasImage = (await sharedPage.locator('img[alt*="Aspirin"]').count()) > 0;
-    const hasFallback = (await sharedPage.locator('.alert-info:has-text("2D Structure image not available")').count()) > 0;
+    const hasFallback = (await sharedPage.locator('.alert.theme-info:has-text("2D Structure image not available")').count()) > 0;
 
     expect(hasImage || hasFallback).toBeTruthy();
   });
 
   test('should display chemical properties and molecular data', async () => {
     // Test Chemical and Physical Properties section
-    const propertiesCard = sharedPage.locator('.card.text-white.bg-info');
+    const propertiesCard = sharedPage.locator('.card.theme-info');
     await expect(propertiesCard).toBeVisible();
     await expect(sharedPage.locator('.card-header h6', { hasText: 'Chemical and Physical Properties' })).toBeVisible();
 
@@ -119,8 +119,8 @@ test.describe('PubChem API Integration', () => {
     await expect(synonymsSection).toBeVisible();
 
     // Check if synonyms are available or if warning is shown
-    const synonymBadges = sharedPage.locator('.badge.bg-secondary.text-white');
-    const synonymsWarning = sharedPage.locator('.alert.alert-warning', { hasText: 'Synonyms data is not available' });
+    const synonymBadges = sharedPage.locator('.badge.theme-secondary');
+    const synonymsWarning = sharedPage.locator('.alert.theme-warning', { hasText: 'Synonyms data is not available' });
 
     const hasSynonyms = (await synonymBadges.count()) > 0;
     const hasWarning = (await synonymsWarning.count()) > 0;
@@ -137,12 +137,12 @@ test.describe('PubChem API Integration', () => {
 
   test('should display safety and hazard information', async () => {
     // Test safety information section if present
-    const safetyCard = sharedPage.locator('.card.text-white.bg-warning');
+    const safetyCard = sharedPage.locator('.card.theme-warning');
     await expect(safetyCard).toBeVisible();
     await expect(sharedPage.locator('.card-header h6', { hasText: 'Safety and Hazard Information' })).toBeVisible();
 
     // Test for warning icons in safety information
-    const warningIcons = sharedPage.locator('.fas.fa-exclamation-triangle.fa-sm.text-warning');
+    const warningIcons = sharedPage.locator('.fas.fa-exclamation-triangle.fa-sm.fg-warning');
     if ((await warningIcons.count()) > 0) {
       await expect(warningIcons.first()).toBeVisible();
     }
@@ -150,7 +150,7 @@ test.describe('PubChem API Integration', () => {
 
   test('should display additional information and usage section', async () => {
     // Test additional information section
-    const additionalInfoCard = sharedPage.locator('.card.text-white.bg-dark');
+    const additionalInfoCard = sharedPage.locator('.card.theme-inverse');
     await expect(additionalInfoCard).toBeVisible();
     await expect(sharedPage.locator('.card-header h6', { hasText: 'Additional Information & Usage' })).toBeVisible();
 
@@ -176,7 +176,7 @@ test.describe('PubChem API Integration', () => {
 
     // Check for manufacturing information or fallback message
     const manufacturingNotAvailable = sharedPage.locator('text=/Manufacturing information not available/');
-    const manufacturingContent = sharedPage.locator('.col-md-6:has(h6:has-text("Manufacturing Info")) p');
+    const manufacturingContent = sharedPage.locator('.row > div:has(h6:has-text("Manufacturing Info")) p');
 
     const hasManufacturingNotAvailable = (await manufacturingNotAvailable.count()) > 0;
     const hasManufacturingContent = (await manufacturingContent.count()) > 0;

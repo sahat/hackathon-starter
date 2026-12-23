@@ -7,18 +7,18 @@ block content
       | Google Maps JavaScript API
 
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://developers.google.com/maps/documentation/javascript/tutorial', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://developers.google.com/maps/documentation/javascript/tutorial', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Getting Started
-    a.btn.btn-primary.w-100(href='https://console.developers.google.com/apis/dashboard', target='_blank')
-      i.fas.fa-laptop.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://console.developers.google.com/apis/dashboard', target='_blank')
+      i.fas.fa-laptop.fa-sm
       | API Console
 
   br
   p This example uses custom markers with Font Awesome icons, a custom map control (Center Map), and restricted navigation boundaries.
 
   .row
-    .col-md-12
+    div(class='md:col-12')
       #map(style='height: 500px')
 
   script(src=`https://maps.googleapis.com/maps/api/js?key=${google_map_api_key}&libraries=marker&loading=async`)

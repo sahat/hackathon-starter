@@ -105,7 +105,7 @@ I also tried to make it as **generic** and **reusable** as possible to cover mos
 - MVC Project Structure
 - HTTPS Proxy support (via ngrok, Cloudflare, etc.)
 - Sass stylesheets
-- Bootstrap 5.3
+- Bootstrap 6 (alpha)
 - "Go to production" checklist
 
 ## Prerequisites
@@ -631,11 +631,9 @@ Required to run the project before your modifications
 | @langchain/mongodb                      | MongoDB integrations for LangChain                                    |
 | @langchain/textsplitters                | LangChain text splitters for RAG pipelines                            |
 | @node-rs/bcrypt                         | Library for hashing and salting user passwords.                       |
-| @popperjs/core                          | Frontend js library for poppers and tooltips.                         |
 | @simplewebauthn/browser                 | WebAuthn frontend library (passkey / biometrics authentication)       |
 | @simplewebauthn/server                  | WebAuthn backend library (passkey / biometrics authentication)        |
 | bootstrap                               | CSS Framework.                                                        |
-| bootstrap-social                        | Social buttons library.                                               |
 | bowser                                  | User agent parser                                                     |
 | chart.js                                | Front-end js library for creating charts.                             |
 | cheerio                                 | Scrape web pages using jQuery-style syntax.                           |
@@ -877,10 +875,11 @@ to create a flash message in your controllers, and then display them in your vie
 
 ```pug
 if messages.errors
-  .alert.alert-danger.alert-dismissible(role='alert')
-    each error in messages.errors
-      div= error.msg
-    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+  .alert.theme-danger.mb-5(role='alert')
+    div
+      each error in messages.errors
+        div= error.msg
+    button.btn-close.ms-auto(type='button', data-bs-dismiss='alert', aria-label='Close')
 ```
 
 In the first step, `'errors'` is the name of a flash message, which should match the name of the property on `messages` object in your views. You place alert messages inside `if message.errors` because you don't want to show them flash messages are present.
@@ -917,10 +916,11 @@ req.flash('warning', { msg: 'You have exceeded 90% of your data usage' });
 
 ```pug
 if messages.warning
-  .alert.alert-warning.alert-dismissible(role='alert')
-    each warning in messages.warning
-      div= warning.msg
-    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+  .alert.theme-warning.mb-5(role='alert')
+    div
+      each warning in messages.warning
+        div= warning.msg
+    button.btn-close.ms-auto(type='button', data-bs-dismiss='alert', aria-label='Close')
 ```
 
 `partials/flash.pug` is a partial template that contains how flash messages are formatted. Previously, flash messages were scattered throughout each view that used flash messages (contact, login, signup, profile), but now, thankfully it uses a _DRY_ approach.

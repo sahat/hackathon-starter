@@ -15,7 +15,7 @@ test.describe('GIPHY API', () => {
   });
 
   test('should show results on a fresh page load', async () => {
-    const resultsCard = sharedPage.locator('.card.text-white.bg-success');
+    const resultsCard = sharedPage.locator('.card.theme-success');
     await expect(resultsCard).toBeVisible();
     const images = resultsCard.locator('img.card-img-top');
     const imageCount = await images.count();
@@ -29,7 +29,7 @@ test.describe('GIPHY API', () => {
     await sharedPage.click('button[type="submit"]');
     await sharedPage.waitForLoadState('networkidle');
 
-    const resultsCard = sharedPage.locator('.card.text-white.bg-success');
+    const resultsCard = sharedPage.locator('.card.theme-success');
     await expect(resultsCard).toBeVisible();
     const images = resultsCard.locator('img.card-img-top');
     const imageCount = await images.count();

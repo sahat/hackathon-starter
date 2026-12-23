@@ -6,19 +6,19 @@ block content
     | GitHub API
 
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Getting Started
-    a.btn.btn-primary.w-100(href='https://docs.github.com/en/rest', target='_blank')
-      i.fas.fa-code.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://docs.github.com/en/rest', target='_blank')
+      i.fas.fa-code.fa-sm
       | API Reference
   br
   // Your GitHub Profile Section
   if userInfo
-    .card.text-white.bg-success.mb-4
+    .card.theme-success.mb-4
       .card-header
-        h6.panel-title.mb-0 Your GitHub Profile
-      .card-body.bg-body.text-body
+        h6.mb-0 Your GitHub Profile
+      .card-body.theme-reset
         .row
           .col-3
             img.img-thumbnail(src=userInfo.avatar_url, alt='User Avatar')
@@ -123,23 +123,24 @@ block content
                   a(href=event.repo.url.replace('api.github.com/repos', 'github.com'), target='_blank') #{ event.repo.name }
 
   else
-    .alert.alert-warning
-      if authFailure === 'NotLoggedIn'
-        | Please log in to access your GitHub profile information.
-      else if authFailure === 'NotGitHubAuthorized'
-        | You are logged in but have not linked your GitHub account.
-        |
-        a(href='/auth/github') Link your GitHub account
-        |
-        | to access your GitHub profile information.
-      else
-        | Unable to fetch user information. Please ensure you are authenticated.
+    .alert.theme-warning.mb-5
+      p
+        if authFailure === 'NotLoggedIn'
+          | Please log in to access your GitHub profile information.
+        else if authFailure === 'NotGitHubAuthorized'
+          | You are logged in but have not linked your GitHub account.
+          |
+          a(href='/auth/github') Link your GitHub account
+          |
+          | to access your GitHub profile information.
+        else
+          | Unable to fetch user information. Please ensure you are authenticated.
 
   // Repository Lookup Example Section
-  .card.text-white.bg-primary.mb-4
+  .card.theme-primary.mb-4
     .card-header
-      h6.panel-title.mb-0 Repository Lookup Example
-    .card-body.bg-body.text-body
+      h6.mb-0 Repository Lookup Example
+    .card-body.theme-reset
       .row
         .col-8
           h4
@@ -168,7 +169,7 @@ block content
           strong Topics:
           if repo.topics.length > 0
             each topic in repo.topics
-              span.badge.badge-secondary= topic
+              span.badge.theme-secondary.me-1= topic
           else
             | None
           br

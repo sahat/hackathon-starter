@@ -5,13 +5,13 @@ block content
     h3 Setup Authenticator App
 
   .row
-    .col-md-8.offset-md-2
+    div(class='md:col-8 md:offset-2')
       p.mb-3 Scan the QR code below with your authenticator app (Google Authenticator, Microsoft Authenticator, Authy, etc.)
 
       .text-center.mb-4
         img.img-fluid(src=qrImage, alt='QR Code', width='200', height='200')
       p.mb-3 Or manually enter this secret key:
-      .alert.alert-secondary.text-center.mb-4
+      .alert.theme-secondary.justify-content-center.mb-4
         code= secret
 
       p.mb-3 After adding the account to your app, enter the 6-digit code to verify:
@@ -21,8 +21,8 @@ block content
         .form-group.mb-3
           label.form-label(for='code') Verification Code
           input#code.form-control(type='text', name='code', placeholder='000000', maxlength='6', pattern='[0-9]{6}', inputmode='numeric', autofocus, required)
-        .form-group
-          button.btn.btn-primary(type='submit')
-            i.fas.fa-check.fa-sm.me-2
+        .d-flex.gap-3
+          button.btn-solid.theme-primary(type='submit')
+            i.fas.fa-check.fa-sm
             | Verify and Enable
-          a.btn.btn-link(href='/account') Cancel
+          a.btn-link(href='/account') Cancel

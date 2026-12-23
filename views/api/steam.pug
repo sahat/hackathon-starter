@@ -6,43 +6,43 @@ block content
       i.fab.fa-square-steam.fa-sm.me-2
       | Steam Web API
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://developer.valvesoftware.com/wiki/Steam_Web_API', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://developer.valvesoftware.com/wiki/Steam_Web_API', target='_blank')
+      i.far.fa-check-square.fa-sm
       | API Overview
 
   br
 
-  .alert.alert-info
+  .alert.theme-info.flex-column.mb-5
     h4 Steam ID
     p Displaying public information for Steam ID: #{ playerSummary.steamid }.
 
   h3 Profile Information
   .row
-    .col-sm-2
+    div(class='sm:col-2')
       img(src=playerSummary.avatarfull, width='92', height='92')
-    .col-sm-8
-      span.lead #{ playerSummary.personaname }
+    div(class='sm:col-8')
+      span.fs-lg.fw-light #{ playerSummary.personaname }
       div Account since: #{ new Date(playerSummary.timecreated * 1000) }
       div Last Online: #{ new Date(playerSummary.lastlogoff * 1000) }
       div Online Status:
         if playerSummary.personastate === 1
-          strong.text-success Online
+          strong.fg-success Online
         else
-          strong.text-danger Offline
+          strong.fg-danger Offline
 
   if playerAchievements
     h3 #{ playerAchievements.gameName } Achievements
-    ul.lead.list-unstyled
+    ul.fs-lg.fw-light.list-unstyled
       each achievement in playerAchievements.achievements
         if achievement.achieved
-          li.text-success= achievement.name
+          li.fg-success= achievement.name
   else
-    span.lead No player achievements, or the player achievements are not public
+    span.fs-lg.fw-light No player achievements, or the player achievements are not public
 
   if ownedGames.games
     h3 Owned Games
-    span.lead #{ ownedGames.game_count } games
+    span.fs-lg.fw-light #{ ownedGames.game_count } games
     br
     each game in ownedGames.games
       a(href='https://store.steampowered.com/app/' + game.appid)
-        img.thumbnail(src='https://cdn.cloudflare.steamstatic.com/steam/apps/' + game.appid + '/header.jpg', width=92)
+        img(src='https://cdn.cloudflare.steamstatic.com/steam/apps/' + game.appid + '/header.jpg', width=92)

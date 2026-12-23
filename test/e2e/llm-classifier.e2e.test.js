@@ -38,10 +38,10 @@ test.describe('LLM Classifier Integration', () => {
 
     // Verify all classification result elements that map to API data
     await expect(page.locator('textarea#inputText')).toHaveValue(testMessage);
-    await expect(page.locator('h5')).toContainText('Classification (Routing) Result');
-    await expect(page.locator('span.fw-bold.text-primary')).toContainText('Department:');
+    await expect(page.locator('h5.fg-secondary')).toContainText('Classification (Routing) Result');
+    await expect(page.locator('span.fw-bold.fg-primary')).toContainText('Department:');
 
-    const departmentValue = page.locator('span.ms-2.fs-4');
+    const departmentValue = page.locator('span.ms-2.fs-xl');
     await expect(departmentValue).toBeVisible();
     expect((await departmentValue.textContent()).trim().length).toBeGreaterThan(0);
 
@@ -75,7 +75,7 @@ test.describe('LLM Classifier Integration', () => {
     await expect(page.locator('textarea#inputText')).toHaveValue(testMessage);
 
     // Verify the specific department classification
-    const departmentValue = page.locator('span.ms-2.fs-4');
+    const departmentValue = page.locator('span.ms-2.fs-xl');
     await expect(departmentValue).toContainText('Returns and Refunds');
   });
 });
