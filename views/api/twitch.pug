@@ -6,35 +6,35 @@ block content
       i.fab.fa-twitch.fa-sm.me-2
       | Twitch API
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://dev.twitch.tv/docs/api', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://dev.twitch.tv/docs/api', target='_blank')
+      i.far.fa-check-square.fa-sm
       | API Overview
 
   br
-  .card.text-white.bg-success.mb-4
+  .card.theme-success.mb-4
     .card-header
-      h6.panel-title.mb-0 Your Profile
-    .card-body.bg-body.text-body
+      h6.mb-0 Your Profile
+    .card-body.theme-reset
       .row
-        .col-sm-2
+        div(class='sm:col-2')
           img(src=yourTwitchUserData.profile_image_url, width='150', height='150')
-        .col-sm-8
-          span.lead Name: #{ yourTwitchUserData.display_name }
+        div(class='sm:col-8')
+          span.fs-lg.fw-light Name: #{ yourTwitchUserData.display_name }
           div Twitch ID: #{ yourTwitchUserData.login }
           div Description: #{ yourTwitchUserData.description }
           div Broadcaster Type: #{ yourTwitchUserData.broadcaster_type }
           div Follower Count: #{ twitchFollowers.total }
 
   br
-  .card.text-white.bg-primary.mb-4
+  .card.theme-primary.mb-4
     .card-header
-      h6.panel-title.mb-0 Top Streamer Playing Destiny 2
-    .card-body.bg-body.text-body
+      h6.mb-0 Top Streamer Playing Destiny 2
+    .card-body.theme-reset
       .row
-        .col-sm-2
+        div(class='sm:col-2')
           img(src=otherTwitchStreamerInfo.profile_image_url, width='150', height='150')
-        .col-sm-8
-          span.lead Name: #{ otherTwitchStreamStatus.user_name }
+        div(class='sm:col-8')
+          span.fs-lg.fw-light Name: #{ otherTwitchStreamStatus.user_name }
           div Twitch ID: #{ otherTwitchStreamStatus.user_login }
           div Twitch member since: #{ otherTwitchStreamerInfo.created_at }
           div Description: #{ otherTwitchStreamerInfo.description }
@@ -44,7 +44,7 @@ block content
           div Mature Content: #{ otherTwitchStreamStatus.is_mature ? 'Yes' : 'No' }
           if otherTwitchStreamStatus.type === 'live'
             br
-            span.status.text-success
+            span.status.fg-success
               i.fas.fa-circle.me-2
               |
               | Currently Online
@@ -54,10 +54,10 @@ block content
             div
               span Stream tags:
               each tag in otherTwitchStreamStatus.tags
-                span.badge.bg-primary-subtle.text-primary-emphasis.mx-2= tag
+                span.badge.badge-subtle.theme-primary.mx-2= tag
             br
             img(src=otherTwitchStreamStatus.thumbnail_url.replace('{width}x{height}', '640x360'), width='640', height='360')
           else
-            span.status.text-danger
+            span.status.fg-danger
               i.fas.fa-circle
               | Offline

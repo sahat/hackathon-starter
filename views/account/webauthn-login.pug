@@ -7,14 +7,14 @@ block head
 block content
   .text-center
     h3 Passkey / Biometrics Login
-    p#status.text-muted Click the button below to authenticate with your device.
-    button#startBtn.btn.btn-primary.mt-3(type='button') Log me in
+    p#status.fg-3 Click the button below to authenticate with your device.
+    button#startBtn.btn-solid.theme-primary.mt-3(type='button') Log me in
 
-    #failure.alert.alert-danger.mt-4(style='display: none')
+    #failure.alert.theme-danger.mt-4(style='display: none')
       p Login did not complete. You may retry or use another login method.
-      .d-flex.justify-content-center.gap-3
-        button#retryBtn.btn.btn-outline-primary(type='button') Try again
-        a.btn.btn-outline-secondary(href='/login') Back to login page
+      .d-flex.justify-content-center.gap-3.mt-5
+        button#retryBtn.btn-outline.theme-primary(type='button') Try again
+        a.btn-outline.theme-secondary(href='/login') Back to login page
 
   form#webauthnForm(method='POST', action='/login/webauthn-verify')
     input(type='hidden', name='_csrf', value=_csrf)

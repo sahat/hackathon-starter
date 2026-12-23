@@ -7,39 +7,39 @@ block content
       | Foursquare API
 
   .btn-group.mb-4.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://foursquare.com/developer', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://foursquare.com/developer', target='_blank')
+      i.far.fa-check-square.fa-sm
       | Developer Info
-    a.btn.btn-primary.w-100(href='https://docs.foursquare.com/', target='_blank')
-      i.fas.fa-code-branch.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://docs.foursquare.com/', target='_blank')
+      i.fas.fa-code-branch.fa-sm
       | API Docs
   if error
-    .alert.alert-danger.mt-3 #{ error }
+    .alert.theme-danger.mt-3 #{ error }
   else
-    h3.text-primary Trending Venues
+    h3.fg-primary Trending Venues
     p Near longitude: -122.342148, latitude: 47.609657
       table.table.table-striped.table-bordered
         thead
           tr
-            th.d-xs
+            th
             th Name
-            th.d-xs.d-sm Category
-            th.d-xs Address
-            th.d-xs Distance (meters)
+            th Category
+            th Address
+            th Distance (meters)
         tbody
           each venue in trendingVenues
             tr
-              td.d-xs
+              td
                 if venue.categories && venue.categories.length > 0
                   img(src=venue.categories[0].icon.prefix + 'bg_32' + venue.categories[0].icon.suffix, alt=venue.categories[0].name, width='32', height='32')
                 else
                   | N/A
               td= venue.name
-              td.d-xs.d-sm= venue.categories && venue.categories.length > 0 ? venue.categories[0].name : 'N/A'
-              td.d-xs= venue.location.formatted_address || 'N/A'
-              td.d-xs= venue.distance
+              td= venue.categories && venue.categories.length > 0 ? venue.categories[0].name : 'N/A'
+              td= venue.location.formatted_address || 'N/A'
+              td= venue.distance
       br
-    h3.text-primary Venue Details
+    h3.fg-primary Venue Details
     p
       i
         u #{ venueDetail.name }

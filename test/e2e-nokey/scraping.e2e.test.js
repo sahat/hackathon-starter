@@ -11,7 +11,7 @@ test.describe('Web Scraping Integration', () => {
     await expect(page.locator('h3')).toContainText('Hacker News Frontpage');
 
     // Verify table exists with headers
-    const table = page.locator('table.table.table-condensed');
+    const table = page.locator('table.table');
     await expect(table).toBeVisible();
     await expect(page.locator('thead tr th').nth(0)).toContainText('№');
     await expect(page.locator('thead tr th').nth(1)).toContainText('Title');

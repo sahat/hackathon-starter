@@ -6,36 +6,36 @@ block content
       i.fas.fa-search.me-2
       | Retrieval-Augmented Generation (RAG)
 
-  .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://groq.com/', target='_blank')
-      i.fas.fa-hexagon-nodes.fa-sm.me-2
+  .btn-group.d-flex.flex-column(class='md:flex-row', role='group')
+    a.btn-solid.theme-primary.w-100(href='https://groq.com/', target='_blank')
+      i.fas.fa-hexagon-nodes.fa-sm
       | Groq (Serverless LLM) Inference API
-    a.btn.btn-primary.w-100(href='https://developers.cloudflare.com/workers-ai/', target='_blank')
-      i.fas.fa-arrow-up-1-9.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://developers.cloudflare.com/workers-ai/', target='_blank')
+      i.fas.fa-arrow-up-1-9.fa-sm
       | Cloudflare Workers AI API
-    a.btn.btn-primary.w-100(href='https://www.mongodb.com/docs/atlas/atlas-vector-search/', target='_blank')
-      i.fas.fa-database.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://www.mongodb.com/docs/atlas/atlas-vector-search/', target='_blank')
+      i.fas.fa-database.fa-sm
       | MongoDB Vector Search
-    a.btn.btn-primary.w-100(href='https://js.langchain.com/docs/integrations/vectorstores/mongodb_atlas', target='_blank')
-      i.fas.fa-link.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://js.langchain.com/docs/integrations/vectorstores/mongodb_atlas', target='_blank')
+      i.fas.fa-link.fa-sm
       | LangChain.js
 
   .container
     if ragResponse || llmResponse
-      .row.g-4.mt-1
-        .col-md-12
-          .card.shadow-sm
-            .card-body.bg-body-secondary
-              .text-left
+      .row.g-4.mt-5
+        div(class='md:col-12')
+          .card.bg-2.shadow-sm
+            .card-body
+              div
                 strong Question Asked:
                 | &nbsp;
                 = question
 
-      .row.g-4.mt-1
+      .row.g-4.mt-5
         if ragResponse
-          .col-md-6
-            .card.shadow-sm
-              .card-body.bg-body-secondary
+          div(class='md:col-6')
+            .card.bg-2.shadow-sm
+              .card-body
                 h3.text-center
                   i.fas.fa-search.fa-2xs.me-2
                   i.fas.fa-arrow-right.fa-2xs.me-2
@@ -45,19 +45,19 @@ block content
                 .response-box
                   pre.text-wrap= ragResponse
         if llmResponse
-          .col-md-6
-            .card.shadow-sm
-              .card-body.bg-body-secondary
+          div(class='md:col-6')
+            .card.bg-2.shadow-sm
+              .card-body
                 h3.text-center
                   i.fas.fa-robot.fa-sm.me-2
                   | No-RAG LLM Response
                 .response-box
                   pre.text-wrap= llmResponse
 
-    .row.g-4.mt-1
-      .col-md-6
-        .card.shadow-sm
-          .card-body.bg-body-secondary
+    .row.g-4.mt-5
+      div(class='md:col-6')
+        .card.bg-2.shadow-sm
+          .card-body
             h3.text-center Ingested Files
             if ingestedFiles && ingestedFiles.length > 0
               table.table.table-striped.table-bordered
@@ -69,23 +69,23 @@ block content
                     tr
                       td.text-center= file
             else
-              p.text-muted.text-center No files ingested yet.
+              p.fg-3.text-center No files ingested yet.
             .text-center.small
               | You can add files to the&nbsp;
-              span.text-monospace.fst-italic rag_input
+              span.fst-italic rag_input
               | &nbsp;folder on the server and process them for RAG.
 
             form(action='/ai/rag/ingest', method='POST')
               input(type='hidden', name='_csrf', value=_csrf)
-              button#ingest-btn.btn.btn-primary.btn-lg.w-100.mt-3(type='submit')
-                i.fas.fa-sync.fa-sm.me-2
+              button#ingest-btn.btn-solid.theme-primary.btn-lg.w-100.mt-3(type='submit')
+                i.fas.fa-sync.fa-sm
                 | Ingest Files
 
-      .col-md-6
-        .card.shadow-sm
-          .card-body.bg-body-secondary
+      div(class='md:col-6')
+        .card.bg-2.shadow-sm
+          .card-body
             h3.text-center Ask a Question
-            p.text-left Try asking a question about information in the ingested RAG documents that was not part of the LLM's training data.
+            p Try asking a question about information in the ingested RAG documents that was not part of the LLM's training data.
             .fw-bold Example Questions:
             ul.ms-3.list-unstyled
               li How much was Amazon's Net Income in 2025?
@@ -98,16 +98,16 @@ block content
                 strong
                   label(for='question') Your Question:
                 textarea#question.form-control(name='question', rows='3', maxlength=maxInputLength, required)= question
-              button#ask-btn.btn.btn-primary.btn-lg.w-100.mt-3(type='submit')
-                i.fas.fa-paper-plane.fa-sm.me-2
+              button#ask-btn.btn-solid.theme-primary.btn-lg.w-100.mt-3(type='submit')
+                i.fas.fa-paper-plane.fa-sm
                 | Ask
 
     hr.border-primary.my-4
 
-    .card.shadow-sm
-      .card-body.bg-body-secondary
-        .row.align-items-top.g-4
-          .col-md-5
+    .card.bg-2.shadow-sm
+      .card-body
+        .row.g-4
+          div(class='md:col-5')
             h4
               | Boilerplate RAG with Semantic Caching
             p
@@ -123,12 +123,12 @@ block content
             br
             p
               | The commented source code, including helper functions, is in controllers/ai.js
-          .col-md-7.text-center
+          .text-center(class='md:col-7')
             img.img-fluid.w-100.rounded.mx-auto.d-block(src='https://i.imgur.com/YT8iMZf.png', alt='RAG Demo Block Diagram')
     hr.border-primary.my-4
     style.
       .response-box {
-        background-color: #f8f9fa;
+        background-color: var(--bg-body);
         padding: 15px;
         border-radius: 5px;
         margin-top: 10px;

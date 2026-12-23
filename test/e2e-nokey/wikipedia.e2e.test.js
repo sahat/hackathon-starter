@@ -20,7 +20,7 @@ test.describe('Wikipedia Example', () => {
     await expect(sharedPage.locator('h2')).toContainText('Wikipedia');
 
     // Content Example card (Node.js)
-    const contentCard = sharedPage.locator('.card.text-white.bg-success');
+    const contentCard = sharedPage.locator('.card.theme-success');
     await expect(contentCard).toBeVisible();
     await expect(contentCard.locator('.card-header h6')).toContainText('Content Example: Node.js');
 
@@ -54,11 +54,11 @@ test.describe('Wikipedia Example', () => {
   test('should search for "javascript" and display results', async () => {
     // Perform the search via the UI on the already loaded page
     await sharedPage.fill('input.form-control[name="q"]', 'javascript');
-    await sharedPage.click('.card.text-white.bg-info button[type="submit"]');
+    await sharedPage.click('.card.theme-info button[type="submit"]');
     await sharedPage.waitForLoadState('networkidle');
 
     // Results area
-    const results = sharedPage.locator('.card.text-white.bg-info .list-group a.list-group-item');
+    const results = sharedPage.locator('.card.theme-info .list-group a.list-group-item');
     await expect(results.first()).toBeVisible({ timeout: 10000 });
     const count = await results.count();
 
@@ -67,7 +67,7 @@ test.describe('Wikipedia Example', () => {
     // Verify first result structure and title exactly matches expected "JavaScript"
     const first = results.nth(0);
     await expect(first.locator('strong')).toBeVisible();
-    await expect(first.locator('small.text-muted')).toBeVisible();
+    await expect(first.locator('small.fg-3')).toBeVisible();
 
     // Title must be exactly 'JavaScript' (the top result for this query)
     const firstTitle = (await first.locator('strong').textContent()) || '';

@@ -1,17 +1,20 @@
 if messages.errors
-  .alert.alert-danger.alert-dismissible(role='alert')
-    each error in messages.errors
-      div= error.msg
-    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+  .alert.theme-danger.mb-5(role='alert')
+    div
+      each error in messages.errors
+        div= error.msg
+    button.btn-close.ms-auto(type='button', data-bs-dismiss='alert', aria-label='Close')
 
 if messages.info
-  .alert.alert-primary.alert-dismissible(role='alert')
-    each info in messages.info
-      div= info.msg
-    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+  .alert.theme-primary.mb-5(role='alert')
+    div
+      each info in messages.info
+        div= info.msg
+    button.btn-close.ms-auto(type='button', data-bs-dismiss='alert', aria-label='Close')
 
 if messages.success
-  .alert.alert-success.alert-dismissible(role='alert')
-    each success in messages.success
-      div= success.msg
-    button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+  .alert.theme-success.mb-5(role='alert')
+    div
+      each success in messages.success
+        div= success.msg
+    button.btn-close.ms-auto(type='button', data-bs-dismiss='alert', aria-label='Close')

@@ -7,8 +7,8 @@ block content
       | iTunes Search API
 
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://performance-partners.apple.com/search-api', target='_blank')
-      i.far.fa-check-square.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://performance-partners.apple.com/search-api', target='_blank')
+      i.far.fa-check-square.fa-sm
       | iTunes Search API Docs
 
   h3.mt-4
@@ -19,14 +19,14 @@ block content
     img(src='https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us', alt='Listen on Apple Music', height=40)
 
   h4.mt-4 Albums
-  .row.row-cols-2.row-cols-md-3.row-cols-lg-6.g-3.mb-4
+  .row.row-cols-2.g-3.mb-4(class='md:row-cols-3 lg:row-cols-6')
     each album in albums
       .col
         a.text-decoration-none(href=album.url, target='_blank')
           if album.artworkUrl
             img.img-fluid.rounded(src=album.artworkUrl, alt=`Cover of ${album.name}`, width=300, height=300)
           .small.mt-1= album.name
-        .small.text-muted #{ album.releaseYear } · #{ album.trackCount } tracks · #{ album.genre }
+        .small.fg-3 #{ album.releaseYear } · #{ album.trackCount } tracks · #{ album.genre }
 
   h4 Songs
   .list-group.mb-4
@@ -39,16 +39,15 @@ block content
               img.rounded(src=song.artworkUrl, alt='', width=40, height=40)
           .col
             a(href=song.url, target='_blank')= song.name
-            .small.text-muted= [song.album, song.releaseYear, song.duration].filter(Boolean).join(' · ')
-          .col-12.col-md-auto
+            .small.fg-3= [song.album, song.releaseYear, song.duration].filter(Boolean).join(' · ')
+          .col-12(class='md:col-auto')
             if song.previewUrl
-              audio.mw-100(controls, preload='none', src=song.previewUrl)
+              audio.max-w-100(controls, preload='none', src=song.previewUrl)
 
   h4 Music Videos
-  .row.row-cols-1.row-cols-md-2.g-3.mb-4
+  .row.row-cols-1.g-3.mb-4(class='md:row-cols-2')
     each video in videos
       .col
-        .ratio.ratio-16x9
-          video.rounded(controls, preload='none', poster=video.posterUrl, src=video.previewUrl)
+        video.ratio-16x9.w-100.rounded(controls, preload='none', poster=video.posterUrl, src=video.previewUrl)
         a(href=video.url, target='_blank')= video.name
-        .small.text-muted= video.releaseYear
+        .small.fg-3= video.releaseYear

@@ -213,8 +213,7 @@ app.use('/', express.static(path.join(__dirname, 'public'), { maxAge: '4h' }));
 const libFiles = new Map([
   // List client side libraries from node_modules (files needed in the web browser). Don't include files that are already in public/ folder.
   ['/js/lib/chart.umd.min.js', 'node_modules/chart.js/dist/chart.umd.min.js'],
-  ['/js/lib/popper.min.js', 'node_modules/@popperjs/core/dist/umd/popper.min.js'],
-  ['/js/lib/bootstrap.min.js', 'node_modules/bootstrap/dist/js/bootstrap.min.js'],
+  ['/js/lib/bootstrap.bundle.min.js', 'node_modules/bootstrap/dist/js/bootstrap.bundle.min.js'],
   ['/js/lib/jquery.min.js', 'node_modules/jquery/dist/jquery.min.js'],
   ['/js/lib/webauthn.umd.min.js', 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js'],
   ['/js/lib/cookieconsent.umd.min.js', 'node_modules/vanilla-cookieconsent/dist/cookieconsent.umd.js'],

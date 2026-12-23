@@ -155,7 +155,7 @@ test.describe('RAG File Upload Integration', () => {
     // Wait for redirect to complete and for flash messages to render
     await page.waitForLoadState('networkidle');
 
-    const errorAlert = page.locator('.alert-danger');
+    const errorAlert = page.locator('.alert.theme-danger');
 
     await expect(errorAlert).toBeVisible({ timeout: 3000 });
 
@@ -198,9 +198,9 @@ test.describe('RAG File Upload Integration', () => {
       // Wait for ingestion to complete (redirect back to page)
       await page.waitForLoadState('networkidle');
 
-      // Verify ingestion was successful (info messages use .alert-primary, not .alert-info)
-      const successAlert = page.locator('.alert-success, .alert-primary');
-      const errorAlert = page.locator('.alert-danger');
+      // Verify ingestion was successful (info messages use .theme-primary, not .theme-info)
+      const successAlert = page.locator('.alert.theme-success, .alert.theme-primary');
+      const errorAlert = page.locator('.alert.theme-danger');
 
       await expect(successAlert.or(errorAlert)).toBeVisible({ timeout: 5000 });
 
@@ -235,7 +235,7 @@ test.describe('RAG File Upload Integration', () => {
         await page.waitForLoadState('networkidle');
 
         // Check if we got an "index is not ready" error
-        const errorAlert = page.locator('.alert-danger');
+        const errorAlert = page.locator('.alert.theme-danger');
         if ((await errorAlert.count()) > 0) {
           const errorText = await errorAlert.textContent();
           if (errorText.includes('index is not ready') || errorText.includes('not ready')) {

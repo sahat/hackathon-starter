@@ -36,7 +36,7 @@ test.describe('Twilio API Integration', () => {
   });
 
   test('should display warning and that no SMS will be sent', async () => {
-    const warningDiv = sharedPage.locator('div.alert.alert-warning');
+    const warningDiv = sharedPage.locator('div.alert.theme-warning');
     await expect(warningDiv).toBeVisible();
     await expect(warningDiv).toContainText('Warning');
 
@@ -45,7 +45,7 @@ test.describe('Twilio API Integration', () => {
     await expect(warningDiv).toContainText(/no actual sms.*sent/i);
 
     // Check for existence of example numbers to text
-    const secondaryDiv = sharedPage.locator('div.alert.alert-secondary');
+    const secondaryDiv = sharedPage.locator('div.alert.theme-secondary');
     await expect(secondaryDiv).toBeVisible();
     await expect(secondaryDiv).toContainText('Example Numbers to Text');
   });
@@ -74,7 +74,7 @@ test.describe('Twilio API Integration', () => {
       await page.waitForLoadState('networkidle');
 
       // Check for appropriate response
-      const alertDiv = page.locator('div.alert.alert-dismissible');
+      const alertDiv = page.locator('div.alert:has(.btn-close)');
       await expect(alertDiv).toBeVisible();
       await expect(alertDiv).toContainText(response);
     });

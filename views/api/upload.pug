@@ -7,21 +7,21 @@ block content
       | File Upload
 
   .btn-group.mb-4.d-flex(role='group')
-    a.btn.btn-success.w-100(href='https://github.com/expressjs/multer', target='_blank')
-      i.fas.fa-book.fa-sm.me-2
+    a.btn-solid.theme-success.w-100(href='https://github.com/expressjs/multer', target='_blank')
+      i.fas.fa-book.fa-sm
       | Multer Documentation
-    a.btn.btn-success.w-100(href='http://codepen.io/search/pens?q=custom+file+upload&limit=all&type=type-pens', target='_blank')
-      i.fas.fa-laptop.fa-sm.me-2
+    a.btn-solid.theme-success.w-100(href='http://codepen.io/search/pens?q=custom+file+upload&limit=all&type=type-pens', target='_blank')
+      i.fas.fa-laptop.fa-sm
       | Customize File Upload
 
   h3 File Upload Form
   .row
-    .col-md-6
+    div(class='md:col-6')
       p All files will be uploaded to "/uploads" directory.
       form(role='form', enctype='multipart/form-data', method='POST')
         input(type='hidden', name='_csrf', value=_csrf)
         .form-group.mb-3
-          label.col-form-label.font-weight-bold File Input
-          .col-md-6
+          label.col-form-label File Input
+          div(class='md:col-6')
             input(type='file', name='myFile')
-        button.btn.btn-primary(type='submit') Submit
+        button.btn-solid.theme-primary(type='submit') Submit

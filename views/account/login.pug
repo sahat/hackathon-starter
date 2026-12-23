@@ -5,71 +5,71 @@ block content
     h3 Sign in
   form(method='POST')
     input(type='hidden', name='_csrf', value=_csrf)
-    .form-group.row.mb-3
-      label.col-md-3.col-form-label.font-weight-bold.text-right(for='email') Email
-      .col-md-7
+    .row.mb-3
+      label.col-form-label(class='md:col-3', for='email') Email
+      div(class='md:col-7')
         input#email.form-control(type='email', name='email', placeholder='Email', autofocus, autocomplete='email', required)
-    .form-group.row.mb-3
-      .col-md-4.offset-md-3.d-flex.gap-4
-        .form-check
-          input#loginByEmailLink.form-check-input(type='checkbox', name='loginByEmailLink')
-          label.form-check-label(for='loginByEmailLink') Login by Email Link
-    .form-group.row.mb-3.password-group
-      label.col-md-3.col-form-label.font-weight-bold.text-right(for='password') Password
-      .col-md-7
+    .row.mb-3
+      .d-flex.gap-4(class='md:col-4 md:offset-3')
+        .form-field
+          input#loginByEmailLink.check(type='checkbox', name='loginByEmailLink')
+          label(for='loginByEmailLink') Login by Email Link
+    .row.mb-3.password-group
+      label.col-form-label(class='md:col-3', for='password') Password
+      div(class='md:col-7')
         input#password.form-control(type='password', name='password', placeholder='Password', autocomplete='current-password', required)
-    .form-group.row
-      .col-md-8.offset-md-3.d-flex.align-items-center.gap-2
-        button.col-md-2.btn.btn-primary(type='submit')
-          i.far.fa-user.fa-sm.me-2
+    .row
+      .d-flex.align-items-center.gap-2(class='md:col-8 md:offset-3')
+        button.btn-solid.theme-primary(type='submit')
+          i.far.fa-user.fa-sm
           | Login
-        a.btn.btn-link(href='/forgot') Forgot your password?
-    .form-group.row
-      .col-md-7.offset-md-3.d-grid.gap-2
+        a.btn-link(href='/forgot') Forgot your password?
+    .row
+      .d-grid.gap-2(class='md:col-7 md:offset-3')
         hr
-    .form-group.row.mb-3
-      .col-md-3.offset-md-3.d-grid.gap-2
-        button#biometricLogin.btn.btn-outline-secondary(type='submit', formaction='/login/webauthn-start', formmethod='POST', style='display: none')
-          i.fas.fa-fingerprint.fa-sm.me-2
+    .row.mb-3
+      .d-grid.gap-2(class='md:col-3 md:offset-3')
+        button#biometricLogin.btn-outline.theme-secondary(type='submit', formaction='/login/webauthn-start', formmethod='POST', style='display: none')
+          i.fas.fa-fingerprint.fa-sm
           | Continue with passkey / biometrics
-    #biometricEmailOption.form-group.row(style='display: none')
-      .col-md-5.offset-md-3.d-flex.gap-4
-        .form-check
-          input#useEmailWithBiometrics.form-check-input(type='checkbox', name='useEmailWithBiometrics', checked)
-          label.form-check-label(for='useEmailWithBiometrics') Use the above email account for passkey / biometrics login
-    .form-group.row
-      .col-md-7.offset-md-3.d-grid.gap-2
+    #biometricEmailOption.row(style='display: none')
+      .d-flex.gap-4(class='md:col-5 md:offset-3')
+        .form-field
+          input#useEmailWithBiometrics.check(type='checkbox', name='useEmailWithBiometrics', checked)
+          label(for='useEmailWithBiometrics') Use the above email account for passkey / biometrics login
+    .row
+      .d-grid.gap-2(class='md:col-7 md:offset-3')
         hr
-    .form-group.row
-      .col-md-3.offset-md-3.d-grid.gap-2
-        a.btn.btn-block.btn-google.btn-social(href='/auth/google')
-          i.fab.fa-google.fa-xs
+    .row
+      .d-grid.gap-2(class='md:col-3 md:offset-3')
+        a.btn-solid.btn-brand(href='/auth/google', style='--theme-bg: #000000')
+          i.fab.fa-google.fa-fw
           | Sign in with Google
         //- Microsoft branding requirements: https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps
-        a.btn.btn-block.btn-microsoft.btn-social(href='/auth/microsoft')
-          svg.ms-logo(xmlns='http://www.w3.org/2000/svg', width='32', height='32', viewBox='0 0 21 21', style='margin-right: 10px; vertical-align: middle')
+        a.btn-solid.btn-brand(href='/auth/microsoft', style='--theme-bg: #2f2f2f')
+          svg.ms-logo(xmlns='http://www.w3.org/2000/svg', width='20', height='20', viewBox='0 0 21 21')
             rect(x='1', y='1', width='9', height='9', fill='#f25022')
             rect(x='1', y='11', width='9', height='9', fill='#00a4ef')
             rect(x='11', y='1', width='9', height='9', fill='#7fba00')
             rect(x='11', y='11', width='9', height='9', fill='#ffb900')
           | Sign in with Microsoft
-        a.btn.btn-block.btn-facebook.btn-social(href='/auth/facebook')
-          i.fab.fa-facebook-f.fa-sm
+        a.btn-solid.btn-brand(href='/auth/facebook', style='--theme-bg: #3b5998')
+          i.fab.fa-facebook-f.fa-fw
           | Sign in with Facebook
-        a.btn.btn-block.btn-twitter.btn-social(href='/auth/x')
-          i.fab.fa-x-twitter.fa-sm
+        a.btn-solid.btn-brand(href='/auth/x', style='--theme-bg: #000000')
+          i.fab.fa-x-twitter.fa-fw
           | Sign in with X
-        a.btn.btn-block.btn-linkedin.btn-social(href='/auth/linkedin')
-          i.fab.fa-linkedin-in.fa-sm
+        a.btn-solid.btn-brand(href='/auth/linkedin', style='--theme-bg: #007bb6')
+          i.fab.fa-linkedin-in.fa-fw
           | Sign in with LinkedIn
-        a.btn.btn-block.btn-twitch.btn-social(href='/auth/twitch')
-          i.fab.fa-twitch.fa-sm
+        a.btn-solid.btn-brand(href='/auth/twitch', style='--theme-bg: #6441a5')
+          i.fab.fa-twitch.fa-fw
           | Sign in with Twitch
-        a.btn.btn-block.btn-github.btn-social(href='/auth/github')
-          i.fab.fa-github.fa-sm
+        a.btn-solid.btn-brand(href='/auth/github', style='--theme-bg: #444444')
+          i.fab.fa-github.fa-fw
           | Sign in with GitHub
-        a.btn.btn-block.btn-discord.btn-social(href='/auth/discord')
-          i.fab.fa-discord
+        a.btn-solid.btn-brand(href='/auth/discord', style='--theme-bg: #5865f2')
+          i.fab.fa-discord.fa-fw
           | Sign in with Discord
 
   script.
@@ -105,6 +105,6 @@ block content
     if (window.PublicKeyCredential) {
       const biometricBtn = document.getElementById('biometricLogin');
       const biometricEmailOption = document.getElementById('biometricEmailOption');
-      if (biometricBtn) biometricBtn.style.display = 'inline-block';
+      if (biometricBtn) biometricBtn.style.display = 'inline-flex';
       if (biometricEmailOption) biometricEmailOption.style.display = 'flex';
     }

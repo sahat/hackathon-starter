@@ -7,11 +7,11 @@ block content
       | Stripe API
 
   .btn-group.d-flex(role='group')
-    a.btn.btn-primary.w-100(href='https://docs.stripe.com/api/checkout/sessions', target='_blank')
-      i.fas.fa-code.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://docs.stripe.com/api/checkout/sessions', target='_blank')
+      i.fas.fa-code.fa-sm
       | API Reference
-    a.btn.btn-primary.w-100(href='https://dashboard.stripe.com/apikeys', target='_blank')
-      i.fas.fa-cog.fa-sm.me-2
+    a.btn-solid.theme-primary.w-100(href='https://dashboard.stripe.com/apikeys', target='_blank')
+      i.fas.fa-cog.fa-sm
       | Get API Keys
 
   br
@@ -19,8 +19,8 @@ block content
   p Redirects to a Stripe-hosted Checkout page for the sample payment, then returns here with the result.
   form(method='POST')
     input(type='hidden', name='_csrf', value=_csrf)
-    button.btn.btn-primary(type='submit')
-      i.fas.fa-credit-card.fa-sm.me-2
+    button.btn-solid.theme-primary(type='submit')
+      i.fas.fa-credit-card.fa-sm
       | Pay #{ (stripeItem.amount / 100).toFixed(2) } #{ stripeItem.currency.toUpperCase() } for a #{ stripeItem.name }
 
   br
@@ -28,12 +28,12 @@ block content
   if session
     - const paid = session.payment_status === 'paid';
     - const processing = !paid && session.status === 'complete';
-    .card(class=paid ? 'text-white bg-success' : processing ? 'text-dark bg-warning' : 'text-white bg-danger')
+    .card(class=paid ? 'theme-success' : processing ? 'theme-warning' : 'theme-danger')
       .card-header
-        h6.panel-title.mb-0= paid ? 'Payment Successful' : processing ? 'Payment Processing' : 'Payment Not Completed'
-      .card-body.bg-body.text-body
+        h6.mb-0= paid ? 'Payment Successful' : processing ? 'Payment Processing' : 'Payment Not Completed'
+      .card-body.theme-reset
         p Checkout Session returned by Stripe:
-        pre.card.bg-light= JSON.stringify(session, null, 2)
+        pre.card.bg-1.p-5= JSON.stringify(session, null, 2)
     br
 
   h3

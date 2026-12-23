@@ -8,19 +8,20 @@ block content
           h2.mb-0 AI Agent: Customer Service Example
 
         .row.align-items-stretch
-          .col-md-6.mb-3
+          .mb-3(class='md:col-6')
             .card.h-100
               .card-header
                 h5.mb-0 Customer Service Chat
               .card-body.d-flex.flex-column
                 if notLoggedIn
-                  .alert.alert-info.mb-3
-                    i.fas.fa-info-circle.me-2
-                    | #[a(href='/login') Login] to have your chat history saved across sessions.
+                  .alert.theme-info.mb-3
+                    p
+                      i.fas.fa-info-circle.me-2
+                      | #[a(href='/login') Login] to have your chat history saved across sessions.
                 form(method='POST', action='/ai/ai-agent/reset', style='display: inline')
                   input(type='hidden', name='_csrf', value=_csrf)
-                  button.btn.btn-outline-secondary.mb-3.btn-sm(type='submit', onclick='return confirm("Are you sure you want to start a new chat? Your conversation history will be cleared.")')
-                    i.fas.fa-redo.me-1
+                  button.btn-outline.theme-secondary.mb-3.btn-sm(type='submit', onclick='return confirm("Are you sure you want to start a new chat? Your conversation history will be cleared.")')
+                    i.fas.fa-redo
                     | New Chat
                 #chat-messages.mb-3.flex-grow-1.overflow-auto.border.rounded.p-3(aria-live='polite', aria-label='Chat conversation', style='min-height: 250px')
                   if chatMessages && chatMessages.length > 0
@@ -35,7 +36,7 @@ block content
                           | #{ msg.content }
                   else
                     //- Show welcome message for new conversations
-                    #welcome-message.text-muted.mb-3
+                    #welcome-message.fg-3.mb-3
                       p Welcome! I'm your AI customer service representative. I can help you with:
                       ul.small
                         li Order tracking and status
@@ -45,11 +46,11 @@ block content
                       p.small.mt-2 (Ask about order #1234, mention any customer service issue, continue the conversation with follow-up questions or requests, etc.)
                 .d-flex.gap-2.align-items-end.mt-2
                   textarea#message-input.form-control(rows='3', placeholder='Type your message...', aria-label='Chat message input')
-                  button#send-button.btn.btn-primary(type='button', style='min-width: 70px; height: 38px')
+                  button#send-button.btn-solid.theme-primary(type='button', style='min-width: 70px; height: 38px')
                     span#send-text Send
-                    span#send-spinner.spinner-border.spinner-border-sm(role='status', aria-hidden='true', style='display: none')
+                    span#send-spinner.spinner-border.spinner-sm(role='status', aria-hidden='true', style='display: none')
 
-          .col-md-6.mb-3
+          .mb-3(class='md:col-6')
             .card.h-100
               .card-header
                 h6.mb-0 System Status
@@ -58,22 +59,22 @@ block content
                   strong Status:
                   |
                   span#status Ready
-                #status-messages.mb-3.overflow-auto.border.rounded.p-2.bg-light(style='max-height: 150px')
-                  .text-muted.small No status messages yet
+                #status-messages.mb-3.overflow-auto.border.rounded.p-2.bg-1(style='max-height: 150px')
+                  .fg-3.small No status messages yet
                 h6.mb-2 Raw Stream Data
-                #raw-data.mb-3.overflow-auto.border.rounded.p-2.bg-light.font-monospace.small(style='max-height: 200px')
-                  .text-muted.small No raw data yet
+                #raw-data.mb-3.overflow-auto.border.rounded.p-2.bg-1.font-monospace.small(style='max-height: 200px')
+                  .fg-3.small No raw data yet
 
     .row.mt-5
       .col-12
-        .card.border-info
-          .card-header.bg-info.text-white
+        .card.theme-info
+          .card-header
             h5.mb-0
               i.fas.fa-code.me-2
               | Developer Guide: AI Agent Boilerplate
-          .card-body
+          .card-body.theme-reset
             .row
-              .col-lg-8.col-md-7
+              div(class='lg:col-8 md:col-7')
                 h5.mb-2 AI Agent Controller
                 p This is a LangChain v1 ReAct agent intended as a starting point for building AI-powered features. It supports tool execution, chat session memory, and real-time streaming to the frontend using Server-Sent Events (SSE).
 
@@ -120,7 +121,7 @@ block content
 
                 hr
 
-              .col-lg-4.col-md-5
+              div(class='lg:col-4 md:col-5')
                 .sticky-top(style='top: 1rem')
                   h6.mb-2 Other Functions in ai-agent.js
                   p.mb-1 These functions handle streaming, parsing, and session management and typically do not need modification:

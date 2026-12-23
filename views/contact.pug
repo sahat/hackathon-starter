@@ -11,26 +11,26 @@ block content
   form#contactForm(method='POST')
     input(type='hidden', name='_csrf', value=_csrf)
     if unknownUser
-      .form-group.row.mb-3
-        label.col-md-2.col-form-label.font-weight-bold(for='name') Name
-        .col-md-8
+      .row.mb-3
+        label.col-form-label(class='md:col-2', for='name') Name
+        div(class='md:col-8')
           input#name.form-control(type='text', name='name', autocomplete='name', autofocus, required)
-      .form-group.row.mb-3
-        label.col-md-2.col-form-label.font-weight-bold(for='email') Email
-        .col-md-8
+      .row.mb-3
+        label.col-form-label(class='md:col-2', for='email') Email
+        div(class='md:col-8')
           input#email.form-control(type='email', name='email', autocomplete='email', required)
-    .form-group.row.mb-3
-      label.col-md-2.col-form-label.font-weight-bold(for='message') Please describe the issue or your suggestion
-      .col-md-8
+    .row.mb-3
+      label.col-form-label(class='md:col-2', for='message') Please describe the issue or your suggestion
+      div(class='md:col-8')
         textarea#message.form-control(name='message', rows='7', autofocus=(!unknownUser).toString(), required)
-    .form-group
-      .offset-md-2.col-md-8.p-1
+    .row
+      .p-1(class='md:offset-2 md:col-8')
         if sitekey
           #recaptchaWidget.g-recaptcha(data-sitekey=sitekey)
-          span#recaptchaError.text-danger.d-none.mt-2 Please complete the reCAPTCHA before submitting the form.
+          span#recaptchaError.fg-danger.d-none.mt-2 Please complete the reCAPTCHA before submitting the form.
         br
-        button#submitBtn.col-md-2.btn.btn-primary(type='submit')
-          i.far.fa-envelope.fa-sm.me-2
+        button#submitBtn.btn-solid.theme-primary(type='submit')
+          i.far.fa-envelope.fa-sm
           | Send
   script.
     document.getElementById('contactForm').addEventListener('submit', function (event) {

@@ -7,16 +7,16 @@ block head
 block content
   .text-center
     h3 Enable Passkey / Biometrics Login
-    p#status.text-muted Click the button below to begin passkey / biometrics setup with your device.
+    p#status.fg-3 Click the button below to begin passkey / biometrics setup with your device.
 
-    button#startBtn.btn.btn-primary.mt-3(type='button')
+    button#startBtn.btn-solid.theme-primary.mt-3(type='button')
       Enable Passkey / Biometrics
 
-    #failure.alert.alert-danger.mt-4(style='display: none')
+    #failure.alert.theme-danger.mt-4(style='display: none')
       p Passkey / Biometrics setup did not complete. You may retry or return to your account.
-      .d-flex.justify-content-center.gap-3
-        button#retryBtn.btn.btn-outline-primary(type='button') Try again
-        a.btn.btn-outline-secondary(href='/account') Back to account
+      .d-flex.justify-content-center.gap-3.mt-5
+        button#retryBtn.btn-outline.theme-primary(type='button') Try again
+        a.btn-outline.theme-secondary(href='/account') Back to account
 
   form#webauthnForm(method='POST', action='/account/webauthn/verify')
     input(type='hidden', name='_csrf', value=_csrf)

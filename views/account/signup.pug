@@ -5,29 +5,29 @@ block content
     h3 Sign up
   form#signup-form(method='POST')
     input(type='hidden', name='_csrf', value=_csrf)
-    .form-group.row.mb-3
-      label.col-md-3.col-form-label.font-weight-bold.text-right(for='email') Email
-      .col-md-7
+    .row.mb-3
+      label.col-form-label(class='md:col-3', for='email') Email
+      div(class='md:col-7')
         input#email.form-control(type='email', name='email', placeholder='Email', autofocus, autocomplete='email', required)
-    .form-group.row.mb-3
-      .col-md-6.offset-md-3
-        .form-check
-          input#passwordless.form-check-input(type='checkbox', name='passwordless')
-          label.form-check-label(for='passwordless') Sign up without password (passwordless login via email)
+    .row.mb-3
+      div(class='md:col-6 md:offset-3')
+        .form-field
+          input#passwordless.check(type='checkbox', name='passwordless')
+          label(for='passwordless') Sign up without password (passwordless login via email)
     #password-fields
-      .form-group.row.mb-3
-        label.col-md-3.col-form-label.font-weight-bold.text-right(for='password') Password
-        .col-md-7
+      .row.mb-3
+        label.col-form-label(class='md:col-3', for='password') Password
+        div(class='md:col-7')
           input#password.form-control(type='password', name='password', placeholder='Password', autocomplete='new-password', minlength='8', required)
-      .form-group.row.mb-3
-        label.col-md-3.col-form-label.font-weight-bold.text-right(for='confirmPassword') Confirm Password
-        .col-md-7
+      .row.mb-3
+        label.col-form-label(class='md:col-3', for='confirmPassword') Confirm Password
+        div(class='md:col-7')
           input#confirmPassword.form-control(type='password', name='confirmPassword', placeholder='Confirm Password', autocomplete='new-password', minlength='8', required)
-    .form-group.row.mb-3
-      .col-md-3
-      .col-md-7
-        button.btn.btn-success(type='submit')
-          i.fas.fa-user-plus.fa-sm.me-2
+    .row.mb-3
+      div(class='md:col-3')
+      div(class='md:col-7')
+        button.btn-solid.theme-success(type='submit')
+          i.fas.fa-user-plus.fa-sm
           | Signup
 
   //- Handle checkbox toggle
