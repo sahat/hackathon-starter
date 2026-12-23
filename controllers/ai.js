@@ -688,7 +688,7 @@ const createVisionLLMRequestBody = (dataUrl, model) => ({
       content: [
         {
           type: 'text',
-          text: 'What is in this image?',
+          text: 'What is in this image? Answer in one short paragraph.',
         },
         {
           type: 'image_url',
@@ -699,6 +699,7 @@ const createVisionLLMRequestBody = (dataUrl, model) => ({
       ],
     },
   ],
+  max_tokens: 400, // Groq's free tier allows 1,000 output tokens per minute
 });
 
 const extractVisionAnalysis = (data) => {
