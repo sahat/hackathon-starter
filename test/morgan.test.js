@@ -200,9 +200,20 @@ describe('Morgan Logger with a real HTTP server', () => {
     assert.match(line, / 2\.00KB COMPLETE /);
   });
 
-  it('should log PARTIAL when the client disconnects after the app calls res.end()', async () => {
-    // The body is larger than the socket buffers, so it cannot be fully sent before the client disconnects
-    const { line } = await sendRequest((req, res) => res.send(Buffer.alloc(50 * 1024 * 1024)), { abort: true });
+  it('should log PARTIAL when the connection closes after the app calls res.end()', async () => {
+    const { line } = await sendRequest(
+      (req, res) => {
+        res.write('first');
+        setImmediate(() => {
+          // Hold the last write. Some operating systems accept a body of any size at once, so a large body is not enough.
+          sinon.stub(req.socket, '_write');
+          sinon.stub(req.socket, '_writev');
+          res.end('last');
+          req.socket.destroy();
+        });
+      },
+      { abort: true },
+    );
     assert.match(line, / PARTIAL /);
   });
 
