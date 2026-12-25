@@ -45,14 +45,9 @@ logger.token('bytes-sent', (req, res) => {
     res.get('x-content-length') || // Alternative header
     res.getHeader('Content-Length');
 
-  // For static files
-  if (!length && res.locals && res.locals.stat) {
-    length = res.locals.stat.size;
-  }
-
   // For response bodies (API responses)
-  if (!length && res._contentLength) {
-    length = res._contentLength;
+  if (!length && res._loggedBytes) {
+    length = res._loggedBytes;
   }
 
   // If we found a length, format it
@@ -72,7 +67,7 @@ logger.token('bytes-sent', (req, res) => {
 // Track partial response info
 logger.token('transfer-state', (req, res) => {
   if (!res._header) return 'NO_RESPONSE';
-  if (res.finished) return 'COMPLETE';
+  if (res.writableFinished) return 'COMPLETE';
   return 'PARTIAL';
 });
 
@@ -98,22 +93,21 @@ const captureContentLength = (req, res, next) => {
   const originalEnd = res.end;
   let length = 0;
 
+  const countBytes = (chunk, encoding) => {
+    // The first argument of res.end() can be a callback
+    if (!chunk || typeof chunk === 'function') return;
+    length += Buffer.byteLength(chunk, encoding);
+    // Node.js builds the Content-Length header from res._contentLength, so do not store the count there
+    res._loggedBytes = length;
+  };
+
   res.write = (...args) => {
-    const [chunk] = args;
-    if (chunk) {
-      length += chunk.length;
-    }
+    countBytes(...args);
     return originalWrite.apply(res, args);
   };
 
   res.end = (...args) => {
-    const [chunk] = args;
-    if (chunk) {
-      length += chunk.length;
-    }
-    if (length > 0) {
-      res._contentLength = length;
-    }
+    countBytes(...args);
     return originalEnd.apply(res, args);
   };
 
