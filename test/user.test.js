@@ -50,6 +50,7 @@ function makeFakeUser(overrides = {}) {
       clearTwoFactorCode: sinon.spy(),
       // consumeToken verifies-and-clears in one call; default to a valid token.
       consumeToken: sinon.stub().returns(true),
+      hasValidTwoFactorCode: sinon.stub().returns(false),
     },
     overrides,
   );
@@ -302,6 +303,22 @@ describe('User Controller', () => {
       await userController.postLogin(req, res, next);
 
       assert.equal(req.session.twoFactorPendingUserId, fakeUser.id);
+      assert.equal(req.flash.called, false);
+      assert.equal(res.redirect.calledWith('/login/2fa'), true);
+    });
+
+    it('should tell the user that a code was already sent when a valid email 2FA code exists', async () => {
+      const fakeUser = makeFakeUser({ twoFactorEnabled: true, twoFactorMethods: ['email'], password: 'pass' });
+      fakeUser.hasValidTwoFactorCode.returns(true);
+      passportAuthenticateStub.callsFake((_strategy, cb) => () => cb(null, fakeUser, null));
+
+      req.body.email = 'user@example.com';
+      req.body.password = 'somepass';
+
+      await userController.postLogin(req, res, next);
+
+      assert.equal(fakeUser.hasValidTwoFactorCode.calledOnceWithExactly(req.ip), true);
+      assert.equal(req.flash.calledOnceWith('info'), true);
       assert.equal(res.redirect.calledWith('/login/2fa'), true);
     });
 
@@ -1243,11 +1260,12 @@ describe('User Controller', () => {
 
     it('should reuse existing valid code without sending another email', async () => {
       fakeUser.twoFactorCode = '654321';
-      fakeUser.twoFactorExpires = Date.now() + 600000;
-      fakeUser.twoFactorIpHash = 'hashed-ip';
+      fakeUser.hasValidTwoFactorCode.returns(true);
 
       await userController.getTwoFactor(req, res, next);
 
+      assert.equal(fakeUser.hasValidTwoFactorCode.calledOnceWithExactly(req.ip), true);
+      assert.equal(fakeUser.twoFactorCode, '654321');
       assert.equal(fakeUser.save.called, false);
       assert.equal(nodemailerSendMailStub.called, false);
       assert.equal(res.render.calledWith('account/two-factor'), true);
@@ -1405,11 +1423,11 @@ describe('User Controller', () => {
 
     it('should reuse existing valid code and resend it with appropriate message', async () => {
       fakeUser.twoFactorCode = '777666';
-      fakeUser.twoFactorExpires = Date.now() + 600000;
-      fakeUser.twoFactorIpHash = 'hashed-ip';
+      fakeUser.hasValidTwoFactorCode.returns(true);
 
       await userController.resendTwoFactorCode(req, res, next);
 
+      assert.equal(fakeUser.hasValidTwoFactorCode.calledOnceWithExactly(req.ip), true);
       // Code should be unchanged (reused)
       assert.equal(fakeUser.twoFactorCode, '777666');
       assert.equal(fakeUser.save.calledOnce, true);

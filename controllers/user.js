@@ -114,7 +114,7 @@ Thank you!\n`,
       }
       // If a valid email code already exists (e.g. user re-entered credentials),
       // let them know. getTwoFactor will generate a new code if needed.
-      if (user.twoFactorCode && user.twoFactorExpires > Date.now() && user.twoFactorIpHash === User.hashIP(req.ip)) {
+      if (user.hasValidTwoFactorCode(req.ip)) {
         req.flash('info', { msg: 'A verification code was already sent to your email. Check your inbox or use the resend option below.' });
       }
       return res.redirect('/login/2fa');
@@ -826,13 +826,12 @@ exports.resendTwoFactorCode = async (req, res, next) => {
       req.flash('errors', { msg: 'Email-based two-factor authentication is not enabled for this account.' });
       return res.redirect('/login/2fa/totp');
     }
-    const currentIpHash = User.hashIP(req.ip);
-    const hasValidCode = user.twoFactorCode && user.twoFactorExpires && user.twoFactorExpires > Date.now() && user.twoFactorIpHash === currentIpHash;
+    const hasValidCode = user.hasValidTwoFactorCode(req.ip);
     const code = hasValidCode ? user.twoFactorCode : User.generateCode();
     const successMsg = hasValidCode ? 'The verification code has been resent to your email.' : 'A new verification code has been sent to your email.';
     user.twoFactorCode = code;
     user.twoFactorExpires = Date.now() + 600000; // fresh 10 min
-    user.twoFactorIpHash = currentIpHash;
+    user.twoFactorIpHash = User.hashIP(req.ip);
     await user.save();
     await sendTwoFactorEmail(user.email, code, req, successMsg);
     res.redirect('/login/2fa');
@@ -860,8 +859,7 @@ exports.getTwoFactor = async (req, res, next) => {
     if (!user.twoFactorMethods.includes('email')) {
       return res.redirect('/login/2fa/totp');
     }
-    const hasValidCode = user.twoFactorCode && user.twoFactorExpires && user.twoFactorExpires > Date.now() && user.twoFactorIpHash === User.hashIP(req.ip);
-    if (!hasValidCode) {
+    if (!user.hasValidTwoFactorCode(req.ip)) {
       const code = User.generateCode();
       user.twoFactorCode = code;
       user.twoFactorExpires = Date.now() + 600000; // 10 min

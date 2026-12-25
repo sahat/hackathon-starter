@@ -81,23 +81,6 @@ userSchema.index({ passwordResetToken: 1 });
 userSchema.index({ emailVerificationToken: 1 });
 userSchema.index({ loginToken: 1 });
 
-// Virtual properties for checking token expiration
-userSchema.virtual('isPasswordResetExpired').get(function checkPasswordResetExpiration() {
-  return Date.now() > this.passwordResetExpires;
-});
-
-userSchema.virtual('isEmailVerificationExpired').get(function checkEmailVerificationExpiration() {
-  return Date.now() > this.emailVerificationExpires;
-});
-
-userSchema.virtual('isLoginExpired').get(function checkLoginTokenExpiration() {
-  return Date.now() > this.loginExpires;
-});
-
-userSchema.virtual('isTwoFactorExpired').get(function checkTwoFactorExpiration() {
-  return Date.now() > this.twoFactorExpires;
-});
-
 // Middleware to clear expired tokens on save
 userSchema.pre('save', function clearExpiredTokens() {
   const now = Date.now();
@@ -166,19 +149,6 @@ userSchema.pre('save', function updateGravatarOnEmailChange() {
   }
 });
 
-userSchema.methods.noMultiPictureUpgrade = function noMultiPictureUpgrade() {
-  if (!this.profile.pictures) {
-    this.profile.pictures = new Map();
-  }
-  if (!this.profile.pictureSource) {
-    this.profile.pictureSource = 'gravatar';
-  }
-  const url = this.gravatar();
-  this.profile.pictures.set('gravatar', url);
-  if (this.profile.pictureSource === 'gravatar') {
-    this.profile.picture = url;
-  }
-};
 // Helper method for clearing 2FA code fields (after use or expiration)
 userSchema.methods.clearTwoFactorCode = function clearTwoFactorCode() {
   this.twoFactorCode = undefined;
@@ -239,8 +209,7 @@ userSchema.methods.verifyTokenAndIp = function verifyTokenAndIp(token, ip, token
     }
 
     return crypto.timingSafeEqual(storedToken, inputToken) && this[ipHashField] === hashedIp && this[expiresField] > Date.now();
-  } catch (err) {
-    console.log(err);
+  } catch {
     return false;
   }
 };
@@ -264,6 +233,12 @@ userSchema.methods.verifyCodeAndIp = function verifyCodeAndIp(code, ip, codeType
   } catch {
     return false;
   }
+};
+
+// Helper method for checking if the user has an unexpired 2FA code issued to this IP address.
+// This does not check a code entered by the user; see verifyCodeAndIp.
+userSchema.methods.hasValidTwoFactorCode = function hasValidTwoFactorCode(ip) {
+  return Boolean(this.twoFactorCode) && this.twoFactorExpires > Date.now() && this.twoFactorIpHash === this.constructor.hashIP(ip);
 };
 
 // Single-use token consumption helpers: verify the candidate token from the request

@@ -257,7 +257,32 @@ describe('User Model', () => {
     assert.equal(reloaded.webauthnUserID.equals(original), true);
   });
 
+  describe('Token Generation', () => {
+    it('should generate a 64-character hex token', () => {
+      assert.match(User.generateToken(), /^[0-9a-f]{64}$/);
+    });
+
+    it('should generate unique tokens', () => {
+      const tokens = new Set();
+      for (let i = 0; i < 100; i++) {
+        tokens.add(User.generateToken());
+      }
+      assert.equal(tokens.size, 100);
+    });
+  });
+
   describe('Token Verification', () => {
+    it('should reject a token that is not a string', () => {
+      const ip = '127.0.0.1';
+      const user = new User({
+        loginToken: '123456',
+        loginIpHash: User.hashIP(ip),
+        loginExpires: Date.now() + 3600000,
+      });
+
+      assert.equal(user.verifyTokenAndIp(123456, ip, 'login'), false);
+    });
+
     it('should verify valid token and IP hash before expiration', () => {
       const token = 'testtoken123';
       const ip = '127.0.0.1';
@@ -547,36 +572,6 @@ describe('User Model', () => {
     });
   });
 
-  describe('User Model Virtual Properties', () => {
-    it('should check if password reset is expired', () => {
-      const user = new User({
-        passwordResetExpires: Date.now() - 3600000,
-      });
-      assert.equal(user.isPasswordResetExpired, true);
-    });
-
-    it('should check if email verification is expired', () => {
-      const user = new User({
-        emailVerificationExpires: Date.now() - 3600000,
-      });
-      assert.equal(user.isEmailVerificationExpired, true);
-    });
-
-    it('should check if login token is expired', () => {
-      const user = new User({
-        loginExpires: Date.now() - 3600000,
-      });
-      assert.equal(user.isLoginExpired, true);
-    });
-
-    it('should check if 2FA code is expired', () => {
-      const user = new User({
-        twoFactorExpires: Date.now() - 3600000,
-      });
-      assert.equal(user.isTwoFactorExpired, true);
-    });
-  });
-
   describe('User Password Handling', () => {
     it('should report no match for a malformed password hash', async () => {
       const user = new User({ password: 'invalid-hash' });
@@ -690,21 +685,7 @@ describe('User Model', () => {
       assert.equal(user.profile.picture, newGravatar);
     });
 
-    it('Scenario 3: noMultiPictureUpgrade behavior', () => {
-      const user = new User({
-        email: 'test@example.com',
-        password: 'password123',
-      });
-
-      user.noMultiPictureUpgrade();
-
-      assert.ok(user.profile.pictures instanceof Map);
-      assert.equal(user.profile.pictureSource, 'gravatar');
-      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
-      assert.equal(user.profile.picture, user.gravatar());
-    });
-
-    it('Scenario 4: Preserve non-gravatar pictureSource', async () => {
+    it('Scenario 3: Preserve non-gravatar pictureSource', async () => {
       const user = new User({
         email: 'test@example.com',
         password: 'password123',
@@ -721,42 +702,7 @@ describe('User Model', () => {
       assert.equal(user.profile.pictureSource, 'facebook');
     });
 
-    it('Scenario 5: Preserve non-gravatar pictureSource - noMultiPictureUpgrade', () => {
-      const user = new User({
-        email: 'test@example.com',
-        password: 'password123',
-        profile: {
-          pictureSource: 'github',
-          picture: 'https://github/pic.jpg',
-        },
-      });
-
-      user.noMultiPictureUpgrade();
-
-      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
-      assert.equal(user.profile.picture, 'https://github/pic.jpg');
-      assert.equal(user.profile.pictureSource, 'github');
-    });
-
-    it('Scenario 6: Legacy account upgrade path', () => {
-      const user = new User({
-        email: 'legacy@example.com',
-        password: 'password123',
-        profile: {
-          picture: 'old-picture.jpg',
-          // pictureSource and pictures are undefined
-        },
-      });
-
-      user.noMultiPictureUpgrade();
-
-      assert.ok(user.profile.pictures instanceof Map);
-      assert.equal(user.profile.pictures.get('gravatar'), user.gravatar());
-      assert.equal(user.profile.pictureSource, 'gravatar');
-      assert.equal(user.profile.picture, user.gravatar());
-    });
-
-    it('Scenario 7: Map persistence', async () => {
+    it('Scenario 4: Map persistence', async () => {
       const user = new User({
         email: 'maptest@example.com',
         password: 'password123',
@@ -770,7 +716,7 @@ describe('User Model', () => {
       assert.equal(reloaded.profile.pictures.get('gravatar'), user.gravatar());
     });
 
-    it('Scenario 8: No duplicate gravatar entries', async () => {
+    it('Scenario 5: No duplicate gravatar entries', async () => {
       const user = new User({
         email: 'noduplicate@example.com',
         password: 'password123',
@@ -967,6 +913,18 @@ describe('User Model', () => {
         assert.equal(user.verifyCodeAndIp('abcdef', ip, 'twoFactor'), false);
       });
 
+      it('should reject a code that is not a string', () => {
+        const ip = '127.0.0.1';
+        const user = new User({
+          email: 'test@example.com',
+          twoFactorCode: '123456',
+          twoFactorIpHash: User.hashIP(ip),
+          twoFactorExpires: Date.now() + 600000,
+        });
+
+        assert.equal(user.verifyCodeAndIp(123456, ip, 'twoFactor'), false);
+      });
+
       it('should reject when stored code is missing but other fields exist', () => {
         const ip = '127.0.0.1';
         const user = new User({
@@ -1010,6 +968,38 @@ describe('User Model', () => {
         } finally {
           timingSafeEqualSpy.restore();
         }
+      });
+    });
+
+    describe('hasValidTwoFactorCode', () => {
+      const ip = '127.0.0.1';
+      const makeUser = (overrides) =>
+        new User({
+          email: 'test@example.com',
+          twoFactorCode: '123456',
+          twoFactorIpHash: User.hashIP(ip),
+          twoFactorExpires: Date.now() + 600000,
+          ...overrides,
+        });
+
+      it('should return true for an unexpired code issued to the same IP', () => {
+        assert.equal(makeUser().hasValidTwoFactorCode(ip), true);
+      });
+
+      it('should return false when there is no code', () => {
+        assert.equal(makeUser({ twoFactorCode: undefined }).hasValidTwoFactorCode(ip), false);
+      });
+
+      it('should return false for an expired code', () => {
+        assert.equal(makeUser({ twoFactorExpires: Date.now() - 600000 }).hasValidTwoFactorCode(ip), false);
+      });
+
+      it('should return false when the code has no expiry date', () => {
+        assert.equal(makeUser({ twoFactorExpires: undefined }).hasValidTwoFactorCode(ip), false);
+      });
+
+      it('should return false for a code issued to a different IP', () => {
+        assert.equal(makeUser().hasValidTwoFactorCode('192.168.1.1'), false);
       });
     });
 
@@ -1115,15 +1105,6 @@ describe('User Model', () => {
         } catch (err) {
           assert.equal(err.name, 'ValidationError');
         }
-      });
-    });
-
-    describe('2FA Virtual Properties', () => {
-      it('should check if 2FA code is not expired', () => {
-        const user = new User({
-          twoFactorExpires: Date.now() + 600000,
-        });
-        assert.equal(user.isTwoFactorExpired, false);
       });
     });
 
