@@ -1,4 +1,6 @@
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { defineConfig, devices } = require('@playwright/test');
 // Preserve any MONGODB_URI that was set before loading env file, since it is set to the memory server starter
@@ -23,9 +25,20 @@ if (isRecord) {
   process.env.API_MODE = 'record';
 }
 
+// Delete the in-memory MongoDB files when Playwright exits, in case the web server was force-killed.
+const mongoParentDir = path.join(os.tmpdir(), `playwright-mongo-${randomUUID()}`);
+process.on('exit', () => {
+  try {
+    fs.rmSync(mongoParentDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (e) {
+    console.warn('[playwright.config] Could not delete', mongoParentDir, e.message);
+  }
+});
+
 const webServerEnv = {
   ...process.env,
   SESSION_SECRET: process.env.SESSION_SECRET || 'test_session_secret',
+  MONGO_MEMORY_PARENT_DIR: mongoParentDir,
   RATE_LIMIT_GLOBAL: '500',
   RATE_LIMIT_STRICT: '20',
   RATE_LIMIT_LOGIN: '50',
@@ -91,5 +104,7 @@ module.exports = defineConfig({
     url: 'http://127.0.0.1:8080',
     reuseExistingServer: !process.env.CI,
     env: webServerEnv,
+    // Let start-with-memory-db.js delete the MongoDB temp folder. Playwright ignores this on Windows.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 10000 },
   },
 });

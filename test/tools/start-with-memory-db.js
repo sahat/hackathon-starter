@@ -2,6 +2,8 @@
 // test/helpers/start-with-memory-db.js
 // Starts mongodb-memory-server and then starts the app (require('../../app')).
 
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { MongoClient } = require('mongodb');
@@ -25,15 +27,34 @@ const { installNockReplayFixtures } = require('./nock-server-fixtures');
         await client.close();
       }
     } else {
-      const mongod = await MongoMemoryServer.create();
+      // Playwright sets MONGO_MEMORY_PARENT_DIR so it can delete the files if this process is force-killed.
+      const parentDir = process.env.MONGO_MEMORY_PARENT_DIR || os.tmpdir();
+      fs.mkdirSync(parentDir, { recursive: true });
+      const dbPath = fs.mkdtempSync(path.join(parentDir, 'mongo-mem-'));
+      const mongod = new MongoMemoryServer({ instance: { dbPath } });
+
+      // Exit handlers cannot wait for async work, so kill mongod and delete its folder synchronously.
+      process.on('exit', () => {
+        mongod.instanceInfo?.instance.mongodProcess?.kill('SIGKILL');
+        try {
+          fs.rmSync(dbPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+        } catch (e) {
+          console.warn('[start-with-memory-db] Could not delete', dbPath, e.message);
+        }
+      });
+
+      await mongod.start();
       const uri = mongod.getUri();
       process.env.MONGODB_URI = uri;
       // expose a flag so we can stop it if needed in advanced setups
       process.env.__MONGO_MEMORY_SERVER_RUNNING = '1';
       console.log('[start-with-memory-db] Started MongoMemoryServer at', uri);
 
-      // stop on exit
+      // stop once, even if several signals arrive
+      let stopping = false;
       const stop = async () => {
+        if (stopping) return;
+        stopping = true;
         try {
           await mongod.stop();
           console.log('[start-with-memory-db] MongoMemoryServer stopped');
@@ -45,7 +66,6 @@ const { installNockReplayFixtures } = require('./nock-server-fixtures');
 
       process.on('SIGINT', stop);
       process.on('SIGTERM', stop);
-      process.on('exit', stop);
     }
 
     // Ensure BASE_URL and PORT are set for the app

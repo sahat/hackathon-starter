@@ -28,6 +28,10 @@ child.on('close', (code) => {
   process.exit(code);
 });
 
+// Pass signals to the child and stay alive until it finishes its cleanup
+process.on('SIGINT', () => child.kill('SIGINT'));
+process.on('SIGTERM', () => child.kill('SIGTERM'));
+
 // Ensure parent dies if child dies unexpectedly
 child.on('error', (err) => {
   console.error('Failed to start child process:', err);
