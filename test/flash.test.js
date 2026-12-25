@@ -33,6 +33,36 @@ describe('flash middleware core tests', () => {
     assert.deepEqual(req.session.flash.warning, ['msg1', 'msg2']);
   });
 
+  it('should not expose a message type to views for an empty array', () => {
+    flash(req, res, next);
+    req.flash('errors', []);
+    res.render('index');
+    assert.deepEqual(res.locals.messages, {});
+  });
+
+  it('should keep waiting messages when adding an empty array', () => {
+    flash(req, res, next);
+    req.flash('errors', 'first');
+    req.flash('errors', []);
+    assert.deepEqual(req.session.flash.errors, ['first']);
+  });
+
+  it('should ignore an empty message and keep waiting messages', () => {
+    flash(req, res, next);
+    req.flash('errors', 'first');
+    for (const empty of ['', undefined, null]) {
+      req.flash('errors', empty);
+      assert.deepEqual(req.session.flash.errors, ['first']);
+    }
+  });
+
+  it('should not expose a message type to views for an empty message', () => {
+    flash(req, res, next);
+    req.flash('errors', undefined);
+    res.render('index');
+    assert.deepEqual(res.locals.messages, {});
+  });
+
   it('should store messages of different types separately', () => {
     flash(req, res, next);
     req.flash('info', 'info1');
@@ -58,10 +88,58 @@ describe('flash middleware core tests', () => {
     assert.deepEqual(req.session.flash, {});
   });
 
+  it('should log an error for objects without msg', () => {
+    const errorStub = sinon.stub(console, 'error');
+    try {
+      flash(req, res, next);
+      req.flash('errors', { title: 'secret value' });
+      req.flash('errors', [{ msg: 'ok' }, { body: 'secret value' }]);
+      const logged = errorStub.args.map(([err]) => err.message);
+      assert.equal(logged.length, 2);
+      assert.match(logged[0], /req\.flash\('errors'\).*\["title"\]/);
+      assert.match(logged[1], /req\.flash\('errors'\).*\["body"\]/);
+      assert.doesNotMatch(logged.join(), /secret value/);
+      res.render('index');
+      assert.deepEqual(res.locals.messages, { errors: [{ msg: '[object Object]' }, { msg: 'ok' }, { msg: '[object Object]' }] });
+    } finally {
+      errorStub.restore();
+    }
+  });
+
+  it('should not log an error for text or objects with msg', () => {
+    const errorStub = sinon.stub(console, 'error');
+    try {
+      flash(req, res, next);
+      req.flash('info', 'text');
+      req.flash('info', { msg: 'object', link: '/account' });
+      assert.equal(errorStub.called, false);
+      res.render('index');
+      assert.deepEqual(res.locals.messages, { info: [{ msg: 'text' }, { msg: 'object', link: '/account' }] });
+    } finally {
+      errorStub.restore();
+    }
+  });
+
   it('should return empty array for unknown type', () => {
     flash(req, res, next);
     const msgs = req.flash('unknown');
     assert.deepEqual(msgs, []);
+  });
+
+  it('should log a warning and still show messages when the middleware is registered twice', () => {
+    const warnStub = sinon.stub(console, 'warn');
+    try {
+      flash(req, res, next);
+      assert.equal(warnStub.called, false);
+      flash(req, res, next);
+      assert.match(warnStub.firstCall.args[0], /req\.flash already registered/);
+    } finally {
+      warnStub.restore();
+    }
+    assert.equal(next.callCount, 2);
+    req.flash('info', 'hello');
+    res.render('index');
+    assert.deepEqual(res.locals.messages, { info: [{ msg: 'hello' }] });
   });
 
   it('should attach messages to res.locals on render', () => {
