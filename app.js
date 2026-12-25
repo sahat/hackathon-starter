@@ -50,7 +50,7 @@ const limiter = rateLimit({
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 });
-// Strict Auth Rate Limiter Config for signup, password recover, account verification, login by email, send 2FA email
+// Strict Auth Rate Limiter Config for signup, password recover, account verification, login by email, send 2FA email, contact form
 const strictLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hour
   max: RATE_LIMIT_STRICT, // attempts per hour
@@ -265,10 +265,10 @@ app.post('/forgot', strictLimiter, userController.postForgot);
 app.get('/reset/:token', userController.getReset);
 app.post('/reset/:token', loginLimiter, userController.postReset);
 app.get('/signup', userController.getSignup);
-app.post('/signup', userController.postSignup);
-app.get('/contact', strictLimiter, contactController.getContact);
-app.post('/contact', contactController.postContact);
-app.get('/account/verify', passportConfig.isAuthenticated, userController.getVerifyEmail);
+app.post('/signup', strictLimiter, userController.postSignup);
+app.get('/contact', contactController.getContact);
+app.post('/contact', strictLimiter, contactController.postContact);
+app.get('/account/verify', passportConfig.isAuthenticated, strictLimiter, userController.getVerifyEmail);
 app.get('/account/verify/:token', passportConfig.isAuthenticated, userController.getVerifyEmailToken);
 app.get('/account', passportConfig.isAuthenticated, userController.getAccount);
 app.post('/account/profile', passportConfig.isAuthenticated, userController.postUpdateProfile);

@@ -53,14 +53,14 @@ exports.postContact = async (req, res, next) => {
   let fromName;
   let fromEmail;
   if (!req.user) {
-    if (validator.isEmpty(req.body.name)) validationErrors.push({ msg: 'Please enter your name' });
-    if (!validator.isEmail(req.body.email)) validationErrors.push({ msg: 'Please enter a valid email address.' });
+    if (!req.body.name || validator.isEmpty(req.body.name)) validationErrors.push({ msg: 'Please enter your name' });
+    if (!req.body.email || !validator.isEmail(req.body.email)) validationErrors.push({ msg: 'Please enter a valid email address.' });
   }
-  if (validator.isEmpty(req.body.message)) validationErrors.push({ msg: 'Please enter your message.' });
+  if (!req.body.message || validator.isEmpty(req.body.message)) validationErrors.push({ msg: 'Please enter your message.' });
 
   if (!process.env.GOOGLE_RECAPTCHA_SITE_KEY) {
     console.warn('\x1b[33mWARNING: GOOGLE_RECAPTCHA_SITE_KEY is missing. Add a key to your .env or use a WebApp Firewall for CAPTCHA validation before going to production.\x1b[0m');
-  } else if (!validator.isEmpty(req.body['g-recaptcha-response'])) {
+  } else if (req.body['g-recaptcha-response'] && !validator.isEmpty(req.body['g-recaptcha-response'])) {
     try {
       const reCAPTCHAResponse = await validateReCAPTCHA(req.body['g-recaptcha-response']);
       if (!reCAPTCHAResponse.valid) {

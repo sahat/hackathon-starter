@@ -84,6 +84,25 @@ describe('GET /contact', () => {
   });
 });
 
+describe('POST /contact', () => {
+  it('has a stricter rate limit than GET /contact', async () => {
+    // The app sends the session cookie only over HTTPS when BASE_URL is https.
+    const https = { 'X-Forwarded-Proto': 'https' };
+    const page = await realFetch(`${baseUrl}/contact`, { headers: https });
+    const [, csrfToken] = (await page.text()).match(/name="_csrf" value="([^"]+)"/);
+    const res = await realFetch(`${baseUrl}/contact`, {
+      method: 'POST',
+      headers: { ...https, Cookie: page.headers.getSetCookie()[0].split(';')[0] },
+      // The empty message stops the controller from sending an email.
+      body: new URLSearchParams({ _csrf: csrfToken, message: '' }),
+      redirect: 'manual',
+    });
+    await res.text();
+    assert.equal(res.status, 302);
+    assert.ok(Number(res.headers.get('ratelimit-limit')) < Number(page.headers.get('ratelimit-limit')));
+  });
+});
+
 describe('GET /random-url', () => {
   it('should return 404', async () => {
     const res = await get('/reset');
