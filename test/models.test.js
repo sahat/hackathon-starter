@@ -11,8 +11,11 @@ describe('User Model', () => {
   let mongoServer;
 
   before(async () => {
-    // Close any existing connections
-    await mongoose.disconnect();
+    // Use the connection that the app opened in app.test.js, if there is one.
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.connection.asPromise();
+      return;
+    }
 
     // Create new mongo instance
     mongoServer = await MongoMemoryServer.create();
@@ -30,10 +33,7 @@ describe('User Model', () => {
   });
 
   beforeEach(async () => {
-    // Drop the entire database between tests
-    if (mongoose.connection.db) {
-      await mongoose.connection.db.dropDatabase();
-    }
+    await User.deleteMany({});
     await User.createIndexes();
   });
 
@@ -42,10 +42,9 @@ describe('User Model', () => {
   });
 
   after(async () => {
-    if (mongoose.connection) {
-      await mongoose.connection.close();
-    }
+    await User.deleteMany({});
     if (mongoServer) {
+      await mongoose.connection.close();
       await mongoServer.stop();
     }
   });

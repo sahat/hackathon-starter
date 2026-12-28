@@ -147,7 +147,10 @@ app.use(
       maxAge: 1209600000, // Two weeks in milliseconds
       secure: secureTransfer,
     },
-    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI }),
+    store: MongoStore.create({
+      // Share mongoose's MongoDB client.
+      clientPromise: mongoose.connection.asPromise().then((connection) => connection.getClient()),
+    }),
   }),
 );
 app.use(passport.initialize());

@@ -1,12 +1,16 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const sinon = require('sinon');
+const mongoose = require('mongoose');
+const { MongoClient } = require('mongodb');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 let mongoServer;
 let app;
 let server;
 let baseUrl;
+let mongoClientCount;
 
 // Other test files may replace global.fetch with stubs, so hold on to the real one.
 const realFetch = global.fetch;
@@ -26,10 +30,15 @@ before(async () => {
   // MongoMemoryServer is started which can cause the tests to fail
   // Hence we are making an exception for linting this require statement
   /* eslint-disable global-require */
+  const connectSpy = sinon.spy(MongoClient.prototype, 'connect');
   app = require('../app');
+  mongoClientCount = connectSpy.callCount;
+  connectSpy.restore();
   server = app.listen(0);
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}`;
+  // This request saves a session, so it returns only after the session store has created its index.
+  await get('/');
 });
 
 after(async () => {
@@ -40,8 +49,15 @@ after(async () => {
     });
   }
   if (mongoServer) {
+    await mongoose.disconnect();
     await mongoServer.stop();
   }
+});
+
+describe('MongoDB client', () => {
+  it('should be shared by mongoose and the session store', () => {
+    assert.equal(mongoClientCount, 1);
+  });
 });
 
 describe('GET /', () => {
