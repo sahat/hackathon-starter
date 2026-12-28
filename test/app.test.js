@@ -1,8 +1,10 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const { promisify } = require('node:util');
 const sinon = require('sinon');
 const mongoose = require('mongoose');
+const { MongoStore } = require('connect-mongo');
 const { MongoClient } = require('mongodb');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
@@ -31,14 +33,17 @@ before(async () => {
   // Hence we are making an exception for linting this require statement
   /* eslint-disable global-require */
   const connectSpy = sinon.spy(MongoClient.prototype, 'connect');
+  const createStoreSpy = sinon.spy(MongoStore, 'create');
   app = require('../app');
   mongoClientCount = connectSpy.callCount;
   connectSpy.restore();
+  const [sessionStore] = createStoreSpy.returnValues;
+  createStoreSpy.restore();
   server = app.listen(0);
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}`;
-  // This request saves a session, so it returns only after the session store has created its index.
-  await get('/');
+  // The session store answers only after it has created its index.
+  await promisify(sessionStore.get).call(sessionStore, 'no-session');
 });
 
 after(async () => {
