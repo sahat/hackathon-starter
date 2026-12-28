@@ -59,7 +59,7 @@
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
-    "nodemailer": "^11.0.2",
+    "nodemailer": "^11.2.0",
     "oauth": "^0.10.2",
     "otpauth": "^9.6.0",
     "passport": "^0.7.0",
