@@ -42,7 +42,7 @@
     "@simplewebauthn/server": "^14.2.1",
     "bootstrap": "6.0.0-alpha.2",
     "bowser": "^2.15.1",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "cheerio": "^1.2.0",
     "compression": "^1.8.2",
     "connect-mongo": "^6.0.0",
