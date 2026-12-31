@@ -56,7 +56,7 @@
     "lusca": "^1.7.0",
     "mailchecker": "^6.0.21",
     "mongodb": "^8.0.0",
-    "mongoose": "^9.13.6",
+    "mongoose": "^9.13.7",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "nodemailer": "^11.4.1",
